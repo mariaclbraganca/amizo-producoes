@@ -337,3 +337,5 @@ Legenda: 💲 muda o preço · 📋 só briefing · ⚠️ ponto de atenção pa
 - **Extras pagos:** entrega expressa, fotos extras, vídeo extra. Impressão fora por enquanto.
 - **Teto MEI:** configurável no painel (Alanna informa R$ 110 mil a partir de 01/2027). Ao passarem, trocam de regime.
 - **Anexo Boudoir:** só entra no contrato quando o ensaio é Boudoir.
+
+- **Deslocamento (14/12):** sempre cobrado, sem franquia de km grátis. O sistema calcula o combustível (km ida e volta ÷ consumo do Onix × preço do litro) e mostra no contrato só a linha "Deslocamento" com o valor, sem detalhar km.
