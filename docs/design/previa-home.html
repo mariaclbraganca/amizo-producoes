@@ -2,431 +2,743 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prévia de design — Amizo Produções Audiovisuais</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prévia de design v2 — Amizo Produções Audiovisuais</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+/* ============ BASE ============ */
 :root{
-  --noir:#0A0908; --carvao:#151311; --linha:#2A2621;
-  --ouro:#C9A45C; --champ:#E6D3A3; --marfim:#F2ECE1; --fumaca:#8C8478; --vinho:#5E1A24;
-  --serif:"Cormorant Garamond",Georgia,serif; --sans:Manrope,system-ui,sans-serif;
+  --noir:#070605; --carvao:#100E0C; --grafite:#1A1714; --linha:rgba(242,236,225,.12);
+  --ouro:#D4AF64; --ouro2:#F3D58E; --marfim:#F2ECE1; --fumaca:#9A9184; --vinho:#7A1F2E;
+  --display:"Syne",system-ui,sans-serif; --serif:"Instrument Serif",Georgia,serif;
+  --sans:Manrope,system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  --pad:clamp(20px,5vw,72px); --ease:cubic-bezier(.2,.8,.2,1);
 }
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{background:var(--noir);color:var(--marfim);font:300 16px/1.6 var(--sans);overflow-x:hidden}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--noir);color:var(--marfim);font:400 16px/1.6 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
-.eyebrow{font:500 .72rem/1 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:var(--ouro)}
-em{font-style:italic;color:var(--champ)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ouro);outline-offset:3px}
+em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:0;text-transform:none}
+.mono{font:500 .7rem/1.2 var(--mono);letter-spacing:.18em;text-transform:uppercase}
+.gold{color:var(--ouro)}
+.wrap{padding-inline:var(--pad)}
+/* granulação de filme */
+body::after{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1.2s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
 
-/* grão de filme sutil */
-body::after{content:"";position:fixed;inset:-50%;pointer-events:none;z-index:100;opacity:.05;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation:grain 1s steps(4) infinite}
-@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+/* barra de progresso de leitura */
+.progress{position:fixed;top:0;left:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--ouro),var(--ouro2));z-index:80}
 
-/* barra de progresso dourada */
-.progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--ouro),var(--champ));z-index:60;width:0}
+/* ============ NAV ============ */
+.nav{position:fixed;inset:0 0 auto;z-index:70;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px var(--pad);transition:background .4s,backdrop-filter .4s,padding .4s}
+.nav.solid{background:rgba(7,6,5,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-block:12px}
+.brand{display:flex;align-items:baseline;gap:10px;font:800 1.15rem/1 var(--display);letter-spacing:.02em}
+.brand i{font:italic 400 1.15rem var(--serif);color:var(--ouro)}
+.nav ul{display:flex;gap:28px;list-style:none}
+.nav ul a{font:500 .72rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(242,236,225,.75);transition:color .3s}
+.nav ul a:hover{color:var(--ouro)}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 26px;border-radius:999px;font:600 .9rem var(--sans);letter-spacing:.02em;overflow:hidden;transition:transform .35s var(--ease),box-shadow .35s}
+.btn-gold{background:var(--ouro);color:#120E08;box-shadow:0 0 0 0 rgba(212,175,100,.0)}
+.btn-gold:hover{box-shadow:0 10px 40px -8px rgba(212,175,100,.6)}
+.btn-gold::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--ease)}
+.btn-gold:hover::before{transform:translateX(120%)}
+.btn-ghost{border:1px solid rgba(242,236,225,.35);color:var(--marfim)}
+.btn-ghost:hover{border-color:var(--ouro);color:var(--ouro)}
+.nav .btn{min-height:42px;padding:0 20px;font-size:.82rem}
+@media (max-width:860px){.nav ul{display:none}}
 
-/* navegação */
-.nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:22px 5vw;mix-blend-mode:difference}
-.brand{font:500 1.5rem/1 var(--serif);letter-spacing:.04em}
-.brand em{color:inherit}
-.nav ul{display:flex;gap:2rem;list-style:none;padding:0;font-size:.72rem;letter-spacing:.24em;text-transform:uppercase}
-.nav .cta{border:1px solid currentColor;padding:10px 18px;font-size:.7rem;letter-spacing:.24em;text-transform:uppercase}
-@media(max-width:820px){.nav ul{display:none}}
+/* ============ 1. HERO — showreel estilo stories ============ */
+.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#000}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.1s var(--ease)}
+.slide.on{opacity:1}
+.slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.12);filter:saturate(.9) contrast(1.05)}
+.slide.on img{animation:kb 7s linear forwards}
+@keyframes kb{from{transform:scale(1.12) translate(var(--kx,0),var(--ky,0))}to{transform:scale(1.0) translate(0,0)}}
+.hero::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(120% 80% at 70% 30%,transparent 30%,rgba(7,6,5,.55) 75%),linear-gradient(0deg,rgba(7,6,5,.95) 0%,rgba(7,6,5,.25) 45%,rgba(7,6,5,.45) 100%)}
+.tap{position:absolute;top:0;bottom:0;z-index:3;width:35%}
+.tap.l{left:0;cursor:w-resize}.tap.r{right:0;cursor:e-resize}
+/* HUD de câmera */
+.hud{position:absolute;inset:clamp(76px,10vh,96px) var(--pad) clamp(120px,16vh,150px);z-index:4;pointer-events:none}
+.hud .c{position:absolute;width:26px;height:26px;border-color:rgba(242,236,225,.55);border-style:solid;border-width:0}
+.hud .c1{top:0;left:0;border-top-width:1px;border-left-width:1px}
+.hud .c2{top:0;right:0;border-top-width:1px;border-right-width:1px}
+.hud .c3{bottom:0;left:0;border-bottom-width:1px;border-left-width:1px}
+.hud .c4{bottom:0;right:0;border-bottom-width:1px;border-right-width:1px}
+.hud .tl{position:absolute;top:10px;left:40px;display:flex;align-items:center;gap:10px;color:rgba(242,236,225,.85)}
+.rec{width:8px;height:8px;border-radius:50%;background:#E0413A;box-shadow:0 0 12px #E0413A;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.2}}
+.hud .tr{position:absolute;top:10px;right:40px;color:rgba(242,236,225,.7);text-align:right}
+.hud .focus{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border:1px solid rgba(212,175,100,.6);opacity:.0;transition:opacity .4s}
+.hero:hover .hud .focus{opacity:.8}
+.hero-copy{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(110px,15vh,140px);z-index:5;pointer-events:none}
+.hero-copy .mono{color:var(--ouro);margin-bottom:18px;display:block;line-height:1.6}
+.hero h1{max-width:12ch;font:800 clamp(2.3rem,6.2vw,6rem)/.92 var(--display);letter-spacing:-.04em;text-transform:uppercase}
+.hero h1 em{display:block;text-transform:none;font-size:.9em;line-height:1.05;color:var(--ouro2);letter-spacing:-.01em}
+.hero h1>*{display:block;opacity:0;transform:translateY(28px);animation:up 1.1s var(--ease) .1s forwards}
+.hero h1 em{animation-delay:.3s}
+@keyframes up{to{opacity:1;transform:none}}
+.hero-actions{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(40px,6vh,56px);z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.hero-actions .meta{margin-left:auto;display:flex;align-items:center;gap:14px}
+.hero-actions .meta .mono{color:rgba(242,236,225,.75)}
+.round{width:46px;height:46px;border-radius:50%;border:1px solid rgba(242,236,225,.35);display:grid;place-items:center;font-size:1.05rem;transition:.3s}
+.round:hover{border-color:var(--ouro);color:var(--ouro)}
+.bars{position:absolute;left:var(--pad);right:var(--pad);top:clamp(70px,9vh,84px);z-index:6;display:flex;gap:6px}
+.bars button{flex:1;height:14px;display:flex;align-items:center}
+.bars i{display:block;width:100%;height:2px;background:rgba(242,236,225,.25);overflow:hidden;border-radius:2px}
+.bars i b{display:block;height:100%;width:100%;background:var(--marfim);transform:scaleX(0);transform-origin:0 50%}
+.bars .done b{transform:scaleX(1)}
+.slide-cap{position:absolute;right:var(--pad);bottom:clamp(110px,15vh,140px);z-index:5;text-align:right;color:rgba(242,236,225,.8);pointer-events:none;transition:opacity .5s}
+@media (max-width:760px){
+  .slide-cap,.hero-actions .meta,.hud .tr{display:none}
+  .hero-actions{bottom:calc(22px + env(safe-area-inset-bottom));flex-wrap:nowrap}
+  .hero-actions .btn{flex:1;padding:0 14px;font-size:.86rem}
+  .hero-copy{bottom:96px}
+  .hud{bottom:84px}
+  .nav>.btn{display:none}
+}
 
-/* ---------- 1. ABERTURA: a foto se abre com a rolagem ---------- */
-.pin{position:relative}
-.stick{position:sticky;top:0;height:100vh;overflow:hidden}
-#hero{height:260vh}
-#hero .frame{position:absolute;inset:0;display:grid;place-items:center}
-#hero .photo{width:100%;height:100%;object-fit:cover;object-position:70% 30%;will-change:clip-path,transform}
-#hero .veil{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 60%,rgba(10,9,8,.2),rgba(10,9,8,.85))}
-#hero .title{position:absolute;left:5vw;bottom:12vh;max-width:min(900px,90vw)}
-#hero h1{font:400 clamp(3rem,9vw,8.5rem)/.92 var(--serif);letter-spacing:-.01em}
-#hero h1 span{display:block;overflow:hidden}
-#hero h1 span i{display:block;font-style:normal;transform:translateY(105%);animation:up 1.2s cubic-bezier(.2,.7,.1,1) forwards}
-#hero h1 span:nth-child(2) i{animation-delay:.15s;font-style:italic;color:var(--champ)}
-@keyframes up{to{transform:none}}
-#hero .sub{margin-top:1.6rem;max-width:30rem;color:#d8d0c2;opacity:0;animation:fade 1.2s .8s forwards}
-@keyframes fade{to{opacity:1}}
-.scrollhint{position:absolute;right:5vw;bottom:6vh;font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;color:var(--fumaca);display:flex;gap:12px;align-items:center}
-.scrollhint::after{content:"";width:1px;height:48px;background:linear-gradient(var(--ouro),transparent);animation:drip 2s infinite}
-@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+/* ============ 2. MANIFESTO ============ */
+.manifesto{padding:clamp(110px,18vh,200px) var(--pad);max-width:1400px;margin:auto}
+.manifesto .mono{color:var(--ouro);display:block;margin-bottom:30px}
+.manifesto p.big{font:700 clamp(1.9rem,4.8vw,4.4rem)/1.08 var(--display);letter-spacing:-.025em}
+.manifesto p.big .w{color:rgba(242,236,225,.14);transition:color .5s}
+.manifesto p.big .w.lit{color:var(--marfim)}
+.manifesto p.big .w.g.lit{color:var(--ouro)}
 
-/* ---------- 2. MANIFESTO: palavras acendem ---------- */
-#manifesto{height:220vh}
-#manifesto .stick{display:grid;place-items:center;padding:0 6vw}
-#manifesto p{font:400 clamp(1.9rem,4.4vw,4rem)/1.18 var(--serif);max-width:1100px;text-align:center}
-#manifesto .w{color:#3a352f;transition:color .25s}
-#manifesto .w.on{color:var(--marfim)}
-#manifesto .w.gold.on{color:var(--ouro);font-style:italic}
+/* ============ 3. ALANNA — a atitude ============ */
+.icon{position:relative;display:grid;grid-template-columns:1.05fr 1fr;min-height:100svh;background:#000;overflow:hidden}
+.icon .ph{position:relative;overflow:hidden}
+.icon .ph img{position:absolute;inset:-8% 0;width:100%;height:116%;object-fit:cover;object-position:48% 40%;filter:grayscale(1) contrast(1.15);will-change:transform}
+.icon .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 55%,#000 100%)}
+.icon .ph .tag{position:absolute;left:24px;bottom:24px;z-index:2;color:rgba(242,236,225,.75);text-shadow:0 1px 8px #000}
+.icon .tx{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:clamp(48px,7vw,110px) var(--pad) clamp(48px,7vw,110px) clamp(24px,4vw,60px)}
+.icon .tx .mono{color:var(--ouro);margin-bottom:24px}
+.icon h2{font:800 clamp(2.6rem,6.4vw,6rem)/.92 var(--display);letter-spacing:-.035em;text-transform:uppercase}
+.icon h2 em{display:block;color:var(--ouro2);text-transform:none;font-size:.85em}
+.icon p{max-width:46ch;margin-top:28px;color:rgba(242,236,225,.78);font-size:1.05rem}
+.icon .sig{display:flex;gap:28px;margin-top:40px;flex-wrap:wrap}
+.icon .sig div{border-left:1px solid var(--ouro);padding-left:14px}
+.icon .sig b{display:block;font:700 1.6rem/1 var(--display)}
+.icon .sig span{font-size:.78rem;color:var(--fumaca)}
+@media (max-width:900px){
+  .icon{grid-template-columns:1fr;min-height:auto}
+  .icon .ph{height:78svh}
+  .icon .ph::after{background:linear-gradient(0deg,#000 0%,transparent 45%)}
+  .icon .tx{margin-top:-120px;padding-top:0}
+  .icon .ph .tag{top:84px;bottom:auto}
+}
 
-/* ---------- 3. QUEM FAZ: parallax ---------- */
-.duo{padding:18vh 5vw;display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:start}
-.person{position:relative}
-.person:nth-child(2){margin-top:22vh}
-.person .ph{aspect-ratio:3/4;overflow:hidden;position:relative;background:var(--carvao)}
-.person .ph img{width:100%;height:120%;object-fit:cover;will-change:transform}
-.person .ph.empty{display:grid;place-items:center;border:1px dashed var(--ouro);color:var(--fumaca);text-align:center;font-size:.85rem}
-.person h3{font:400 clamp(2rem,3.4vw,3.2rem)/1.05 var(--serif);margin:1.4rem 0 .6rem}
-.person p{color:#cfc6b6;max-width:30rem}
-.person .tagline{position:absolute;top:-1.6rem;left:0}
-@media(max-width:820px){.duo{grid-template-columns:1fr}.person:nth-child(2){margin-top:0}}
+/* dupla */
+.duo{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--linha);border-block:1px solid var(--linha)}
+.duo article{background:var(--noir);padding:clamp(36px,5vw,64px) var(--pad);display:grid;grid-template-columns:96px 1fr;gap:22px;align-items:center}
+.duo .av{width:96px;height:96px;border-radius:50%;overflow:hidden;border:1px solid var(--ouro)}
+.duo .av img{width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
+.duo .av.empty{display:grid;place-items:center;font:500 .6rem var(--mono);color:var(--fumaca);text-align:center;letter-spacing:.1em}
+.duo h3{font:700 1.5rem/1.1 var(--display);letter-spacing:-.02em}
+.duo h3 em{color:var(--ouro)}
+.duo .mono{color:var(--fumaca);margin:6px 0 10px;display:block}
+.duo p{color:rgba(242,236,225,.72);font-size:.95rem}
+@media (max-width:760px){.duo{grid-template-columns:1fr}.duo article{grid-template-columns:72px 1fr}.duo .av{width:72px;height:72px}}
 
-/* ---------- 4. SERVIÇOS: rolagem horizontal ---------- */
-#servicos{height:520vh}
-#servicos .stick{display:flex;flex-direction:column;justify-content:center}
-#servicos header{padding:0 5vw 4vh;display:flex;justify-content:space-between;align-items:end;gap:20px}
-#servicos header h2{font:400 clamp(2.2rem,5vw,4.6rem)/1 var(--serif)}
-.counter{font:400 1rem var(--serif);color:var(--fumaca)}
-.counter b{color:var(--ouro);font-weight:500;font-size:1.6rem}
-.track{display:flex;gap:3vw;padding-left:5vw;will-change:transform}
-.card{flex:0 0 min(64vw,760px);height:62vh;position:relative;overflow:hidden;background:var(--carvao)}
-.card img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform 1.4s cubic-bezier(.2,.7,.1,1),filter 1s}
-.card.in img{transform:scale(1)}
-.card .txt{position:absolute;inset:auto 0 0;padding:32px;background:linear-gradient(transparent,rgba(10,9,8,.92))}
-.card .n{font:400 4.5rem/1 var(--serif);color:var(--ouro);opacity:.9}
-.card h3{font:400 2.4rem/1.05 var(--serif);margin:.2rem 0 .5rem}
-.card p{max-width:34rem;color:#d4cbbb;font-size:.95rem}
-.card.boudoir{background:var(--vinho)}
-.card.boudoir img{filter:blur(22px) saturate(.6) brightness(.55);transform:scale(1.3)}
-.card.boudoir .lock{position:absolute;top:28px;right:28px;font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;border:1px solid var(--champ);color:var(--champ);padding:8px 12px}
+/* ============ 4. SERVIÇOS — índice interativo ============ */
+.services{padding:clamp(90px,14vh,160px) var(--pad);display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(30px,5vw,80px);align-items:start}
+.sec-head .mono{color:var(--ouro);display:block;margin-bottom:18px}
+.sec-head h2{font:800 clamp(2.2rem,5vw,4.4rem)/.95 var(--display);letter-spacing:-.035em;text-transform:uppercase}
+.sec-head h2 em{color:var(--ouro2);text-transform:none}
+.sec-head p{color:rgba(242,236,225,.65);max-width:52ch;margin-top:16px}
+.svc-list{list-style:none;margin-top:44px;border-top:1px solid var(--linha)}
+.svc{border-bottom:1px solid var(--linha)}
+.svc>button{width:100%;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:14px;padding:22px 0;text-align:left;min-height:72px}
+.svc .n{font:500 .72rem var(--mono);color:var(--fumaca);letter-spacing:.1em}
+.svc .t{justify-self:start;text-align:left;font:700 clamp(1.25rem,2.4vw,1.9rem)/1.1 var(--display);letter-spacing:-.02em;transition:color .3s,transform .4s var(--ease)}
+.svc .pl{width:34px;height:34px;border-radius:50%;border:1px solid var(--linha);display:grid;place-items:center;transition:.35s var(--ease)}
+.svc.on .t,.svc>button:hover .t{color:var(--ouro)}
+.svc>button:hover .t{transform:translateX(6px)}
+.svc.on .pl{transform:rotate(45deg);background:var(--ouro);color:#120E08;border-color:var(--ouro)}
+.svc .body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
+.svc.on .body{grid-template-rows:1fr}
+.svc .body>div{overflow:hidden}
+.svc .body .in{padding:0 0 26px 58px;display:flex;flex-direction:column;gap:14px}
+.svc .body p{color:rgba(242,236,225,.75);max-width:52ch}
+.svc .chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 .66rem var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:7px 11px;border:1px solid var(--linha);border-radius:999px;color:rgba(242,236,225,.75)}
+.svc .go{align-self:flex-start;font:600 .85rem var(--sans);color:var(--ouro);border-bottom:1px solid currentColor;padding-bottom:2px}
+.svc .mimg{display:none;border-radius:14px;overflow:hidden;aspect-ratio:4/3}
+.svc .mimg img{width:100%;height:100%;object-fit:cover}
+.svc.boudoir .t{color:#E8B4BC}
+.svc.boudoir.on .pl{background:var(--vinho);border-color:var(--vinho);color:var(--marfim)}
+.preview{position:sticky;top:96px;aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:var(--grafite)}
+.preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .7s var(--ease),transform 1.2s var(--ease),filter .7s}
+.preview img.on{opacity:1;transform:none}
+.preview img.veil{filter:blur(22px) grayscale(.4) brightness(.6)}
+.preview .lock{position:absolute;inset:0;display:none;place-items:center;text-align:center;z-index:2}
+.preview.locked .lock{display:grid}
+.preview .lock div{padding:22px 26px;border:1px solid rgba(232,180,188,.4);border-radius:14px;background:rgba(40,8,14,.45);backdrop-filter:blur(6px)}
+.preview .lock b{display:block;font:700 1.3rem var(--display);margin-bottom:6px}
+.preview .lock span{font-size:.85rem;color:rgba(242,236,225,.75)}
+.preview .frame{position:absolute;inset:14px;border:1px solid rgba(242,236,225,.18);border-radius:12px;pointer-events:none;z-index:3}
+.preview .lbl{position:absolute;left:28px;bottom:26px;z-index:3;color:rgba(242,236,225,.85)}
+@media (max-width:900px){
+  .services{grid-template-columns:1fr}
+  .preview{display:none}
+  .svc .mimg{display:block}
+  .svc .body .in{padding-left:0}
+}
 
-/* ---------- 5. GALERIA 3D: carrossel que a pessoa controla ---------- */
-#galeria{padding:16vh 0 12vh;position:relative;overflow:hidden}
-#galeria .head{text-align:center;padding:0 5vw}
-#galeria h2{font:400 clamp(2rem,4.4vw,4rem)/1 var(--serif);margin:.6rem 0 1.4rem}
-.filters{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.filters button{background:none;border:1px solid var(--linha);color:var(--fumaca);padding:8px 16px;font:500 .68rem var(--sans);letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:all .3s}
-.filters button:hover{color:var(--marfim);border-color:var(--fumaca)}
-.filters button.on{background:var(--ouro);border-color:var(--ouro);color:var(--noir)}
-.stage{position:relative;height:min(62vh,560px);margin-top:6vh;perspective:1600px;touch-action:pan-y;cursor:grab;user-select:none}
-.stage.drag{cursor:grabbing}
-.ring{position:absolute;left:50%;top:50%;width:min(22vw,250px);aspect-ratio:3/4;margin:calc(min(22vw,250px)*-.667) 0 0 calc(min(22vw,250px)*-.5);transform-style:preserve-3d}
-.ring figure{position:absolute;inset:0;margin:0;overflow:hidden;background:var(--carvao);border:1px solid transparent;transition:border-color .5s,box-shadow .5s}
-.ring figure.front{border-color:var(--ouro);box-shadow:0 40px 80px rgba(0,0,0,.7),0 0 0 6px rgba(201,164,92,.08);cursor:zoom-in}
-.ring img{width:100%;height:100%;object-fit:cover;pointer-events:none}
-.stage .glow{position:absolute;left:50%;bottom:-6%;width:60%;height:30%;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(201,164,92,.16),transparent 70%);pointer-events:none}
-@media(max-width:820px){.ring{width:46vw;margin:-30.7vw 0 0 -23vw}.stage{height:70vw}}
-.arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:56px;height:56px;border-radius:50%;border:1px solid var(--ouro);background:rgba(10,9,8,.6);color:var(--ouro);font-size:1.4rem;cursor:pointer;transition:all .3s;backdrop-filter:blur(6px)}
-.arrow:hover{background:var(--ouro);color:var(--noir)}
-.arrow.prev{left:4vw}.arrow.next{right:4vw}
-.caption{text-align:center;margin-top:4vh;min-height:4.5rem}
-.caption small{font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:var(--ouro)}
-.caption strong{display:block;font:400 1.9rem/1.2 var(--serif);margin-top:.3rem;transition:opacity .3s}
-.dots{display:flex;gap:8px;justify-content:center;margin-top:1rem}
-.dots i{width:22px;height:2px;background:var(--linha);transition:background .3s,width .3s}
-.dots i.on{background:var(--ouro);width:38px}
-.hint{display:block;text-align:center;margin-top:1.4rem;font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--fumaca)}
-.lb{position:fixed;inset:0;z-index:90;background:rgba(10,9,8,.94);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .4s}
-.lb.on{opacity:1;pointer-events:auto}
-.lb img{max-width:90vw;max-height:84vh;box-shadow:0 30px 80px #000}
-.lb button{position:absolute;top:24px;right:28px;background:none;border:0;color:var(--marfim);font-size:2rem;cursor:pointer}
+/* ============ 5. PORTFÓLIO — grade + visualizador ============ */
+.work{padding:clamp(80px,12vh,140px) 0}
+.work .sec-head{padding-inline:var(--pad);display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:24px}
+.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:28px var(--pad) 26px;-webkit-overflow-scrolling:touch}
+.filters::-webkit-scrollbar{display:none}
+.filters button{flex:none;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--linha);font:500 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(242,236,225,.75);transition:.3s}
+.filters button[aria-pressed="true"]{background:var(--marfim);color:var(--noir);border-color:var(--marfim)}
+.filters button sup{opacity:.55;margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(150px,19vw,280px);grid-auto-flow:dense;gap:10px;padding-inline:var(--pad)}
+.tile{position:relative;text-align:left;overflow:hidden;border-radius:12px;background:var(--grafite);cursor:zoom-in;opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.tile.in{opacity:1;transform:none}
+.tile.tall{grid-row:span 2}.tile.wide{grid-column:span 2}
+.tile img{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease),filter .6s}
+.tile:hover img{transform:scale(1.06)}
+.tile .cap{position:absolute;inset:auto 0 0 0;padding:40px 16px 14px;background:linear-gradient(0deg,rgba(0,0,0,.8),transparent);display:flex;justify-content:space-between;align-items:end;gap:10px}
+.tile .cap b{font:700 .98rem/1.15 var(--display)}
+.tile .cap span{font:500 .6rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ouro)}
+.tile .zoom{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;background:rgba(7,6,5,.55);backdrop-filter:blur(6px);display:grid;place-items:center;font-size:.9rem;opacity:0;transform:scale(.8);transition:.35s var(--ease)}
+.tile:hover .zoom{opacity:1;transform:none}
+.more{display:flex;justify-content:center;margin-top:34px}
+@media (hover:none){.tile .zoom{opacity:1;transform:none}}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:44vw;gap:8px}.tile.wide{grid-column:span 2}.tile .cap{flex-direction:column-reverse;align-items:flex-start;gap:4px;padding:30px 12px 12px}.tile .cap b{font-size:.86rem}}
 
-/* ---------- 6. PARCEIROS: faixa contínua ---------- */
-.partners{border-block:1px solid var(--linha);padding:5vh 0;overflow:hidden}
-.partners .lbl{padding:0 5vw 3vh;display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap}
-.partners .lbl h2{font:400 clamp(1.6rem,3vw,2.6rem)/1.1 var(--serif)}
-.marquee{display:flex;width:max-content;animation:marq 38s linear infinite}
-.marquee:hover{animation-play-state:paused}
-@keyframes marq{to{transform:translateX(-50%)}}
-.ad{flex:0 0 auto;width:340px;margin-right:22px;padding:24px 26px;border:1px solid var(--linha);background:linear-gradient(160deg,#17140f,#0d0c0a);transition:border-color .4s,transform .4s}
-.ad:hover{border-color:var(--ouro);transform:translateY(-4px)}
-.ad small{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--fumaca)}
-.ad strong{display:block;font:500 1.6rem/1.1 var(--serif);margin:.4rem 0}
-.ad p{font-size:.92rem;color:#d4cbbb}
-.ad code{display:inline-block;margin-top:.8rem;font:500 .8rem var(--sans);letter-spacing:.14em;color:var(--noir);background:var(--ouro);padding:4px 10px}
+/* visualizador (lightbox) */
+.viewer{position:fixed;inset:0;z-index:100;background:rgba(5,4,3,.97);display:grid;grid-template-rows:auto 1fr auto;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.viewer.open{opacity:1;visibility:visible}
+.viewer header{display:flex;justify-content:space-between;align-items:center;padding:16px var(--pad);gap:12px}
+.viewer header .mono{color:rgba(242,236,225,.7)}
+.viewer .stage{position:relative;overflow:hidden;touch-action:pan-y;display:flex;align-items:center;justify-content:center}
+.viewer .stage img{max-width:min(92vw,1400px);max-height:100%;object-fit:contain;border-radius:6px;transition:transform .35s var(--ease),opacity .25s;user-select:none;-webkit-user-drag:none}
+.viewer .side{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;background:rgba(242,236,225,.08);border:1px solid var(--linha);font-size:1.2rem;display:grid;place-items:center;transition:.3s}
+.viewer .side:hover{background:var(--ouro);color:#120E08}
+.viewer .side.p{left:var(--pad)}.viewer .side.n{right:var(--pad)}
+.viewer footer{padding:14px var(--pad) calc(18px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.viewer footer b{font:700 1.1rem var(--display)}
+.viewer footer .mono{color:var(--ouro)}
+.strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:60vw}
+.strip::-webkit-scrollbar{display:none}
+.strip button{flex:none;width:48px;height:48px;border-radius:6px;overflow:hidden;opacity:.4;transition:opacity .3s;border:1px solid transparent}
+.strip button.on{opacity:1;border-color:var(--ouro)}
+.strip img{width:100%;height:100%;object-fit:cover}
+@media (max-width:760px){.viewer .side{display:none}.strip{display:none}}
 
-/* ---------- 7. ORÇAMENTO: chamada ---------- */
-.quote{padding:20vh 5vw;display:grid;grid-template-columns:1.1fr 1fr;gap:6vw;align-items:center}
-.quote h2{font:400 clamp(2.4rem,5.4vw,5rem)/1 var(--serif)}
-.quote p{color:#cfc6b6;margin:1.4rem 0 2rem;max-width:32rem}
-.btn{display:inline-flex;align-items:center;gap:12px;background:var(--ouro);color:var(--noir);padding:16px 28px;font:600 .75rem var(--sans);letter-spacing:.24em;text-transform:uppercase;position:relative;overflow:hidden}
-.btn::before{content:"";position:absolute;inset:0;background:var(--champ);transform:translateX(-101%);transition:transform .5s cubic-bezier(.2,.7,.1,1)}
-.btn:hover::before{transform:none}
-.btn span{position:relative}
-.steps{list-style:none;padding:0;display:grid;gap:10px;counter-reset:s}
-.steps li{counter-increment:s;display:flex;gap:18px;align-items:center;padding:18px 22px;border:1px solid var(--linha);opacity:0;transform:translateX(40px);transition:all .8s cubic-bezier(.2,.7,.1,1)}
-.steps li::before{content:"0" counter(s);font:400 1.6rem var(--serif);color:var(--ouro)}
-.steps.in li{opacity:1;transform:none}
-.steps.in li:nth-child(2){transition-delay:.12s}.steps.in li:nth-child(3){transition-delay:.24s}.steps.in li:nth-child(4){transition-delay:.36s}.steps.in li:nth-child(5){transition-delay:.48s}
-@media(max-width:820px){.quote{grid-template-columns:1fr}}
+/* ============ 6. COMO FUNCIONA ============ */
+.how{padding:clamp(90px,14vh,150px) var(--pad);background:linear-gradient(180deg,var(--noir),var(--carvao))}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:50px;counter-reset:s}
+.steps li{position:relative;padding:26px 22px 28px;border:1px solid var(--linha);border-radius:18px;background:rgba(242,236,225,.02);transition:border-color .4s,transform .4s var(--ease)}
+.steps li:hover{border-color:rgba(212,175,100,.5);transform:translateY(-4px)}
+.steps li::before{counter-increment:s;content:"0" counter(s);font:500 .7rem var(--mono);color:var(--ouro);letter-spacing:.14em}
+.steps h3{font:700 1.2rem/1.15 var(--display);margin:22px 0 8px;letter-spacing:-.01em}
+.steps p{font-size:.9rem;color:rgba(242,236,225,.68)}
+@media (max-width:900px){.steps{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}}
 
-/* compromisso */
-.care{padding:12vh 5vw;text-align:center;background:radial-gradient(ellipse at 50% 100%,rgba(94,26,36,.35),transparent 65%)}
-.care h2{font:400 clamp(2rem,4vw,3.6rem)/1.1 var(--serif);max-width:900px;margin:0 auto 1.4rem}
-.care p{max-width:44rem;margin:0 auto;color:#cfc6b6}
+/* ============ 7. PARCEIROS ============ */
+.partners{padding:70px 0;border-block:1px solid var(--linha);overflow:hidden}
+.partners .row{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:0 var(--pad) 28px;flex-wrap:wrap}
+.partners h3{font:700 clamp(1.4rem,2.6vw,2rem)/1.1 var(--display);letter-spacing:-.02em}
+.partners h3 em{color:var(--ouro)}
+.marquee{display:flex;gap:14px;width:max-content;animation:mq 40s linear infinite}
+.partners:hover .marquee,.marquee.paused{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+.ad{flex:none;width:300px;padding:20px 22px;border-radius:16px;border:1px solid var(--linha);background:var(--carvao);display:flex;flex-direction:column;gap:8px}
+.ad .mono{color:var(--fumaca)}
+.ad b{font:700 1.15rem var(--display)}
+.ad p{font-size:.88rem;color:rgba(242,236,225,.7)}
+.ad code{align-self:flex-start;font:500 .78rem var(--mono);color:var(--ouro);border:1px dashed rgba(212,175,100,.5);padding:5px 10px;border-radius:8px}
 
-footer{padding:8vh 5vw;border-top:1px solid var(--linha);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--fumaca);font-size:.85rem}
+/* ============ 8. COMPROMISSO ============ */
+.care{position:relative;padding:clamp(90px,14vh,150px) var(--pad);overflow:hidden;background:radial-gradient(80% 120% at 0% 100%,rgba(122,31,46,.35),transparent 60%),var(--noir)}
+.care .in{max-width:1100px}
+.care .mono{color:#E8B4BC;display:block;margin-bottom:20px}
+.care h2{font:800 clamp(2.2rem,5.4vw,4.8rem)/.95 var(--display);letter-spacing:-.035em;text-transform:uppercase}
+.care h2 em{color:#E8B4BC;text-transform:none}
+.care ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:46px}
+.care li{border-top:1px solid rgba(232,180,188,.35);padding-top:18px;color:rgba(242,236,225,.78);font-size:.95rem}
+.care li b{display:block;color:var(--marfim);font:700 1.05rem var(--display);margin-bottom:6px}
+@media (max-width:860px){.care ul{grid-template-columns:1fr}}
 
-/* entrada suave */
-.rv{opacity:0;transform:translateY(40px);transition:opacity 1.1s,transform 1.1s cubic-bezier(.2,.7,.1,1)}
+/* ============ 9. CTA FINAL ============ */
+.final{position:relative;min-height:90svh;display:grid;place-items:center;text-align:center;overflow:hidden;padding:120px var(--pad)}
+.final .bg{position:absolute;inset:0}
+.final .bg img{width:100%;height:100%;object-fit:cover;filter:brightness(.32) saturate(1.1)}
+.final .halo{position:absolute;left:50%;top:50%;width:70vmin;height:70vmin;margin:-35vmin;border-radius:50%;border:1px solid rgba(243,213,142,.55);box-shadow:0 0 120px rgba(212,175,100,.35),inset 0 0 80px rgba(212,175,100,.15);animation:halo 6s ease-in-out infinite}
+@keyframes halo{50%{transform:scale(1.05);opacity:.75}}
+.final .in{position:relative;z-index:2}
+.final .mono{color:var(--ouro);display:block;margin-bottom:22px}
+.final h2{font:800 clamp(2.6rem,8vw,7.4rem)/.9 var(--display);letter-spacing:-.04em;text-transform:uppercase}
+.final h2 em{display:block;color:var(--ouro2);text-transform:none;font-size:.8em}
+.final p{max-width:48ch;margin:24px auto 34px;color:rgba(242,236,225,.8)}
+.final .acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+footer.site{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:30px var(--pad) calc(30px + env(safe-area-inset-bottom));border-top:1px solid var(--linha);color:var(--fumaca);font-size:.82rem}
+
+/* barra fixa no celular */
+.dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:75;display:none;gap:8px;padding:8px;border-radius:999px;background:rgba(16,14,12,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--linha);transform:translateY(140%);transition:transform .5s var(--ease)}
+.dock.show{transform:none}
+.dock .btn{flex:1;min-height:46px}
+.dock .wa{flex:none;width:46px;min-height:46px;padding:0;border-radius:50%;border:1px solid var(--linha)}
+@media (max-width:760px){.dock{display:flex}footer.site{padding-bottom:100px}}
+
+/* cursor personalizado (só com mouse) */
+.cursor{position:fixed;left:0;top:0;z-index:120;pointer-events:none;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--ouro);mix-blend-mode:difference;transition:width .3s var(--ease),height .3s var(--ease),margin .3s var(--ease);display:grid;place-items:center;font:600 .6rem var(--mono);letter-spacing:.12em;color:transparent}
+.cursor.big{width:74px;height:74px;margin:-37px;background:var(--marfim);mix-blend-mode:normal;color:var(--noir)}
+@media (hover:none),(pointer:coarse){.cursor{display:none}}
+
+/* revelação ao rolar */
+.rv{opacity:0;transform:translateY(30px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
 .rv.in{opacity:1;transform:none}
 
-/* painel de notas da prévia */
-.notes{position:fixed;right:18px;bottom:18px;z-index:80;width:min(360px,calc(100vw - 36px));background:#f7f1e4;color:#1b1a17;font:400 13px/1.5 var(--sans);padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
-.notes h4{font:600 13px var(--sans);margin-bottom:6px}
-.notes .sw{display:flex;gap:6px;margin:8px 0 10px}
-.notes .sw i{flex:1;height:34px;border:1px solid rgba(0,0,0,.15);position:relative}
-.notes .sw i b{position:absolute;bottom:-16px;left:0;font:500 9px var(--sans);white-space:nowrap}
-.notes button{margin-top:10px;background:#1b1a17;color:#fff;border:0;padding:6px 12px;cursor:pointer;font:500 12px var(--sans)}
-.notes.min > :not(h4):not(button){display:none}
+/* notas da prévia */
+.notes-btn{position:fixed;right:16px;bottom:16px;z-index:110;min-height:40px;padding:0 16px;border-radius:999px;background:var(--marfim);color:var(--noir);font:600 .78rem var(--sans);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.notes{position:fixed;right:16px;bottom:66px;z-index:110;width:min(380px,calc(100vw - 32px));max-height:70vh;overflow:auto;padding:22px;border-radius:16px;background:#F2ECE1;color:#1A1714;font-size:.86rem;line-height:1.5;box-shadow:0 20px 60px rgba(0,0,0,.6);display:none}
+.notes.open{display:block}
+.notes h4{font:700 1rem var(--display);margin-bottom:10px}
+.notes ol{padding-left:18px;display:grid;gap:8px}
+.notes .sw{display:flex;gap:6px;margin:12px 0}
+.notes .sw i{width:34px;height:34px;border-radius:8px;border:1px solid rgba(0,0,0,.1)}
+@media (max-width:760px){.notes-btn{top:70px;bottom:auto;right:12px;min-height:34px;font-size:.72rem;padding:0 12px}.notes{top:110px;bottom:auto;right:12px}}
 
-@media (prefers-reduced-motion: reduce){
+@media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  #hero h1 span i{transform:none} #hero .sub{opacity:1}
+  .rv,.tile{opacity:1;transform:none}
+  .hero h1 .ln>span{transform:none}
 }
 </style>
 </head>
 <body>
 <div class="progress" id="progress"></div>
+<div class="cursor" id="cursor">VER</div>
 
-<nav class="nav">
-  <a class="brand" href="#">Amizo <em>Produções</em></a>
-  <ul><li>Portfólio</li><li>Serviços</li><li>Sobre</li><li>Parcerias</li></ul>
-  <a class="cta" href="#orcamento">Monte seu orçamento</a>
+<nav class="nav" id="nav">
+  <a class="brand" href="#">AMIZO <i>produções</i></a>
+  <ul>
+    <li><a href="#servicos">Serviços</a></li>
+    <li><a href="#portfolio">Portfólio</a></li>
+    <li><a href="#como">Como funciona</a></li>
+    <li><a href="#compromisso">Compromisso</a></li>
+  </ul>
+  <a class="btn btn-gold" href="#orcamento">Orçamento</a>
 </nav>
 
-<!-- 1. ABERTURA -->
-<section class="pin" id="hero">
-  <div class="stick">
-    <div class="frame"><img class="photo" id="heroImg" src="../../site/img/capa.jpg" alt=""></div>
-    <div class="veil"></div>
-    <div class="title">
-      <p class="eyebrow">Produções audiovisuais · Goiânia</p>
-      <h1><span><i>Histórias que</i></span><span><i>merecem ficar.</i></span></h1>
-      <p class="sub">Foto e vídeo feitos a quatro mãos. Alan e Alanna dirigem, fotografam e filmam cada trabalho juntos, do briefing à entrega.</p>
-    </div>
-    <div class="scrollhint">Role</div>
+<!-- 1. ABERTURA: as melhores fotos passando, estilo stories -->
+<header class="hero" id="hero" aria-label="Destaques do portfólio">
+  <div id="slides"></div>
+  <button class="tap l" id="tapL" aria-label="Foto anterior"></button>
+  <button class="tap r" id="tapR" aria-label="Próxima foto"></button>
+  <div class="bars" id="bars"></div>
+  <div class="hud" aria-hidden="true">
+    <i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i>
+    <div class="tl mono"><span class="rec"></span><span id="tc">REC 00:00:00</span></div>
+    <div class="tr mono">ISO 800 · f/1.8 · 1/160<br>GOIÂNIA · 16°40′S</div>
+    <i class="focus"></i>
   </div>
-</section>
+  <div class="hero-copy">
+    <span class="mono">Amizo Produções Audiovisuais · Foto &amp; vídeo</span>
+    <h1><span>Ocupe o quadro.</span><em>com atitude.</em></h1>
+  </div>
+  <div class="slide-cap mono" id="slideCap"></div>
+  <div class="hero-actions">
+    <a class="btn btn-gold" href="#orcamento">Monte seu orçamento</a>
+    <a class="btn btn-ghost" href="#portfolio">Ver portfólio</a>
+    <div class="meta">
+      <span class="mono" id="count">01 / 08</span>
+      <button class="round" id="pause" aria-label="Pausar">❚❚</button>
+    </div>
+  </div>
+</header>
 
 <!-- 2. MANIFESTO -->
-<section class="pin" id="manifesto">
-  <div class="stick">
-    <p id="manifestoText">A gente não registra só o que aconteceu. A gente registra *como* *foi* *sentir.* O brilho de um look antes da festa, a coragem de se ver como é, a cena que ninguém mais viu.</p>
-  </div>
+<section class="manifesto" aria-label="Manifesto">
+  <span class="mono">// manifesto</span>
+  <p class="big" id="manifesto">Não é sobre posar. É sobre *se* *apropriar* de quem você é. A gente acende a luz, dirige o gesto e espera o segundo exato em que você *se* *reconhece.*</p>
 </section>
 
-<!-- 3. QUEM FAZ -->
-<section class="duo">
-  <article class="person rv">
-    <p class="eyebrow tagline">Fotografia · Vídeo</p>
-    <div class="ph"><img data-par="0.12" src="../../site/img/sobre.jpg" alt=""></div>
-    <h3>Alan <em>Amizo</em></h3>
-    <p>Cena, palco e movimento. Um olhar treinado no teatro e nos eventos para antecipar o gesto.</p>
+<!-- 3. A ATITUDE: Alanna -->
+<section class="icon" id="sobre">
+  <div class="ph">
+    <img id="parImg" src="../../site/img/full/alan-amizo_retrato_noir-ensaio-autoral-948698.jpg" alt="Alanna Amizo, ensaio noir em preto e branco, ajoelhada dentro de um túnel de concreto, olhando firme para a câmera">
+    <span class="tag mono">Alanna · ensaio noir · por Alan Amizo</span>
+  </div>
+  <div class="tx">
+    <span class="mono rv">// quem dirige</span>
+    <h2 class="rv">Ela sabe <em>o que é estar na frente da lente.</em></h2>
+    <p class="rv">Alanna dirige cada ensaio como quem já esteve do outro lado: sabe onde pôr a mão, como soltar o ombro, quando provocar e quando acolher. O resultado é atitude que não parece pose. É você, no seu melhor ângulo e no seu tom.</p>
+    <div class="sig rv">
+      <div><b>Looks &amp; make-off</b><span>antes do grande evento</span></div>
+      <div><b>Moda &amp; retrato</b><span>direção de pose real</span></div>
+      <div><b>Boudoir</b><span>só com ela, sob sigilo</span></div>
+    </div>
+  </div>
+</section>
+<section class="duo" aria-label="A dupla">
+  <article class="rv">
+    <div class="av empty">FOTO<br>ALANNA</div>
+    <div><h3>Alanna <em>Amizo</em></h3><span class="mono">Direção · vídeo · moda · boudoir</span><p>Conduz a sessão, cuida do styling e filma. Um olhar que dá coragem.</p></div>
   </article>
-  <article class="person rv">
-    <p class="eyebrow tagline">Direção artística · Produção · Foto & vídeo</p>
-    <div class="ph empty">📸<br>Sua foto entra aqui<br><small>(Destaques → Sobre — Alanna)</small></div>
-    <h3>Alanna, um olhar que <em>acolhe.</em></h3>
-    <p>Looks antes do evento, make-off, moda, retrato e boudoir. Direção para mulheres que querem se ver com autoridade.</p>
+  <article class="rv">
+    <div class="av"><img src="../../site/img/sobre.jpg" alt="Alan Amizo"></div>
+    <div><h3>Alan <em>Amizo</em></h3><span class="mono">Fotografia · luz · cena</span><p>Desenha a luz e caça o instante. Escola de palco, teatro e performance.</p></div>
   </article>
 </section>
 
 <!-- 4. SERVIÇOS -->
-<section class="pin" id="servicos">
-  <div class="stick">
-    <header>
-      <div><p class="eyebrow">Serviços</p><h2>Como contamos a <em>sua</em> história</h2></div>
-      <div class="counter"><b id="svcN">01</b> / 06</div>
-    </header>
-    <div class="track" id="track">
-      <article class="card"><img src="../../site/img/full/alan-amizo_eventos_celebracao-casamento-485c62.jpg" alt=""><div class="txt"><div class="n">01</div><h3>Eventos</h3><p>Celebrações, lançamentos e encontros, com palco, público e bastidores.</p></div></article>
-      <article class="card"><img src="../../site/img/full/alan-amizo_cena_elixir-do-amor-teatro-7c029a.jpg" alt=""><div class="txt"><div class="n">02</div><h3>Espetáculos &amp; arte</h3><p>Teatro, dança e performance. Discreto, sem atrapalhar a cena.</p></div></article>
-      <article class="card"><img src="../../site/img/full/alan-amizo_retrato_noir-ensaio-autoral-0dad89.jpg" alt=""><div class="txt"><div class="n">03</div><h3>Retrato</h3><p>Você do jeito que é, com direção leve para quem fica sem graça.</p></div></article>
-      <article class="card"><img src="../../site/img/full/alan-amizo_retrato_posicionamento-retrato-corporativo-758853.jpg" alt=""><div class="txt"><div class="n">04</div><h3>Posicionamento profissional</h3><p>Imagem com autoridade para site, LinkedIn e redes, com vídeo de apresentação.</p></div></article>
-      <article class="card"><img src="../../site/img/full/alan-amizo_moda_headly-fashion-week-passarela-362164.jpg" alt=""><div class="txt"><div class="n">05</div><h3>Moda, looks &amp; make-off</h3><p>Lookbook, passarela e o ensaio do look antes do grande evento.</p></div></article>
-      <article class="card boudoir"><img src="../../site/img/full/alan-amizo_retrato_noir-ensaio-autoral-948698.jpg" alt=""><span class="lock">Sob sigilo</span><div class="txt"><div class="n">06</div><h3>Boudoir</h3><p>Conduzido somente pela Alanna. Maiores de 18, sigilo total. Aqui só mostramos o que a cliente autoriza.</p></div></article>
+<section class="services" id="servicos">
+  <div>
+    <div class="sec-head rv">
+      <span class="mono">// serviços</span>
+      <h2>O que a gente <em>cria</em></h2>
+      <p>Toque em um serviço para ver os detalhes. Cada um já leva você direto ao orçamento.</p>
+    </div>
+    <ul class="svc-list" id="svcList"></ul>
+  </div>
+  <div class="preview" id="preview" aria-hidden="true">
+    <div class="lock"><div><b>Boudoir · sob sigilo</b><span>Nenhuma imagem é exibida sem autorização da cliente.</span></div></div>
+    <i class="frame"></i>
+    <span class="lbl mono" id="previewLbl"></span>
+  </div>
+</section>
+
+<!-- 5. PORTFÓLIO -->
+<section class="work" id="portfolio">
+  <div class="sec-head">
+    <div class="rv">
+      <span class="mono">// portfólio</span>
+      <h2>Trabalhos <em>recentes</em></h2>
+    </div>
+    <p class="rv">Toque em qualquer foto para ver em tela cheia. No celular, deslize para o lado para passar.</p>
+  </div>
+  <div class="filters" id="filters" role="toolbar" aria-label="Filtrar portfólio"></div>
+  <div class="grid" id="grid"></div>
+  <div class="more"><button class="btn btn-ghost" id="moreBtn">Ver mais trabalhos</button></div>
+</section>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Visualizador de fotos">
+  <header><span class="mono" id="vCount"></span><button class="round" id="vClose" aria-label="Fechar">✕</button></header>
+  <div class="stage" id="vStage">
+    <img id="vImg" alt="">
+    <button class="side p" id="vPrev" aria-label="Anterior">←</button>
+    <button class="side n" id="vNext" aria-label="Próxima">→</button>
+  </div>
+  <footer><div><span class="mono" id="vCat"></span><br><b id="vTitle"></b></div><div class="strip" id="strip"></div></footer>
+</div>
+
+<!-- 6. COMO FUNCIONA -->
+<section class="how" id="como">
+  <div class="sec-head rv">
+    <span class="mono">// como funciona</span>
+    <h2>Do primeiro clique <em>à entrega</em></h2>
+  </div>
+  <ol class="steps">
+    <li class="rv"><h3>Monte seu orçamento</h3><p>Tipo de ensaio, foto e/ou vídeo, local e tempo. O valor aparece na hora, completo.</p></li>
+    <li class="rv"><h3>Reserve a data</h3><p>50% no Pix garante o dia. Contrato digital já com as suas escolhas marcadas.</p></li>
+    <li class="rv"><h3>Viva o ensaio</h3><p>Briefing, referências e direção de pose. Você não precisa saber posar.</p></li>
+    <li class="rv"><h3>Receba no portal</h3><p>Suas fotos e vídeos editados num portal só seu, prontos para postar.</p></li>
+  </ol>
+</section>
+
+<!-- 7. PARCEIROS -->
+<section class="partners" aria-label="Parceiros">
+  <div class="row"><h3>Cliente Amizo tem <em>vantagens</em></h3><span class="mono" style="color:var(--fumaca)">Parceiros · exemplos fictícios</span></div>
+  <div class="marquee" id="marquee"></div>
+</section>
+
+<!-- 8. COMPROMISSO -->
+<section class="care" id="compromisso">
+  <div class="in">
+    <span class="mono rv">// nosso compromisso</span>
+    <h2 class="rv">Um espaço <em>seguro</em> para mulheres. E para todos os corpos.</h2>
+    <ul>
+      <li class="rv"><b>Consentimento sempre</b>Nada acontece sem o seu sim. Você pode pausar a qualquer momento.</li>
+      <li class="rv"><b>Boudoir só com a Alanna</b>Ensaios íntimos conduzidos por uma mulher, com sigilo total.</li>
+      <li class="rv"><b>Sem mudar o seu corpo</b>Tratamos pele e manchas temporárias. Formas, nunca.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 9. CTA FINAL -->
+<section class="final" id="orcamento">
+  <div class="bg"><img src="../../site/img/full/alan-amizo_retrato_escada-ensaio-872aaf.jpg" alt=""></div>
+  <i class="halo" aria-hidden="true"></i>
+  <div class="in">
+    <span class="mono">// sua vez</span>
+    <h2 class="rv">A luz está <em>pronta.</em></h2>
+    <p class="rv">Monte seu ensaio em 2 minutos e veja o valor completo na hora, sem “a partir de”.</p>
+    <div class="acts rv">
+      <a class="btn btn-gold" href="#">Montar meu orçamento →</a>
+      <a class="btn btn-ghost" href="#">Falar no WhatsApp</a>
     </div>
   </div>
 </section>
 
-<!-- 5. GALERIA 3D -->
-<section id="galeria">
-  <div class="head">
-    <p class="eyebrow">Portfólio</p>
-    <h2>Portfólio em <em>movimento</em></h2>
-    <div class="filters" id="filters"></div>
-  </div>
-  <div class="stage" id="stage" aria-roledescription="carrossel" tabindex="0">
-    <button class="arrow prev" id="prev" aria-label="Foto anterior">←</button>
-    <div class="ring" id="ring"></div>
-    <button class="arrow next" id="next" aria-label="Próxima foto">→</button>
-    <div class="glow"></div>
-  </div>
-  <div class="caption"><small id="capCat"></small><strong id="capTitle"></strong></div>
-  <div class="dots" id="dots"></div>
-  <span class="hint">Arraste, use as setas ou toque numa foto · clique na foto da frente para ampliar</span>
-</section>
-<div class="lb" id="lb"><button aria-label="Fechar">×</button><img alt=""></div>
+<footer class="site"><span>© 2026 Amizo Produções Audiovisuais · Goiânia/GO</span><span>@amizoproducoes · (62) 9976-8286</span></footer>
 
-<!-- 6. PARCEIROS -->
-<section class="partners">
-  <div class="lbl"><h2>Clientes Amizo têm <em>vantagens</em></h2><p class="eyebrow">Parceiros · exemplos fictícios</p></div>
-  <div class="marquee" id="marquee"></div>
-</section>
+<div class="dock" id="dock">
+  <a class="btn btn-gold" href="#orcamento">Monte seu orçamento</a>
+  <a class="btn wa" href="#" aria-label="WhatsApp">💬</a>
+</div>
 
-<!-- 7. ORÇAMENTO -->
-<section class="quote" id="orcamento">
-  <div class="rv">
-    <p class="eyebrow">Orçamento na hora</p>
-    <h2>Monte o seu <em>ensaio</em> em 2 minutos.</h2>
-    <p>Você escolhe o tipo, foto ou vídeo, o lugar e o tempo. O valor aparece na hora, completo, sem "a partir de". Gostou? Reserva com 50% no Pix e contrato digital.</p>
-    <a class="btn" href="#"><span>Começar agora →</span></a>
-  </div>
-  <ol class="steps" id="steps">
-    <li>Tipo de trabalho</li><li>Foto, vídeo ou os dois</li><li>Estúdio ou externo</li><li>Tempo e data</li><li>Seu valor, completo</li>
-  </ol>
-</section>
-
-<section class="care rv">
-  <p class="eyebrow">Nosso compromisso</p>
-  <h2>Um espaço <em>seguro</em> para mulheres. E para todas as pessoas.</h2>
-  <p>Todos os corpos, idades, identidades e famílias. Nada acontece sem o seu consentimento, e nenhuma foto é publicada sem a sua autorização.</p>
-</section>
-
-<footer><span>© 2026 Amizo Produções Audiovisuais · Goiânia/GO</span><span>WhatsApp (62) 9976-8286</span></footer>
-
+<button class="notes-btn" id="notesBtn">Notas da prévia</button>
 <aside class="notes" id="notes">
-  <h4>Prévia de design · notas</h4>
-  <div class="sw">
-    <i style="background:#0A0908"><b>Noir</b></i><i style="background:#151311"><b>Carvão</b></i><i style="background:#C9A45C"><b>Ouro</b></i><i style="background:#E6D3A3"><b>Champanhe</b></i><i style="background:#F2ECE1"><b>Marfim</b></i><i style="background:#5E1A24"><b>Vinho</b></i>
-  </div>
-  <p style="margin-top:18px">Preto e dourado continuam. O vermelho sai e entra o <b>marfim</b> nos textos, mais elegante. O <b>vinho</b> fica só no Boudoir e no compromisso, discreto.</p>
-  <p>Role devagar: a capa se abre, o manifesto acende, os serviços andam para o lado, a galeria 3D gira com setas, arrastando ou com filtros por tipo e os parceiros passam numa faixa.</p>
-  <button id="notesBtn">Minimizar</button>
+  <h4>Prévia v2 · o que mudou e por quê</h4>
+  <div class="sw"><i style="background:#070605"></i><i style="background:#1A1714"></i><i style="background:#D4AF64"></i><i style="background:#F3D58E"></i><i style="background:#F2ECE1"></i><i style="background:#7A1F2E"></i></div>
+  <ol>
+    <li><b>Conceito “Luz com atitude”</b>, tirado das próprias fotos: preto e branco com contraste forte, luz dourada rasgando o escuro (Anubis, filamento, o halo da escada) e olhar firme.</li>
+    <li><b>Abertura estilo Stories:</b> as melhores fotos passando sozinhas. Toque na direita avança, na esquerda volta, e dá para arrastar com o dedo. Quem usa Instagram já sabe mexer.</li>
+    <li><b>Visor de câmera</b> (REC, cantos, ISO) dá o ar futurista sem poluir.</li>
+    <li><b>Você em destaque</b> no bloco “quem dirige”: a atitude da foto da escada é a cara da marca.</li>
+    <li><b>Galeria nova:</b> grade simples, filtros por tipo e tela cheia com deslizar, setas e teclado. Funciona igual no dedo, no mouse e no teclado. O carrossel 3D saiu.</li>
+    <li><b>Serviços em lista que abre</b> (como um menu sanfona). No computador, a foto ao lado muda quando você passa o mouse.</li>
+    <li><b>Barra fixa no celular</b> com orçamento e WhatsApp sempre à mão.</li>
+    <li><b>Fontes:</b> Syne (títulos fortes), Instrument Serif (o toque elegante em itálico) e uma fonte mono para os detalhes técnicos.</li>
+  </ol>
 </aside>
 
 <script>
-const $ = (s) => document.querySelector(s);
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const prog = (el) => { const r = el.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };
+(() => {
+  const $ = s => document.querySelector(s);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const F = "../../site/img/full/", T = "../../site/img/thumb/";
 
-/* manifesto: separa em palavras; *palavra* vira dourada */
-const mt = $("#manifestoText");
-mt.innerHTML = mt.textContent.split(" ").map((w) => w.startsWith("*") ? `<span class="w gold">${w.replace(/\*/g, "")}</span>` : `<span class="w">${w}</span>`).join(" ");
-const words = [...mt.querySelectorAll(".w")];
-
-/* galeria 3D: gira sozinha devagar; a pessoa controla com setas, arrastando, teclado ou clicando */
-const ALL = [
-  ["retrato_neon-ensaio-0a5e6a", "Neon", "Retrato"],
-  ["moda_headly-fashion-week-passarela-446b0b", "Headly Fashion Week", "Moda"],
-  ["cena_as-aias-performance-de-rua-94abf4", "As Aias", "Espetáculos"],
-  ["retrato_tropical-ensaio-6f8408", "Tropical", "Retrato"],
-  ["moda_principe-adam-retrato-de-marca-f4c947", "Príncipe Adam", "Moda"],
-  ["retrato_escada-ensaio-872aaf", "Escada", "Retrato"],
-  ["cena_elixir-do-amor-orquestra-d016e3", "Elixir do Amor", "Espetáculos"],
-  ["moda_headly-fashion-week-passarela-a520c9", "Passarela", "Moda"],
-  ["retrato_posicionamento-retrato-corporativo-a617d5", "Posicionamento", "Retrato"],
-  ["cena_elixir-do-amor-teatro-elenco-0c85de", "Elenco", "Espetáculos"],
-];
-const ring = $("#ring"), stage = $("#stage");
-let items = [], angle = 0, target = 0, step = 36, lastTouch = 0;
-const src = (f) => `../../site/img/full/alan-amizo_${f}.jpg`;
-function build(cat) {
-  items = ALL.filter((x) => cat === "Todos" || x[2] === cat);
-  step = 360 / items.length;
-  ring.innerHTML = items.map((x, i) => `<figure data-i="${i}"><img src="${src(x[0])}" alt="${x[1]}" draggable="false"></figure>`).join("");
-  $("#dots").innerHTML = items.map(() => "<i></i>").join("");
-  angle = target = 0; place();
-}
-function radius() { const w = ring.offsetWidth; return Math.max(w * 0.9, (w * 1.08) / (2 * Math.tan(Math.PI / items.length))); }
-function place() { const R = radius(); [...ring.children].forEach((f, i) => (f.dataset.base = i * step, f.style.transform = `rotateY(${i * step}deg) translateZ(${R}px)`)); ring.style.setProperty("--R", R); }
-addEventListener("resize", place);
-const frontIndex = () => ((Math.round(-target / step) % items.length) + items.length) % items.length;
-const go = (d) => { target = Math.round(target / step) * step - d * step; lastTouch = performance.now(); };
-const goTo = (i) => { const cur = frontIndex(); let d = i - cur; if (d > items.length / 2) d -= items.length; if (d < -items.length / 2) d += items.length; go(d); };
-$("#prev").onclick = () => go(-1); $("#next").onclick = () => go(1);
-stage.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") go(-1); if (e.key === "ArrowRight") go(1); });
-ring.addEventListener("click", (e) => {
-  const f = e.target.closest("figure"); if (!f || moved > 6) return;
-  if (f.classList.contains("front")) { $("#lb img").src = f.querySelector("img").src; $("#lb").classList.add("on"); }
-  else goTo(+f.dataset.i);
-});
-$("#lb").onclick = () => $("#lb").classList.remove("on");
-addEventListener("keydown", (e) => e.key === "Escape" && $("#lb").classList.remove("on"));
-let dragX = null, moved = 0;
-stage.addEventListener("pointerdown", (e) => { if (e.target.closest(".arrow")) return; dragX = e.clientX; moved = 0; stage.classList.add("drag"); });
-addEventListener("pointermove", (e) => { if (dragX === null) return; const dx = e.clientX - dragX; dragX = e.clientX; moved += Math.abs(dx); target += dx * 0.25; lastTouch = performance.now(); });
-addEventListener("pointerup", () => { if (dragX === null) return; dragX = null; stage.classList.remove("drag"); target = Math.round(target / step) * step; });
-const cats = ["Todos", ...new Set(ALL.map((x) => x[2]))];
-$("#filters").innerHTML = cats.map((c, i) => `<button class="${i ? "" : "on"}">${c}</button>`).join("");
-$("#filters").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; [...$("#filters").children].forEach((x) => x.classList.toggle("on", x === b)); build(b.textContent); };
-build("Todos");
-let shown = -1;
-function ringFrame(now) {
-  // gira sozinho bem devagar se ninguém mexeu nos últimos 5 segundos
-  if (!reduce && dragX === null && now - lastTouch > 5000 && isVisible(stage)) { target -= 0.03; }
-  angle += (target - angle) * 0.09;
-  ring.style.transform = `translateZ(${-ring.style.getPropertyValue("--R") || 0}px) rotateY(${angle}deg)`;
-  [...ring.children].forEach((f) => {
-    let a = (((+f.dataset.base + angle) % 360) + 540) % 360 - 180; // -180..180, 0 = de frente
-    const k = 1 - Math.min(1, Math.abs(a) / 120);
-    f.style.opacity = 0.25 + 0.75 * k;
-    f.style.filter = `brightness(${0.35 + 0.65 * k}) grayscale(${(1 - k) * 0.6})`;
+  /* ---------- HERO: stories ---------- */
+  const heroShots = [
+    ["alan-amizo_retrato_noir-ensaio-autoral-0dad89.jpg","Retrato · Noir","0%","-2%"],
+    ["alan-amizo_autoral_anubis-luz-538c58.jpg","Autoral · Luz","2%","0%"],
+    ["alan-amizo_moda_headly-fashion-week-passarela-a520c9.jpg","Moda · Passarela","0%","2%"],
+    ["alan-amizo_cena_as-aias-performance-de-rua-e2c56b.jpg","Cena · Performance","-2%","0%"],
+    ["alan-amizo_retrato_posicionamento-retrato-corporativo-a617d5.jpg","Posicionamento","0%","-2%"],
+    ["alan-amizo_retrato_neon-ensaio-0a5e6a.jpg","Retrato · Neon","2%","2%"],
+    ["alan-amizo_cena_elixir-do-amor-teatro-7c029a.jpg","Espetáculo · Teatro","-2%","0%"],
+    ["alan-amizo_moda_principe-adam-retrato-de-marca-f4c947.jpg","Moda · Retrato de marca","0%","2%"]
+  ];
+  const DUR = 5200;
+  const slides = $("#slides"), bars = $("#bars");
+  heroShots.forEach(([f,c,kx,ky],i) => {
+    const d = document.createElement("div");
+    d.className = "slide"; d.style.setProperty("--kx",kx); d.style.setProperty("--ky",ky);
+    d.innerHTML = `<img src="${F+f}" alt="${c}" ${i>1?'loading="lazy"':''}>`;
+    slides.appendChild(d);
+    const b = document.createElement("button");
+    b.setAttribute("aria-label",`Ir para foto ${i+1}`);
+    b.innerHTML = "<i><b></b></i>";
+    b.onclick = () => go(i);
+    bars.appendChild(b);
   });
-  const fi = ((Math.round(-angle / step) % items.length) + items.length) % items.length;
-  if (fi !== shown) {
-    shown = fi;
-    [...ring.children].forEach((f, i) => f.classList.toggle("front", i === fi));
-    [...$("#dots").children].forEach((d, i) => d.classList.toggle("on", i === fi));
-    $("#capCat").textContent = items[fi][2]; $("#capTitle").textContent = items[fi][1];
+  let cur = -1, t0 = 0, paused = false, held = false, raf;
+  const S = slides.children, B = bars.children;
+  function go(i){
+    i = (i + S.length) % S.length;
+    if (cur >= 0) S[cur].classList.remove("on");
+    cur = i; S[cur].classList.add("on");
+    [...B].forEach((b,k) => { b.classList.toggle("done", k < cur); b.querySelector("b").style.transform = k < cur ? "scaleX(1)" : "scaleX(0)"; });
+    $("#count").textContent = String(cur+1).padStart(2,"0") + " / " + String(S.length).padStart(2,"0");
+    $("#slideCap").textContent = heroShots[cur][1];
+    t0 = performance.now();
   }
-  requestAnimationFrame(ringFrame);
-}
-const isVisible = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
-requestAnimationFrame(ringFrame);
+  let pausedAt = 0;
+  function loop(now){
+    if (!paused && !held){
+      const p = Math.min(1,(now - t0)/DUR);
+      B[cur].querySelector("b").style.transform = `scaleX(${p})`;
+      if (p >= 1) go(cur+1);
+    }
+    const s = Math.floor(now/1000);
+    $("#tc").textContent = "REC " + [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,"0")).join(":");
+    raf = requestAnimationFrame(loop);
+  }
+  function setPaused(v){
+    if (v && !paused) pausedAt = performance.now();
+    if (!v && paused) t0 += performance.now() - pausedAt;
+    paused = v; $("#pause").textContent = v ? "▶" : "❚❚";
+    $("#pause").setAttribute("aria-label", v ? "Continuar" : "Pausar");
+  }
+  go(0); if (reduce) setPaused(true); requestAnimationFrame(loop);
+  $("#pause").onclick = () => setPaused(!paused);
+  let swiped = false;
+  $("#tapL").onclick = () => { if (!swiped) go(cur-1); swiped = false; };
+  $("#tapR").onclick = () => { if (!swiped) go(cur+1); swiped = false; };
+  // segurar para pausar (como no Instagram) + deslizar
+  const hero = $("#hero"); let hx = null, hStart = 0, hHeldAt = 0;
+  hero.addEventListener("pointerdown", e => { if (e.target.closest("a,.round,.bars")) return; hx = e.clientX; hStart = performance.now(); hHeldAt = hStart; held = true; });
+  hero.addEventListener("pointerup", e => {
+    if (hx === null) return;
+    const dx = e.clientX - hx; held = false; t0 += performance.now() - hHeldAt; hx = null;
+    swiped = Math.abs(dx) > 50;
+    if (swiped) go(cur + (dx < 0 ? 1 : -1));
+  });
+  hero.addEventListener("pointercancel", () => { held = false; hx = null; });
+  document.addEventListener("visibilitychange", () => setPaused(document.hidden || paused));
 
-/* parceiros (no site real vêm do painel) */
-const ads = [
-  ["Maquiagem e cabelo", "Studio Exemplo Make", "10% na maquiagem social para clientes Amizo", "MAKEAMIZO10"],
-  ["Estúdio fotográfico", "Estúdio Luz Exemplo", "1 hora grátis a cada 4 horas alugadas", "LUZAMIZO"],
-  ["Figurino e moda", "Atelier Exemplo", "Prova de look com 15% de desconto", "LOOKAMIZO"],
-  ["Cerimonial e eventos", "Cerimonial Exemplo", "Indicação com condição especial", "CERIAMIZO"],
-];
-const card = ([a, n, o, c]) => `<article class="ad"><small>${a}</small><strong>${n}</strong><p>${o}</p><code>${c}</code></article>`;
-$("#marquee").innerHTML = (ads.map(card).join("")).repeat(2);
+  /* ---------- MANIFESTO: palavras acendem ---------- */
+  const m = $("#manifesto");
+  m.innerHTML = m.textContent.split(" ").map(w => w.startsWith("*") ? `<span class="w g">${w.slice(1).replace(/\*$/,"")}</span>` : `<span class="w">${w}</span>`).join(" ");
+  const words = m.querySelectorAll(".w");
 
-/* entradas suaves */
-const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: .2 });
-document.querySelectorAll(".rv, .steps, .card").forEach((el) => io.observe(el));
+  /* ---------- SERVIÇOS ---------- */
+  const services = [
+    ["Retrato com atitude","Ensaios autorais, noir, neon ou natural. Direção de pose para quem trava na frente da câmera.",["Foto","Vídeo","Estúdio ou externo"],"alan-amizo_retrato_noir-ensaio-autoral-7c698e.jpg"],
+    ["Posicionamento profissional","Imagem com autoridade para site, LinkedIn e redes, com vídeo de apresentação.",["Marca pessoal","LinkedIn","Reels"],"alan-amizo_retrato_posicionamento-retrato-corporativo-758853.jpg"],
+    ["Moda, looks & make-off","O ensaio do look antes da festa, lookbook, passarela e o make-off em vídeo.",["Pré-evento","Lookbook","Make-off"],"alan-amizo_moda_headly-fashion-week-passarela-362164.jpg"],
+    ["Boudoir","Conduzido somente pela Alanna. Maiores de 18, sigilo total, nada é publicado sem a sua autorização.",["Só mulheres na equipe","Sigilo","+18"],"alan-amizo_autoral_anubis-luz-538c58.jpg",true],
+    ["Espetáculos & arte","Teatro, dança e performance. Discretos, sem atrapalhar a cena.",["Teatro","Dança","Performance"],"alan-amizo_cena_elixir-do-amor-teatro-elenco-0c85de.jpg"],
+    ["Marcas & gastronomia","Produto, cardápio e ambiente com luz de cinema.",["Produto","Cardápio","Ambiente"],"alan-amizo_gastronomia_torre-gastronomia-81c90f.jpg"]
+  ];
+  const list = $("#svcList"), prev = $("#preview");
+  services.forEach(([t,d,tags,img,boudoir],i) => {
+    const li = document.createElement("li");
+    li.className = "svc" + (boudoir ? " boudoir" : "");
+    li.innerHTML = `<button aria-expanded="false"><span class="n">0${i+1}</span><span class="t">${t}</span><span class="pl" aria-hidden="true">＋</span></button>
+      <div class="body"><div><div class="in">
+        ${boudoir ? "" : `<div class="mimg"><img src="${T+img}" alt="" loading="lazy"></div>`}
+        <p>${d}</p><div class="chips">${tags.map(x=>`<span class="chip">${x}</span>`).join("")}</div>
+        <a class="go" href="#orcamento">Orçar ${t.split(" ")[0].toLowerCase()} →</a>
+      </div></div></div>`;
+    list.appendChild(li);
+    const im = document.createElement("img");
+    im.src = F+img; im.alt = ""; im.loading = "lazy"; if (boudoir) im.classList.add("veil");
+    prev.insertBefore(im, prev.querySelector(".frame"));
+    const btn = li.querySelector("button");
+    btn.onclick = () => openSvc(i, !li.classList.contains("on"));
+    btn.addEventListener("mouseenter", () => show(i));
+    btn.addEventListener("focus", () => show(i));
+  });
+  const L = list.children, P = prev.querySelectorAll("img");
+  function show(i){
+    P.forEach((p,k) => p.classList.toggle("on", k===i));
+    prev.classList.toggle("locked", !!services[i][4]);
+    $("#previewLbl").textContent = "0"+(i+1)+" · "+services[i][0];
+  }
+  function openSvc(i,open){
+    [...L].forEach((li,k) => { const on = k===i && open; li.classList.toggle("on",on); li.querySelector("button").setAttribute("aria-expanded",on); });
+    show(i);
+  }
+  openSvc(0,true);
 
-/* animações ligadas à rolagem */
-const hero = $("#hero"), heroImg = $("#heroImg"), man = $("#manifesto"), svc = $("#servicos"), track = $("#track");
-function frame() {
-  const doc = document.documentElement;
-  $("#progress").style.width = (scrollY / (doc.scrollHeight - innerHeight)) * 100 + "%";
-  if (!reduce) {
-    // capa: começa em moldura e abre para tela cheia
-    const p = prog(hero);
-    const inset = 14 * (1 - clamp(p * 1.6));
-    heroImg.style.clipPath = `inset(${inset}% ${inset * 1.4}% ${inset}% ${inset * 1.4}% round ${inset}px)`;
-    heroImg.style.transform = `scale(${1.15 - .15 * clamp(p * 1.6)}) translateY(${p * 6}%)`;
-    // parallax das fotos do Sobre
-    document.querySelectorAll("[data-par]").forEach((img) => {
-      const r = img.parentElement.getBoundingClientRect();
-      img.style.transform = `translateY(${(r.top - innerHeight / 2) * -+img.dataset.par}px)`;
+  /* ---------- PORTFÓLIO ---------- */
+  const files = `retrato_noir-ensaio-autoral-0dad89 moda_headly-fashion-week-passarela-a520c9 autoral_anubis-luz-538c58 cena_as-aias-performance-de-rua-e2c56b retrato_posicionamento-retrato-corporativo-a617d5 retrato_neon-ensaio-0a5e6a cena_elixir-do-amor-teatro-7c029a retrato_escada-ensaio-872aaf moda_principe-adam-retrato-de-marca-f4c947 retrato_noir-ensaio-autoral-948698 autoral_filamento-luz-4e5282 moda_headly-fashion-week-passarela-362164 retrato_tropical-ensaio-6f8408 cena_quadrilha-junina-prefeitura-de-goiania-1f9dbc retrato_posicionamento-retrato-corporativo-758853 gastronomia_blue-drinks-65b0fc cena_as-aias-performance-de-rua-94abf4 retrato_mata-ensaio-7c4000 moda_headly-fashion-week-passarela-446b0b autoral_classico-automotivo-d99d0e cena_elixir-do-amor-teatro-elenco-0c85de gastronomia_torre-gastronomia-81c90f retrato_noir-ensaio-autoral-7c698e moda_headly-fashion-week-passarela-9b32b8 autoral_gruta-natureza-a450f3 eventos_celebracao-casamento-485c62 gastronomia_tinto-produto-1dbe03 cena_quadrilha-junina-prefeitura-de-goiania-73a067 retrato_posicionamento-retrato-corporativo-df78cb autoral_chapada-natureza-7399c0 moda_headly-fashion-week-passarela-a68c7b gastronomia_smash-gastronomia-979444`.split(" ");
+  const CAT = {retrato:"Retrato",moda:"Moda",cena:"Espetáculos",autoral:"Autoral",gastronomia:"Marcas",eventos:"Eventos"};
+  const TALL = /posicionamento|fashion-week|principe/;
+  const items = files.map(s => {
+    const [c, rest] = s.split("_");
+    const name = rest.replace(/-[0-9a-f]{6}$/,"").replace(/-/g," ");
+    return { f:`alan-amizo_${s}.jpg`, cat:CAT[c], title:name.charAt(0).toUpperCase()+name.slice(1), tall:TALL.test(s) };
+  });
+  const cats = ["Todos", ...Object.values(CAT).filter(c => items.some(i => i.cat===c))];
+  let filter = "Todos", shown = 12, view = [];
+  const fl = $("#filters");
+  cats.forEach(c => {
+    const b = document.createElement("button");
+    const n = c==="Todos" ? items.length : items.filter(i=>i.cat===c).length;
+    b.innerHTML = `${c}<sup>${n}</sup>`; b.setAttribute("aria-pressed", c===filter);
+    b.onclick = () => { filter = c; shown = 12; [...fl.children].forEach(x=>x.setAttribute("aria-pressed", x===b)); render(); };
+    fl.appendChild(b);
+  });
+  const grid = $("#grid");
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} }), {rootMargin:"0px 0px -8% 0px"});
+  function render(){
+    view = items.filter(i => filter==="Todos" || i.cat===filter);
+    grid.innerHTML = "";
+    view.slice(0,shown).forEach((it,k) => {
+      const a = document.createElement("button");
+      a.className = "tile" + (it.tall ? " tall" : (k%7===3 ? " wide" : ""));
+      a.setAttribute("aria-label", `Abrir ${it.title}, ${it.cat}`);
+      a.innerHTML = `<img src="${T+it.f}" alt="" loading="lazy"><span class="zoom" aria-hidden="true">⤢</span><span class="cap"><b>${it.title}</b><span>${it.cat}</span></span>`;
+      a.onclick = () => openV(k);
+      a.style.transitionDelay = (k%4)*60+"ms";
+      grid.appendChild(a); io.observe(a);
     });
+    $("#moreBtn").parentElement.style.display = view.length > shown ? "" : "none";
   }
-  // manifesto
-  const pm = prog(man);
-  const lit = Math.floor(pm * 1.15 * words.length);
-  words.forEach((w, i) => w.classList.toggle("on", i < lit));
-  // serviços na horizontal
-  const ps = prog(svc);
-  const max = track.scrollWidth - innerWidth + innerWidth * .05;
-  track.style.transform = `translateX(${-ps * max}px)`;
-  $("#svcN").textContent = String(Math.min(6, 1 + Math.floor(ps * 6))).padStart(2, "0");
-  requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
+  $("#moreBtn").onclick = () => { shown += 12; render(); };
+  render();
 
-$("#notesBtn").onclick = () => { const n = $("#notes"); n.classList.toggle("min"); $("#notesBtn").textContent = n.classList.contains("min") ? "Abrir notas" : "Minimizar"; };
+  /* visualizador */
+  const V = $("#viewer"), vImg = $("#vImg"), strip = $("#strip"); let vi = 0, lastFocus;
+  function openV(k){
+    lastFocus = document.activeElement; vi = k;
+    strip.innerHTML = view.map((it,j)=>`<button data-j="${j}" aria-label="${it.title}"><img src="${T+it.f}" alt="" loading="lazy"></button>`).join("");
+    strip.onclick = e => { const b = e.target.closest("button"); if (b) setV(+b.dataset.j); };
+    V.classList.add("open"); document.body.style.overflow = "hidden"; setV(k); $("#vClose").focus();
+  }
+  function closeV(){ V.classList.remove("open"); document.body.style.overflow = ""; lastFocus && lastFocus.focus(); }
+  function setV(k, dir=0){
+    vi = (k + view.length) % view.length; const it = view[vi];
+    vImg.style.opacity = 0;
+    const next = new Image(); next.src = F+it.f;
+    next.onload = () => { vImg.src = next.src; vImg.alt = it.title; vImg.style.transform = ""; vImg.style.opacity = 1; };
+    $("#vCount").textContent = `${String(vi+1).padStart(2,"0")} / ${String(view.length).padStart(2,"0")}`;
+    $("#vCat").textContent = it.cat; $("#vTitle").textContent = it.title;
+    [...strip.children].forEach((b,j)=>b.classList.toggle("on", j===vi));
+    strip.children[vi]?.scrollIntoView({block:"nearest",inline:"center",behavior:reduce?"auto":"smooth"});
+    [1,-1].forEach(d => { const p = new Image(); p.src = F+view[(vi+d+view.length)%view.length].f; });
+  }
+  $("#vClose").onclick = closeV;
+  $("#vPrev").onclick = () => setV(vi-1);
+  $("#vNext").onclick = () => setV(vi+1);
+  document.addEventListener("keydown", e => {
+    if (!V.classList.contains("open")) return;
+    if (e.key==="Escape") closeV();
+    if (e.key==="ArrowRight") setV(vi+1);
+    if (e.key==="ArrowLeft") setV(vi-1);
+  });
+  // deslizar com o dedo no visualizador
+  const st = $("#vStage"); let sx = null, onBg = false;
+  st.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; sx = e.clientX; onBg = e.target === st; st.setPointerCapture(e.pointerId); });
+  st.addEventListener("pointermove", e => { if (sx!==null) vImg.style.transform = `translateX(${(e.clientX-sx)*.6}px)`; });
+  st.addEventListener("pointerup", e => {
+    if (sx===null) return; const dx = e.clientX - sx; sx = null;
+    if (Math.abs(dx) > 60) setV(vi + (dx<0?1:-1)); else if (Math.abs(dx) < 6 && onBg) closeV(); else vImg.style.transform = "";
+  });
+
+  /* ---------- PARCEIROS ---------- */
+  const ads = [["Maquiagem","Studio Luz Make","Make para ensaio com 10% off","STUDIOLUZ10"],["Moda","Ateliê Cerrado","Aluguel de looks com desconto","CERRADO15"],["Cabelo","Salão Ouro Fino","Escova + finalização","OUROFINO10"],["Espaço","Casa Ipê","Locação para ensaios externos","IPE5"],["Bem-estar","Clínica Aura","Skin care pré-ensaio","AURA10"]];
+  const mq = $("#marquee");
+  const html = ads.map(([a,n,p,c])=>`<div class="ad"><span class="mono">${a}</span><b>${n}</b><p>${p}</p><code>${c}</code></div>`).join("");
+  mq.innerHTML = html + html.replace(/class="ad"/g,'class="ad" aria-hidden="true"');
+  mq.addEventListener("touchstart", () => mq.classList.toggle("paused"), {passive:true});
+
+  /* ---------- rolagem: nav, progresso, manifesto, parallax, dock ---------- */
+  const nav = $("#nav"), bar = $("#progress"), dock = $("#dock"), par = $("#parImg");
+  function onScroll(){
+    const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${h>0 ? y/h : 0})`;
+    nav.classList.toggle("solid", y > 40);
+    dock.classList.toggle("show", y > innerHeight*.8);
+    const r = m.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (innerHeight*.85 - r.top) / (r.height + innerHeight*.35)));
+    const lit = Math.round(p * words.length);
+    words.forEach((w,k) => w.classList.toggle("lit", k < lit));
+    if (!reduce){ const pr = par.parentElement.getBoundingClientRect(); par.style.transform = `translateY(${(pr.top/innerHeight)*-6}%)`; }
+  }
+  addEventListener("scroll", onScroll, {passive:true}); onScroll();
+  const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); io2.unobserve(e.target);} }), {threshold:.15});
+  document.querySelectorAll(".rv").forEach(el => io2.observe(el));
+
+  /* ---------- cursor ---------- */
+  const cur$ = $("#cursor");
+  if (matchMedia("(hover:hover) and (pointer:fine)").matches && !reduce){
+    let cx=0,cy=0,tx=0,ty=0;
+    addEventListener("pointermove", e => { tx=e.clientX; ty=e.clientY; cur$.classList.toggle("big", !!e.target.closest(".tile,.preview")); });
+    (function f(){ cx+=(tx-cx)*.2; cy+=(ty-cy)*.2; cur$.style.transform=`translate(${cx}px,${cy}px)`; requestAnimationFrame(f); })();
+  }
+
+  /* ---------- notas ---------- */
+  $("#notesBtn").onclick = () => $("#notes").classList.toggle("open");
+})();
 </script>
 </body>
 </html>
