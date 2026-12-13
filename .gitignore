@@ -27,3 +27,6 @@ CONTEUDO_DO_SITE/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Pasta de entrada de fotos originais (a Alanna coloca aqui; o Claude otimiza e publica em site/img)
+FOTOS NOVAS/
