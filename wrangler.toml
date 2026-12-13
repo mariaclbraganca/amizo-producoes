@@ -1,0 +1,13 @@
+# Configuração do site no Cloudflare Pages (site estático + painel /admin).
+name = "alanamizoportifolio"
+pages_build_output_dir = "./site"
+compatibility_date = "2025-09-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "alanamizo-db"
+database_id = "370eb6f1-c4e5-4c05-8cbe-a1aafabbdee2"
+
+[[kv_namespaces]]
+binding = "MEDIA"
+id = "03c606277797450fa6aac0f5c34d177f"

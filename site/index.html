@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Amizo Produções Audiovisuais — Foto e vídeo em Goiânia</title>
+  <meta name="description" content="Amizo Produções Audiovisuais: fotografia e vídeo em Goiânia. Cobertura de eventos e espetáculos, moda e retrato de posicionamento profissional.">
+  <meta name="author" content="Amizo Produções Audiovisuais">
+  <meta name="copyright" content="© 2026 Amizo Produções Audiovisuais. Todos os direitos reservados.">
+  <meta property="og:title" content="Amizo Produções Audiovisuais">
+  <meta property="og:site_name" content="Amizo Produções Audiovisuais">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:description" content="Cena, corpo e cor. Espetáculos, moda e retrato.">
+  <meta property="og:image" content="/img/capa.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="/">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0a09">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="nav" id="nav">
+    <a href="#topo" class="brand"><img src="img/logo-mark.svg" alt="" width="36" height="30">Amizo <em>Produções</em></a>
+    <button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span></button>
+    <nav class="nav-links">
+      <a href="#trabalhos">Trabalhos</a>
+      <a href="#filme">Filme</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#servicos">Serviços</a>
+      <a href="#parcerias">Parcerias</a>
+      <a href="#contato" class="nav-cta">Contato</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO — quando o vídeo de apresentação existir, salve como video/apresentacao.mp4
+         e preencha CONFIG.heroVideo em js/main.js -->
+    <section class="hero" id="topo">
+      <div class="hero-media">
+        <img src="/img/capa.jpg" alt="Foto de destaque — Amizo Produções Audiovisuais" fetchpriority="high">
+      </div>
+      <div class="hero-text">
+        <p class="eyebrow">Produções audiovisuais</p>
+        <h1>Cena,<br><em>corpo</em><br>e cor.</h1>
+        <p class="lede">Foto e vídeo para eventos e espetáculos, moda e retratos de posicionamento, com o olhar de quem veio da pintura e vive o palco.</p>
+        <ul class="hero-tags">
+          <li><a href="#trabalhos" data-goto="eventos">Eventos</a></li>
+          <li><a href="#trabalhos" data-goto="cena">Espetáculos</a></li>
+          <li><a href="#trabalhos" data-goto="moda">Moda</a></li>
+          <li><a href="#trabalhos" data-goto="retrato">Retrato</a></li>
+        </ul>
+        <div class="hero-actions">
+          <a href="#trabalhos" class="btn btn-gold">Ver trabalhos</a>
+          <a href="#contato" class="btn btn-ghost" data-wa="orcamento">Pedir orçamento</a>
+        </div>
+        <button class="intro-btn" id="introBtn" hidden><span class="play">▶</span>Assistir apresentação</button>
+      </div>
+      <a href="#manifesto" class="scroll-cue" aria-label="Rolar para baixo"></a>
+    </section>
+
+    <section class="manifesto" id="manifesto">
+      <p class="reveal">Antes da câmera, havia <em>tinta</em>. Do ateliê ao palco, a Amizo aprendeu a enxergar a luz como pincel e cada pessoa como protagonista de uma cena.</p>
+    </section>
+
+    <section class="work" id="trabalhos">
+      <div class="section-head">
+        <p class="eyebrow">Portfólio</p>
+        <h2>Trabalhos</h2>
+      </div>
+      <div class="filters" id="filters" aria-label="Filtrar trabalhos">
+        <button class="is-active" data-filter="all">Todos</button>
+      </div>
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <section class="film" id="filme">
+      <div class="section-head">
+        <p class="eyebrow">Audiovisual</p>
+        <h2>Filme</h2>
+      </div>
+      <div class="film-grid" id="filmGrid"></div>
+    </section>
+
+    <section class="about" id="sobre">
+      <div class="section-head">
+        <p class="eyebrow">Sobre</p>
+        <h2>Quem faz a <em>Amizo</em></h2>
+        <p class="about-intro">A Amizo é feita por Alan e Alanna, fotógrafos e videomakers que trabalham sempre em dupla: enquanto um está na câmera, o outro dirige, grava o vídeo ou assiste a cena. Do planejamento à entrega, você fala com quem faz.</p>
+      </div>
+
+      <article class="person">
+        <div class="about-media reveal">
+          <img src="/img/sobre.jpg" alt="Retrato de Alan Amizo" loading="lazy">
+        </div>
+        <div class="about-text">
+          <p class="eyebrow">Fotografia &amp; vídeo</p>
+          <h3>Alan Amizo, um artista que <em>fotografa</em>.</h3>
+          <p>Alan Amizo é artista desde a infância. Formou o olhar no Centro Livre de Artes, entre pintura, desenho e outras linguagens — e é dali que vêm a cor intensa, a luz dramática e a composição que marcam suas imagens.</p>
+          <p>Encontrou a fotografia há quatro anos e, há dois, expandiu para o vídeo. Hoje cursa Produção Cênica no Basileu França, o que o coloca do lado de dentro do palco: entende o ritmo de um espetáculo, antecipa o gesto e sabe onde a luz vai cair.</p>
+          <ol class="timeline">
+            <li><span>Infância</span>Centro Livre de Artes — pintura e desenho</li>
+            <li><span>2022</span>Início na fotografia</li>
+            <li><span>2024</span>Início no audiovisual</li>
+            <li><span>Hoje</span>Produção Cênica — Basileu França</li>
+          </ol>
+        </div>
+      </article>
+
+      <!-- Alanna: o texto abaixo é o padrão. Foto, função e texto podem ser trocados no painel (Destaques). -->
+      <article class="person person-alt no-photo" id="aboutAlanna">
+        <div class="about-media reveal" hidden>
+          <img alt="Retrato de Alanna Amizo" loading="lazy">
+        </div>
+        <div class="about-text">
+          <p class="eyebrow" data-f="cargo">Direção artística · Produção · Foto &amp; vídeo</p>
+          <h3>Alanna Amizo, um olhar que <em>acolhe</em>.</h3>
+          <div class="bio" data-f="bio">
+            <p>Fotógrafa e videomaker há quatro anos, Alanna é a diretora artística e produtora da Amizo. Artista plural, já esteve dos dois lados da câmera, como modelo e como maquiadora, e leva essa vivência para a direção de cada ensaio: ela sabe como é ser fotografada e o que faz alguém se sentir à vontade.</p>
+            <p>O que ela mais gosta de criar: ensaios de looks antes de eventos, make-off, moda e retratos, com um olhar especial para mulheres que querem se posicionar com autoridade. É a fotógrafa responsável pelos ensaios boudoir da produtora: um trabalho de acolhimento, autoestima e empoderamento, conduzido com respeito, sigilo e direção cuidadosa.</p>
+            <p>Feminista e ativista, também trabalha com tecnologia e dados, o que deixa a produtora organizada do primeiro orçamento à entrega final.</p>
+          </div>
+          <ol class="timeline">
+            <li><span>Antes</span>Modelo e maquiadora</li>
+            <li><span>2022</span>Início na fotografia e no vídeo</li>
+            <li><span>Hoje</span>Direção artística e produção — Amizo</li>
+          </ol>
+        </div>
+      </article>
+    </section>
+
+    <section class="services" id="servicos">
+      <div class="section-head">
+        <p class="eyebrow">Serviços</p>
+        <h2>Como podemos contar a sua história</h2>
+      </div>
+      <div class="service-grid">
+        <article class="service reveal">
+          <span class="num">01</span>
+          <h3>Eventos</h3>
+          <p>Congressos, conferências, lançamentos, festivais e celebrações. Cobertura completa de palco, público e bastidores, com entrega ágil para imprensa e redes.</p>
+        </article>
+        <article class="service reveal">
+          <span class="num">02</span>
+          <h3>Espetáculos &amp; arte</h3>
+          <p>Teatro, dança, música e performance. Uma cobertura discreta, que respeita a cena e antecipa o gesto.</p>
+        </article>
+        <article class="service reveal">
+          <span class="num">03</span>
+          <h3>Retrato</h3>
+          <p>Ensaios individuais, de família, gestante e aniversário. Você do jeito que é, com direção leve para quem fica sem graça na frente da câmera.</p>
+        </article>
+        <article class="service reveal">
+          <span class="num">04</span>
+          <h3>Posicionamento profissional</h3>
+          <p>Imagem forte e coerente para profissionais, artistas e marcas pessoais: fotos para o site, o LinkedIn e as redes, e vídeo de apresentação.</p>
+        </article>
+        <article class="service reveal">
+          <span class="num">05</span>
+          <h3>Moda &amp; editorial</h3>
+          <p>Passarela, lookbook, campanha e conteúdo de marca, com direção de cena e atenção à luz.</p>
+        </article>
+        <article class="service service-boudoir reveal" id="boudoir">
+          <span class="num">06</span>
+          <h3>Boudoir</h3>
+          <p>Um ensaio sensual e íntimo para você se ver com carinho. Conduzido somente pela Alanna, só para maiores de 18 anos, com sigilo total. Você escolhe o que é fotografado e se alguma foto pode ser mostrada.</p>
+        </article>
+      </div>
+      <aside class="care reveal" aria-labelledby="careTitle">
+        <h3 id="careTitle">Nosso compromisso com você</h3>
+        <ul>
+          <li><b>Espaço seguro para mulheres.</b> Ensaios íntimos são conduzidos por uma mulher. Nada acontece sem o seu consentimento, e você pode pausar a qualquer momento.</li>
+          <li><b>Todas as pessoas são bem-vindas.</b> Todos os corpos, idades, identidades e famílias. Casais de todas as formações. Aqui ninguém é julgado.</li>
+          <li><b>Sigilo e cuidado com a sua imagem.</b> Só publicamos uma foto com a sua autorização, e você pode retirá-la quando quiser.</li>
+        </ul>
+      </aside>
+      <p class="services-note">Todos os serviços em <em>foto</em> e <em>vídeo</em>.</p>
+      <p class="services-cta"><a href="#contato" class="btn btn-gold" data-wa="orcamento">Pedir orçamento</a></p>
+    </section>
+
+    <section class="partners" id="parcerias">
+      <div class="section-head">
+        <p class="eyebrow">Parcerias</p>
+        <h2>Vamos criar <em>juntos</em>?</h2>
+        <p class="lede">Estúdios, maquiadores, figurinistas, cerimoniais, espaços e marcas: se o seu trabalho conversa com o nosso, queremos conhecer você. Indicações, pacotes em conjunto e produções colaborativas.</p>
+      </div>
+      <div class="partner-show" id="partnerShow" hidden>
+        <h3>Quem já cria com a gente</h3>
+        <p>Clientes Amizo têm vantagens com nossos parceiros.</p>
+        <ul></ul>
+      </div>
+      <form class="partner-form" id="partnerForm" novalidate>
+        <label>Seu nome<input name="nome" required maxlength="80" autocomplete="name"></label>
+        <label>Empresa ou @ do Instagram<input name="empresa" maxlength="80"></label>
+        <label>Área
+          <select name="area" required>
+            <option value="">Escolha…</option>
+            <option>Estúdio fotográfico</option>
+            <option>Maquiagem e cabelo</option>
+            <option>Figurino e moda</option>
+            <option>Cerimonial e eventos</option>
+            <option>Espaço ou locação</option>
+            <option>Agência ou marca</option>
+            <option>Outro</option>
+          </select>
+        </label>
+        <label>WhatsApp (com DDD)<input name="whatsapp" required inputmode="tel" maxlength="20" autocomplete="tel"></label>
+        <label>Cidade<input name="cidade" maxlength="60" autocomplete="address-level2"></label>
+        <label class="wide">Como imagina a parceria?<textarea name="proposta" rows="4" maxlength="1500"></textarea></label>
+        <label class="hp" aria-hidden="true">Não preencha<input name="site" tabindex="-1" autocomplete="off"></label>
+        <label class="check wide"><input type="checkbox" name="lgpd" required> Autorizo a Amizo Produções a usar estes dados só para responder a este contato.</label>
+        <div class="wide partner-actions">
+          <button class="btn btn-gold" type="submit">Enviar proposta</button>
+          <a href="#contato" class="btn btn-ghost" data-wa="parceria">Prefiro falar no WhatsApp</a>
+        </div>
+        <p class="form-msg wide" id="partnerMsg" role="status"></p>
+      </form>
+    </section>
+
+    <section class="contact" id="contato">
+      <img class="contact-mark" src="img/logo-mark.svg" alt="" width="96" height="80" loading="lazy">
+      <p class="eyebrow">Contato</p>
+      <h2>Vamos criar a sua <em>cena</em>?</h2>
+      <p class="lede">Conte sobre o seu projeto, espetáculo ou ensaio. Respondemos pessoalmente.</p>
+      <div class="contact-links" id="contactLinks"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© <span id="year">2026</span> Amizo Produções Audiovisuais. Todos os direitos reservados.</p>
+    <p class="legal">Todas as imagens e vídeos são protegidos pela Lei 9.610/98. Proibida a reprodução sem autorização.</p>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visualizar foto" hidden>
+    <button class="lb-close" aria-label="Fechar">×</button>
+    <button class="lb-prev" aria-label="Anterior">‹</button>
+    <figure>
+      <img id="lbImg" alt="">
+      <figcaption id="lbCap"></figcaption>
+    </figure>
+    <button class="lb-next" aria-label="Próxima">›</button>
+  </div>
+
+  <div class="lightbox intro" id="intro" role="dialog" aria-modal="true" aria-label="Vídeo de apresentação" hidden>
+    <button class="lb-close" aria-label="Fechar">×</button>
+    <div class="intro-frame"></div>
+  </div>
+
+  <script src="/api/site-data"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

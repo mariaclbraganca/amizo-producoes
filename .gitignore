@@ -1,0 +1,29 @@
+﻿# --- Segredos: NUNCA enviar ---
+ferramentas/web/seed.sql
+.dev.vars
+.env*
+!.env.example
+# Documentos com dados de clientes (CPF, telefone, contratos assinados)
+Arquivos de Referencia/
+docs/privado/
+contratos-clientes/
+
+# --- Gerados / ferramentas locais ---
+.wrangler/
+ferramentas/.cache/
+ferramentas/node/
+ferramentas/cloudflare/node_modules/
+node_modules/
+__pycache__/
+*.pyc
+
+# --- Acervo bruto (fica no Drive / HD, não no código) ---
+ALAN_AMIZO_PORTFOLIO/
+CONTEUDO_DO_SITE/
+*-001/
+/FOTO ALAN AMIZO*.jpeg
+
+# --- Sistema ---
+Thumbs.db
+desktop.ini
+.DS_Store

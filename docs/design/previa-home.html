@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia de design — Amizo Produções Audiovisuais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --noir:#0A0908; --carvao:#151311; --linha:#2A2621;
+  --ouro:#C9A45C; --champ:#E6D3A3; --marfim:#F2ECE1; --fumaca:#8C8478; --vinho:#5E1A24;
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:Manrope,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--noir);color:var(--marfim);font:300 16px/1.6 var(--sans);overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.eyebrow{font:500 .72rem/1 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:var(--ouro)}
+em{font-style:italic;color:var(--champ)}
+
+/* grão de filme sutil */
+body::after{content:"";position:fixed;inset:-50%;pointer-events:none;z-index:100;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1s steps(4) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+
+/* barra de progresso dourada */
+.progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--ouro),var(--champ));z-index:60;width:0}
+
+/* navegação */
+.nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:22px 5vw;mix-blend-mode:difference}
+.brand{font:500 1.5rem/1 var(--serif);letter-spacing:.04em}
+.brand em{color:inherit}
+.nav ul{display:flex;gap:2rem;list-style:none;padding:0;font-size:.72rem;letter-spacing:.24em;text-transform:uppercase}
+.nav .cta{border:1px solid currentColor;padding:10px 18px;font-size:.7rem;letter-spacing:.24em;text-transform:uppercase}
+@media(max-width:820px){.nav ul{display:none}}
+
+/* ---------- 1. ABERTURA: a foto se abre com a rolagem ---------- */
+.pin{position:relative}
+.stick{position:sticky;top:0;height:100vh;overflow:hidden}
+#hero{height:260vh}
+#hero .frame{position:absolute;inset:0;display:grid;place-items:center}
+#hero .photo{width:100%;height:100%;object-fit:cover;object-position:70% 30%;will-change:clip-path,transform}
+#hero .veil{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 60%,rgba(10,9,8,.2),rgba(10,9,8,.85))}
+#hero .title{position:absolute;left:5vw;bottom:12vh;max-width:min(900px,90vw)}
+#hero h1{font:400 clamp(3rem,9vw,8.5rem)/.92 var(--serif);letter-spacing:-.01em}
+#hero h1 span{display:block;overflow:hidden}
+#hero h1 span i{display:block;font-style:normal;transform:translateY(105%);animation:up 1.2s cubic-bezier(.2,.7,.1,1) forwards}
+#hero h1 span:nth-child(2) i{animation-delay:.15s;font-style:italic;color:var(--champ)}
+@keyframes up{to{transform:none}}
+#hero .sub{margin-top:1.6rem;max-width:30rem;color:#d8d0c2;opacity:0;animation:fade 1.2s .8s forwards}
+@keyframes fade{to{opacity:1}}
+.scrollhint{position:absolute;right:5vw;bottom:6vh;font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;color:var(--fumaca);display:flex;gap:12px;align-items:center}
+.scrollhint::after{content:"";width:1px;height:48px;background:linear-gradient(var(--ouro),transparent);animation:drip 2s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ---------- 2. MANIFESTO: palavras acendem ---------- */
+#manifesto{height:220vh}
+#manifesto .stick{display:grid;place-items:center;padding:0 6vw}
+#manifesto p{font:400 clamp(1.9rem,4.4vw,4rem)/1.18 var(--serif);max-width:1100px;text-align:center}
+#manifesto .w{color:#3a352f;transition:color .25s}
+#manifesto .w.on{color:var(--marfim)}
+#manifesto .w.gold.on{color:var(--ouro);font-style:italic}
+
+/* ---------- 3. QUEM FAZ: parallax ---------- */
+.duo{padding:18vh 5vw;display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:start}
+.person{position:relative}
+.person:nth-child(2){margin-top:22vh}
+.person .ph{aspect-ratio:3/4;overflow:hidden;position:relative;background:var(--carvao)}
+.person .ph img{width:100%;height:120%;object-fit:cover;will-change:transform}
+.person .ph.empty{display:grid;place-items:center;border:1px dashed var(--ouro);color:var(--fumaca);text-align:center;font-size:.85rem}
+.person h3{font:400 clamp(2rem,3.4vw,3.2rem)/1.05 var(--serif);margin:1.4rem 0 .6rem}
+.person p{color:#cfc6b6;max-width:30rem}
+.person .tagline{position:absolute;top:-1.6rem;left:0}
+@media(max-width:820px){.duo{grid-template-columns:1fr}.person:nth-child(2){margin-top:0}}
+
+/* ---------- 4. SERVIÇOS: rolagem horizontal ---------- */
+#servicos{height:520vh}
+#servicos .stick{display:flex;flex-direction:column;justify-content:center}
+#servicos header{padding:0 5vw 4vh;display:flex;justify-content:space-between;align-items:end;gap:20px}
+#servicos header h2{font:400 clamp(2.2rem,5vw,4.6rem)/1 var(--serif)}
+.counter{font:400 1rem var(--serif);color:var(--fumaca)}
+.counter b{color:var(--ouro);font-weight:500;font-size:1.6rem}
+.track{display:flex;gap:3vw;padding-left:5vw;will-change:transform}
+.card{flex:0 0 min(64vw,760px);height:62vh;position:relative;overflow:hidden;background:var(--carvao)}
+.card img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform 1.4s cubic-bezier(.2,.7,.1,1),filter 1s}
+.card.in img{transform:scale(1)}
+.card .txt{position:absolute;inset:auto 0 0;padding:32px;background:linear-gradient(transparent,rgba(10,9,8,.92))}
+.card .n{font:400 4.5rem/1 var(--serif);color:var(--ouro);opacity:.9}
+.card h3{font:400 2.4rem/1.05 var(--serif);margin:.2rem 0 .5rem}
+.card p{max-width:34rem;color:#d4cbbb;font-size:.95rem}
+.card.boudoir{background:var(--vinho)}
+.card.boudoir img{filter:blur(22px) saturate(.6) brightness(.55);transform:scale(1.3)}
+.card.boudoir .lock{position:absolute;top:28px;right:28px;font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;border:1px solid var(--champ);color:var(--champ);padding:8px 12px}
+
+/* ---------- 5. GALERIA 3D: anel giratório ---------- */
+#galeria{height:300vh}
+#galeria .stick{display:grid;place-items:center;perspective:1400px}
+#galeria h2{position:absolute;top:12vh;left:0;right:0;text-align:center;font:400 clamp(2rem,4.4vw,4rem)/1 var(--serif);z-index:2}
+.ring{position:relative;width:min(26vw,300px);aspect-ratio:3/4;transform-style:preserve-3d;will-change:transform}
+.ring figure{position:absolute;inset:0;margin:0;backface-visibility:hidden;overflow:hidden;border:1px solid rgba(201,164,92,.25);box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.ring img{width:100%;height:100%;object-fit:cover}
+@media(max-width:820px){.ring{width:44vw}}
+.floor{position:absolute;bottom:0;left:0;right:0;height:35vh;background:radial-gradient(ellipse at 50% 0%,rgba(201,164,92,.10),transparent 70%)}
+
+/* ---------- 6. PARCEIROS: faixa contínua ---------- */
+.partners{border-block:1px solid var(--linha);padding:5vh 0;overflow:hidden}
+.partners .lbl{padding:0 5vw 3vh;display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap}
+.partners .lbl h2{font:400 clamp(1.6rem,3vw,2.6rem)/1.1 var(--serif)}
+.marquee{display:flex;width:max-content;animation:marq 38s linear infinite}
+.marquee:hover{animation-play-state:paused}
+@keyframes marq{to{transform:translateX(-50%)}}
+.ad{flex:0 0 auto;width:340px;margin-right:22px;padding:24px 26px;border:1px solid var(--linha);background:linear-gradient(160deg,#17140f,#0d0c0a);transition:border-color .4s,transform .4s}
+.ad:hover{border-color:var(--ouro);transform:translateY(-4px)}
+.ad small{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--fumaca)}
+.ad strong{display:block;font:500 1.6rem/1.1 var(--serif);margin:.4rem 0}
+.ad p{font-size:.92rem;color:#d4cbbb}
+.ad code{display:inline-block;margin-top:.8rem;font:500 .8rem var(--sans);letter-spacing:.14em;color:var(--noir);background:var(--ouro);padding:4px 10px}
+
+/* ---------- 7. ORÇAMENTO: chamada ---------- */
+.quote{padding:20vh 5vw;display:grid;grid-template-columns:1.1fr 1fr;gap:6vw;align-items:center}
+.quote h2{font:400 clamp(2.4rem,5.4vw,5rem)/1 var(--serif)}
+.quote p{color:#cfc6b6;margin:1.4rem 0 2rem;max-width:32rem}
+.btn{display:inline-flex;align-items:center;gap:12px;background:var(--ouro);color:var(--noir);padding:16px 28px;font:600 .75rem var(--sans);letter-spacing:.24em;text-transform:uppercase;position:relative;overflow:hidden}
+.btn::before{content:"";position:absolute;inset:0;background:var(--champ);transform:translateX(-101%);transition:transform .5s cubic-bezier(.2,.7,.1,1)}
+.btn:hover::before{transform:none}
+.btn span{position:relative}
+.steps{list-style:none;padding:0;display:grid;gap:10px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:18px;align-items:center;padding:18px 22px;border:1px solid var(--linha);opacity:0;transform:translateX(40px);transition:all .8s cubic-bezier(.2,.7,.1,1)}
+.steps li::before{content:"0" counter(s);font:400 1.6rem var(--serif);color:var(--ouro)}
+.steps.in li{opacity:1;transform:none}
+.steps.in li:nth-child(2){transition-delay:.12s}.steps.in li:nth-child(3){transition-delay:.24s}.steps.in li:nth-child(4){transition-delay:.36s}.steps.in li:nth-child(5){transition-delay:.48s}
+@media(max-width:820px){.quote{grid-template-columns:1fr}}
+
+/* compromisso */
+.care{padding:12vh 5vw;text-align:center;background:radial-gradient(ellipse at 50% 100%,rgba(94,26,36,.35),transparent 65%)}
+.care h2{font:400 clamp(2rem,4vw,3.6rem)/1.1 var(--serif);max-width:900px;margin:0 auto 1.4rem}
+.care p{max-width:44rem;margin:0 auto;color:#cfc6b6}
+
+footer{padding:8vh 5vw;border-top:1px solid var(--linha);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--fumaca);font-size:.85rem}
+
+/* entrada suave */
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1.1s,transform 1.1s cubic-bezier(.2,.7,.1,1)}
+.rv.in{opacity:1;transform:none}
+
+/* painel de notas da prévia */
+.notes{position:fixed;right:18px;bottom:18px;z-index:80;width:min(360px,calc(100vw - 36px));background:#f7f1e4;color:#1b1a17;font:400 13px/1.5 var(--sans);padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.notes h4{font:600 13px var(--sans);margin-bottom:6px}
+.notes .sw{display:flex;gap:6px;margin:8px 0 10px}
+.notes .sw i{flex:1;height:34px;border:1px solid rgba(0,0,0,.15);position:relative}
+.notes .sw i b{position:absolute;bottom:-16px;left:0;font:500 9px var(--sans);white-space:nowrap}
+.notes button{margin-top:10px;background:#1b1a17;color:#fff;border:0;padding:6px 12px;cursor:pointer;font:500 12px var(--sans)}
+.notes.min > :not(h4):not(button){display:none}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  #hero h1 span i{transform:none} #hero .sub{opacity:1}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<nav class="nav">
+  <a class="brand" href="#">Amizo <em>Produções</em></a>
+  <ul><li>Portfólio</li><li>Serviços</li><li>Sobre</li><li>Parcerias</li></ul>
+  <a class="cta" href="#orcamento">Monte seu orçamento</a>
+</nav>
+
+<!-- 1. ABERTURA -->
+<section class="pin" id="hero">
+  <div class="stick">
+    <div class="frame"><img class="photo" id="heroImg" src="../../site/img/capa.jpg" alt=""></div>
+    <div class="veil"></div>
+    <div class="title">
+      <p class="eyebrow">Produções audiovisuais · Goiânia</p>
+      <h1><span><i>Histórias que</i></span><span><i>merecem ficar.</i></span></h1>
+      <p class="sub">Foto e vídeo feitos a quatro mãos. Alan e Alanna dirigem, fotografam e filmam cada trabalho juntos, do briefing à entrega.</p>
+    </div>
+    <div class="scrollhint">Role</div>
+  </div>
+</section>
+
+<!-- 2. MANIFESTO -->
+<section class="pin" id="manifesto">
+  <div class="stick">
+    <p id="manifestoText">A gente não registra só o que aconteceu. A gente registra *como* *foi* *sentir.* O brilho de um look antes da festa, a coragem de se ver como é, a cena que ninguém mais viu.</p>
+  </div>
+</section>
+
+<!-- 3. QUEM FAZ -->
+<section class="duo">
+  <article class="person rv">
+    <p class="eyebrow tagline">Fotografia · Vídeo</p>
+    <div class="ph"><img data-par="0.12" src="../../site/img/sobre.jpg" alt=""></div>
+    <h3>Alan <em>Amizo</em></h3>
+    <p>Cena, palco e movimento. Um olhar treinado no teatro e nos eventos para antecipar o gesto.</p>
+  </article>
+  <article class="person rv">
+    <p class="eyebrow tagline">Direção artística · Produção · Foto & vídeo</p>
+    <div class="ph empty">📸<br>Sua foto entra aqui<br><small>(Destaques → Sobre — Alanna)</small></div>
+    <h3>Alanna, um olhar que <em>acolhe.</em></h3>
+    <p>Looks antes do evento, make-off, moda, retrato e boudoir. Direção para mulheres que querem se ver com autoridade.</p>
+  </article>
+</section>
+
+<!-- 4. SERVIÇOS -->
+<section class="pin" id="servicos">
+  <div class="stick">
+    <header>
+      <div><p class="eyebrow">Serviços</p><h2>Como contamos a <em>sua</em> história</h2></div>
+      <div class="counter"><b id="svcN">01</b> / 06</div>
+    </header>
+    <div class="track" id="track">
+      <article class="card"><img src="../../site/img/full/alan-amizo_eventos_celebracao-casamento-485c62.jpg" alt=""><div class="txt"><div class="n">01</div><h3>Eventos</h3><p>Celebrações, lançamentos e encontros, com palco, público e bastidores.</p></div></article>
+      <article class="card"><img src="../../site/img/full/alan-amizo_cena_elixir-do-amor-teatro-7c029a.jpg" alt=""><div class="txt"><div class="n">02</div><h3>Espetáculos &amp; arte</h3><p>Teatro, dança e performance. Discreto, sem atrapalhar a cena.</p></div></article>
+      <article class="card"><img src="../../site/img/full/alan-amizo_retrato_noir-ensaio-autoral-0dad89.jpg" alt=""><div class="txt"><div class="n">03</div><h3>Retrato</h3><p>Você do jeito que é, com direção leve para quem fica sem graça.</p></div></article>
+      <article class="card"><img src="../../site/img/full/alan-amizo_retrato_posicionamento-retrato-corporativo-758853.jpg" alt=""><div class="txt"><div class="n">04</div><h3>Posicionamento profissional</h3><p>Imagem com autoridade para site, LinkedIn e redes, com vídeo de apresentação.</p></div></article>
+      <article class="card"><img src="../../site/img/full/alan-amizo_moda_headly-fashion-week-passarela-362164.jpg" alt=""><div class="txt"><div class="n">05</div><h3>Moda, looks &amp; make-off</h3><p>Lookbook, passarela e o ensaio do look antes do grande evento.</p></div></article>
+      <article class="card boudoir"><img src="../../site/img/full/alan-amizo_retrato_noir-ensaio-autoral-948698.jpg" alt=""><span class="lock">Sob sigilo</span><div class="txt"><div class="n">06</div><h3>Boudoir</h3><p>Conduzido somente pela Alanna. Maiores de 18, sigilo total. Aqui só mostramos o que a cliente autoriza.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- 5. GALERIA 3D -->
+<section class="pin" id="galeria">
+  <div class="stick">
+    <h2>Portfólio em <em>movimento</em></h2>
+    <div class="ring" id="ring"></div>
+    <div class="floor"></div>
+  </div>
+</section>
+
+<!-- 6. PARCEIROS -->
+<section class="partners">
+  <div class="lbl"><h2>Clientes Amizo têm <em>vantagens</em></h2><p class="eyebrow">Parceiros · exemplos fictícios</p></div>
+  <div class="marquee" id="marquee"></div>
+</section>
+
+<!-- 7. ORÇAMENTO -->
+<section class="quote" id="orcamento">
+  <div class="rv">
+    <p class="eyebrow">Orçamento na hora</p>
+    <h2>Monte o seu <em>ensaio</em> em 2 minutos.</h2>
+    <p>Você escolhe o tipo, foto ou vídeo, o lugar e o tempo. O valor aparece na hora, completo, sem "a partir de". Gostou? Reserva com 50% no Pix e contrato digital.</p>
+    <a class="btn" href="#"><span>Começar agora →</span></a>
+  </div>
+  <ol class="steps" id="steps">
+    <li>Tipo de trabalho</li><li>Foto, vídeo ou os dois</li><li>Estúdio ou externo</li><li>Tempo e data</li><li>Seu valor, completo</li>
+  </ol>
+</section>
+
+<section class="care rv">
+  <p class="eyebrow">Nosso compromisso</p>
+  <h2>Um espaço <em>seguro</em> para mulheres. E para todas as pessoas.</h2>
+  <p>Todos os corpos, idades, identidades e famílias. Nada acontece sem o seu consentimento, e nenhuma foto é publicada sem a sua autorização.</p>
+</section>
+
+<footer><span>© 2026 Amizo Produções Audiovisuais · Goiânia/GO</span><span>WhatsApp (62) 9976-8286</span></footer>
+
+<aside class="notes" id="notes">
+  <h4>Prévia de design · notas</h4>
+  <div class="sw">
+    <i style="background:#0A0908"><b>Noir</b></i><i style="background:#151311"><b>Carvão</b></i><i style="background:#C9A45C"><b>Ouro</b></i><i style="background:#E6D3A3"><b>Champanhe</b></i><i style="background:#F2ECE1"><b>Marfim</b></i><i style="background:#5E1A24"><b>Vinho</b></i>
+  </div>
+  <p style="margin-top:18px">Preto e dourado continuam. O vermelho sai e entra o <b>marfim</b> nos textos, mais elegante. O <b>vinho</b> fica só no Boudoir e no compromisso, discreto.</p>
+  <p>Role devagar: a capa se abre, o manifesto acende, os serviços andam para o lado, a galeria gira em 3D e os parceiros passam numa faixa.</p>
+  <button id="notesBtn">Minimizar</button>
+</aside>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const prog = (el) => { const r = el.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };
+
+/* manifesto: separa em palavras; *palavra* vira dourada */
+const mt = $("#manifestoText");
+mt.innerHTML = mt.textContent.split(" ").map((w) => w.startsWith("*") ? `<span class="w gold">${w.replace(/\*/g, "")}</span>` : `<span class="w">${w}</span>`).join(" ");
+const words = [...mt.querySelectorAll(".w")];
+
+/* galeria 3D */
+const pics = ["retrato_neon-ensaio-0a5e6a","moda_headly-fashion-week-passarela-446b0b","cena_as-aias-performance-de-rua-94abf4","retrato_tropical-ensaio-6f8408","gastronomia_blue-drinks-65b0fc","moda_principe-adam-retrato-de-marca-f4c947","retrato_escada-ensaio-872aaf","cena_elixir-do-amor-orquestra-d016e3","autoral_filamento-luz-4e5282","retrato_mata-ensaio-7c4000"];
+const ring = $("#ring");
+const radius = () => ring.offsetWidth * 1.9;
+pics.forEach((p) => ring.insertAdjacentHTML("beforeend", `<figure><img src="../../site/img/thumb/alan-amizo_${p}.jpg" onerror="this.src='../../site/img/full/alan-amizo_${p}.jpg'" alt=""></figure>`));
+const figs = [...ring.children];
+function placeRing() { const R = radius(); figs.forEach((f, i) => (f.style.transform = `rotateY(${i * 360 / figs.length}deg) translateZ(${R}px)`)); }
+placeRing(); addEventListener("resize", placeRing);
+let tiltX = 0, tiltY = 0;
+addEventListener("pointermove", (e) => { tiltX = (e.clientY / innerHeight - .5) * -8; tiltY = (e.clientX / innerWidth - .5) * 10; });
+
+/* parceiros (no site real vêm do painel) */
+const ads = [
+  ["Maquiagem e cabelo", "Studio Exemplo Make", "10% na maquiagem social para clientes Amizo", "MAKEAMIZO10"],
+  ["Estúdio fotográfico", "Estúdio Luz Exemplo", "1 hora grátis a cada 4 horas alugadas", "LUZAMIZO"],
+  ["Figurino e moda", "Atelier Exemplo", "Prova de look com 15% de desconto", "LOOKAMIZO"],
+  ["Cerimonial e eventos", "Cerimonial Exemplo", "Indicação com condição especial", "CERIAMIZO"],
+];
+const card = ([a, n, o, c]) => `<article class="ad"><small>${a}</small><strong>${n}</strong><p>${o}</p><code>${c}</code></article>`;
+$("#marquee").innerHTML = (ads.map(card).join("")).repeat(2);
+
+/* entradas suaves */
+const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: .2 });
+document.querySelectorAll(".rv, .steps, .card").forEach((el) => io.observe(el));
+
+/* animações ligadas à rolagem */
+const hero = $("#hero"), heroImg = $("#heroImg"), man = $("#manifesto"), svc = $("#servicos"), track = $("#track"), gal = $("#galeria");
+function frame() {
+  const doc = document.documentElement;
+  $("#progress").style.width = (scrollY / (doc.scrollHeight - innerHeight)) * 100 + "%";
+  if (!reduce) {
+    // capa: começa em moldura e abre para tela cheia
+    const p = prog(hero);
+    const inset = 14 * (1 - clamp(p * 1.6));
+    heroImg.style.clipPath = `inset(${inset}% ${inset * 1.4}% ${inset}% ${inset * 1.4}% round ${inset}px)`;
+    heroImg.style.transform = `scale(${1.15 - .15 * clamp(p * 1.6)}) translateY(${p * 6}%)`;
+    // parallax das fotos do Sobre
+    document.querySelectorAll("[data-par]").forEach((img) => {
+      const r = img.parentElement.getBoundingClientRect();
+      img.style.transform = `translateY(${(r.top - innerHeight / 2) * -+img.dataset.par}px)`;
+    });
+  }
+  // manifesto
+  const pm = prog(man);
+  const lit = Math.floor(pm * 1.15 * words.length);
+  words.forEach((w, i) => w.classList.toggle("on", i < lit));
+  // serviços na horizontal
+  const ps = prog(svc);
+  const max = track.scrollWidth - innerWidth + innerWidth * .05;
+  track.style.transform = `translateX(${-ps * max}px)`;
+  $("#svcN").textContent = String(Math.min(6, 1 + Math.floor(ps * 6))).padStart(2, "0");
+  // galeria girando
+  const pg = prog(gal);
+  ring.style.transform = `rotateX(${tiltX}deg) rotateY(${-pg * 300 + tiltY}deg)`;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+$("#notesBtn").onclick = () => { const n = $("#notes"); n.classList.toggle("min"); $("#notesBtn").textContent = n.classList.contains("min") ? "Abrir notas" : "Minimizar"; };
+</script>
+</body>
+</html>

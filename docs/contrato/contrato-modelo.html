@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Prévia — Orçamento e Contrato · Amizo Produções Audiovisuais</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--ouro:#c8a35a;--ouro-claro:#e6cf9c;--creme:#f9f5ec;--borda:#e6dcc6;--tinta:#1b1a17;--cinza:#6b665c;--vinho:#a8202e;}
+  *{box-sizing:border-box}
+  body{margin:0;background:#ddd8cc;font:14px/1.55 Figtree,system-ui,sans-serif;color:var(--tinta)}
+  .page{width:210mm;min-height:297mm;margin:24px auto;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.15);padding:0 0 18mm}
+  header.top{background:#0b0a09;color:#fff;padding:22px 18mm;display:flex;gap:22px;align-items:center;border-bottom:4px solid var(--ouro)}
+  .logo{width:74px;height:74px;border:2px solid var(--ouro);display:grid;place-items:center;font:700 26px/1 "Cormorant Garamond",serif;color:var(--ouro);letter-spacing:.04em}
+  .kicker{font-size:11px;letter-spacing:.28em;color:var(--ouro);text-transform:uppercase}
+  h1{font:600 30px/1.15 "Cormorant Garamond",serif;margin:4px 0 2px}
+  .sub{color:#cfc8b8;font-size:13px}
+  .wrap{padding:0 18mm}
+  .meta{display:flex;gap:28px;flex-wrap:wrap;margin:22px 0 14px;color:var(--cinza)}
+  .meta b{color:var(--tinta)}
+  .resumo{background:var(--creme);border:1px solid var(--borda);border-left:5px solid var(--ouro);padding:18px 22px;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:14px}
+  .resumo .lbl{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--cinza)}
+  .resumo .big{font:700 32px/1.1 "Cormorant Garamond",serif;color:var(--vinho)}
+  .resumo .num{font:700 24px/1.2 "Cormorant Garamond",serif}
+  .resumo .s{font-size:12.5px;color:var(--cinza)}
+  .resumo .pg{grid-column:1/-1;border-top:1px solid var(--borda);padding-top:10px;font-size:13.5px}
+  h2{font:600 21px/1.2 "Cormorant Garamond",serif;margin:26px 0 8px}
+  h2 .n{color:var(--ouro);margin-right:6px}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .box{border:1px solid var(--borda);padding:14px 18px}
+  .box .lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#9a7a35;margin-bottom:6px;font-weight:600}
+  .box p{margin:3px 0}
+  table{width:100%;border-collapse:collapse;margin:8px 0}
+  th{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--cinza);text-align:left;padding:8px 6px;border-bottom:2px solid var(--ouro)}
+  td{padding:9px 6px;border-bottom:1px solid var(--borda);vertical-align:top}
+  td.r,th.r{text-align:right}
+  tr.tot td{border:0;font-weight:600;font-size:15px}
+  tr.tot td.r{font:700 22px "Cormorant Garamond",serif;color:var(--vinho)}
+  tr.desc td{color:#2f7a4a}
+  ul{padding-left:18px;margin:6px 0} li{margin:4px 0}
+  .call{background:var(--creme);border:1px solid var(--borda);padding:14px 18px;margin:10px 0}
+  .call .lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#9a7a35;font-weight:600;margin-bottom:4px}
+  .barra{display:flex;margin:8px 0;font-weight:600;font-size:13px}
+  .barra div{padding:8px;text-align:center}
+  .chk{display:inline-block;width:13px;height:13px;border:1.5px solid var(--tinta);margin-right:6px;vertical-align:-2px}
+  .chk.x{background:var(--tinta)}
+  .ass{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:60px}
+  .ass div{border-top:2px solid var(--tinta);padding-top:8px}
+  .ass small{color:var(--cinza)}
+  footer{margin:28px 18mm 0;border-top:3px solid var(--ouro);padding-top:8px;display:flex;justify-content:space-between;color:var(--cinza);font-size:12px}
+  mark{background:#fff1b8;padding:0 2px;border-radius:2px}
+  .novo{display:inline-block;background:#2f7a4a;color:#fff;font:600 9.5px/1 Figtree;letter-spacing:.12em;padding:3px 6px;border-radius:3px;vertical-align:3px;margin-left:6px}
+  .anexo header.top{background:#1d0f14}
+  .legenda{max-width:210mm;margin:24px auto 0;background:#fffbe9;border:1px solid #e9d98f;padding:14px 18px;font-size:13.5px}
+  @media print{body{background:#fff}.page{margin:0;box-shadow:none}.legenda{display:none}mark{background:none}.novo{display:none}}
+</style>
+</head>
+<body>
+
+<div class="legenda">
+  <b>Prévia para revisão.</b> Os campos em <mark>amarelo</mark> são preenchidos sozinhos pelo sistema a partir do orçamento.
+  As etiquetas <span class="novo">NOVO</span> mostram o que foi acrescentado ou mudado em relação ao contrato atual. Todos os dados de pessoas aqui são fictícios.
+  <br>O contrato muda conforme o ensaio escolhido: o <b>Anexo Boudoir</b> (última página) só entra quando o ensaio é Boudoir, e as cláusulas de vídeo e de maquiagem só aparecem quando foram escolhidas.
+</div>
+
+<!-- ============================ PÁGINA 1 ============================ -->
+<div class="page">
+  <header class="top">
+    <div class="logo">AM</div>
+    <div>
+      <div class="kicker">Orçamento e contrato de prestação de serviços</div>
+      <h1><mark>Ensaio de Posicionamento Profissional</mark></h1>
+      <div class="sub">Amizo Produções Audiovisuais · Fotografia e vídeo · Nº <mark>AMZ-2026-0042</mark></div>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="meta">
+      <span><b>Emitida em:</b> <mark>13 de dezembro de 2026</mark></span>
+      <span><b>Válida até:</b> <mark>20/12/2026</mark> <span class="novo">NOVO</span></span>
+    </div>
+
+    <div class="resumo">
+      <div><div class="lbl">Investimento total</div><div class="big"><mark>R$ 1.180</mark></div><div class="s">Equipe de 2 pessoas, equipamentos, edição e deslocamento incluídos</div></div>
+      <div><div class="lbl">Tempo</div><div class="num"><mark>2 h</mark></div><div class="s">em 1 sessão</div></div>
+      <div><div class="lbl">Fotos</div><div class="num"><mark>30 a 50</mark></div><div class="s">tratadas, incluídas no valor <span class="novo">NOVO</span></div></div>
+      <div><div class="lbl">Vídeos</div><div class="num"><mark>1</mark></div><div class="s">de <mark>30 a 60 s</mark>, vertical, para redes</div></div>
+      <div class="pg"><b>Pagamento:</b> 50% (<mark>R$ 590</mark>) via Pix na assinatura, para reservar a data, e 50% (<mark>R$ 590</mark>) na entrega do material.</div>
+    </div>
+
+    <h2><span class="n">1.</span>Das partes</h2>
+    <div class="duas">
+      <div class="box">
+        <div class="lbl">Contratante</div>
+        <p>Nome: <mark>Maria Exemplo da Silva</mark></p>
+        <p>CPF: <mark>000.000.000-00</mark></p>
+        <p>WhatsApp: <mark>(62) 90000-0000</mark></p>
+        <p>E-mail: <mark>maria@exemplo.com</mark> <span class="novo">NOVO</span></p>
+      </div>
+      <div class="box">
+        <div class="lbl">Contratada <span class="novo">NOVO</span></div>
+        <p><mark>Alanna Amizo — MEI</mark></p>
+        <p>CNPJ: <mark>00.000.000/0001-00</mark></p>
+        <p>Nome fantasia: Amizo Produções Audiovisuais</p>
+        <p>R. 227, 527 — Setor Leste Universitário, Goiânia/GO</p>
+        <p>WhatsApp: (62) 9976-8286</p>
+      </div>
+    </div>
+    <p style="margin-top:10px"><b>Equipe no dia:</b> <mark>Alan Amizo (fotografia) e Alanna Amizo (vídeo e direção)</mark>. A Amizo trabalha sempre em dupla. <span class="novo">NOVO</span></p>
+
+    <h2><span class="n">2.</span>Do serviço</h2>
+    <p><mark>Ensaio para fortalecer a imagem profissional da contratante nas redes e no site: retratos, fotos de trabalho em ação e um vídeo curto de apresentação.</mark></p>
+    <table>
+      <tr><th>Data</th><th>Local</th><th>Formato</th><th>Tempo</th><th class="r">Valor</th></tr>
+      <tr><td><mark>20/01</mark></td><td><mark>Externo — Parque Flamboyant</mark></td><td><mark>Foto + vídeo</mark></td><td><mark>2 h</mark></td><td class="r"><mark>R$ 1.100</mark></td></tr>
+      <tr><td></td><td colspan="3">Deslocamento: <mark>14 km ida e volta</mark>, dentro da franquia de <mark>20 km</mark> <span class="novo">NOVO</span></td><td class="r"><mark>R$ 0</mark></td></tr>
+      <tr><td></td><td colspan="3">Primeira sessão com a Amizo: fotos extras aprovadas <b>sem custo</b> <span class="novo">NOVO</span></td><td class="r">bônus</td></tr>
+      <tr><td></td><td colspan="3">Maquiagem pela Alanna, com os produtos da contratante, antes da sessão · <b>bônus: vídeo make-off</b> gravado pelo Alan <span class="novo">NOVO</span></td><td class="r"><mark>R$ 120</mark></td></tr>
+      <tr class="desc"><td></td><td colspan="3">Desconto de parceria — código <mark>STUDIOLUZ10</mark> (10% sobre o ensaio) <span class="novo">NOVO</span></td><td class="r"><mark>− R$ 40</mark></td></tr>
+      <tr class="tot"><td colspan="4">Total</td><td class="r"><mark>R$ 1.180</mark></td></tr>
+    </table>
+    <p style="color:var(--cinza)">Horário: <mark>16h às 18h</mark> (maquiagem a partir das <mark>15h</mark>). O horário pode ser ajustado por mensagem até 3 dias antes.</p>
+    <div class="call">
+      <div class="lbl">Escolhas feitas pela contratante no orçamento <span class="novo">NOVO</span></div>
+      <p style="margin:3px 0"><span class="chk x"></span>Autorizo a divulgação deste trabalho no site, no portfólio e em todas as redes sociais da Amizo.</p>
+      <p style="margin:3px 0"><span class="chk x"></span>Autorizo publicação em <b>collab</b> (post conjunto no Instagram) com o meu perfil <mark>@mariaexemplo</mark>.</p>
+      <p style="margin:3px 0">Estilo musical dos vídeos: <mark>pop e eletrônica, ritmo animado</mark></p>
+    </div>
+  </div>
+  <footer><span>Orçamento e contrato · Amizo Produções Audiovisuais</span><span>Nº <mark>AMZ-2026-0042</mark></span></footer>
+</div>
+
+<!-- ============================ PÁGINA 2 ============================ -->
+<div class="page">
+  <div class="wrap" style="padding-top:14mm">
+    <h2><span class="n">3.</span>Como funciona o tempo</h2>
+    <p><mark>Nas 2 horas, fotos e vídeo acontecem juntos: enquanto o Alan fotografa, a Alanna grava e dirige.</mark> Quando há vídeo, a sessão rende menos fotos do que uma sessão só de fotos, por isso a quantidade abaixo já considera os dois.</p>
+    <div class="barra"><div style="flex:1;background:var(--ouro)">Fotos: Alan</div><div style="flex:1;background:var(--ouro-claro)">Vídeo e direção: Alanna</div></div>
+    <ul>
+      <li>O tempo conta a partir do horário combinado. Há <b>15 minutos de tolerância</b>. Depois disso, o atraso reduz a sessão. <span class="novo">NOVO</span></li>
+      <li>Passar do tempo só com autorização da contratante, por mensagem. A hora extra custa <mark>R$ 320</mark>, cobrada em frações de 30 minutos. <span class="novo">NOVO</span></li>
+    </ul>
+
+    <h2><span class="n">4.</span>O que está incluído e o que não está</h2>
+    <ul>
+      <li><b>Fotos:</b> de <mark>30 a 50</mark> fotos tratadas incluídas no valor, ou seja, nítidas, bem enquadradas, com cor e luz corrigidas e prontas para postar. Nunca menos que <mark>30</mark>. <span class="novo">NOVO</span></li>
+      <li><b>Fotos extras:</b> se a sessão render mais de <mark>50</mark> fotos boas, as extras aparecem na galeria de prévia e podem ser compradas no portal da cliente por <mark>R$ 15</mark> cada. <mark>Na primeira sessão com a Amizo, as extras que você aprovar saem sem custo.</mark> <span class="novo">NOVO</span></li>
+      <li><b>Vídeos:</b> <mark>1 vídeo de 30 a 60 segundos</mark>, na vertical, editado (cortes, ritmo e cor). Gravado em 4K.</li>
+      <li><b>Ajustes:</b> 1 rodada de ajustes por vídeo (trocar a ordem, retirar um trecho). Gravar de novo não está incluído.</li>
+      <li><b>Música:</b> cada vídeo é entregue em <b>duas versões</b>: uma sem música e outra com música livre de direitos da biblioteca do Instagram/Facebook, normalmente uma que está em alta. <b>Se for postar em outra rede</b> (TikTok, YouTube etc.), use a versão sem música e escolha a música na própria rede, para evitar bloqueio por direitos autorais. O estilo musical é combinado no briefing, porque o ritmo da música define o ritmo dos cortes. <span class="novo">NOVO</span></li>
+      <li><b>Maquiagem:</b> recomendamos contratar uma maquiadora profissional (as parceiras da Amizo dão desconto com código). Se preferir, a Alanna faz a maquiagem <b>com os produtos da contratante</b>, antes da sessão e fora do horário contratado. Nesse caso, o Alan grava um <b>vídeo de make-off de bônus</b>. As referências de maquiagem são enviadas antes e aprovadas pela Alanna, para combinar com a luz e a proposta das fotos. <span class="novo">NOVO</span></li>
+      <li><b>Não incluído:</b> arquivos brutos (RAW) e trechos de vídeo sem edição, impressões e álbuns, aluguel de estúdio, maquiagem (a não ser que esteja na tabela acima), figurino, taxas de entrada ou estacionamento do local, e mudanças no formato do corpo (a edição suaviza a pele e tira manchas passageiras, não afina nem aumenta). <span class="novo">NOVO</span></li>
+    </ul>
+
+    <h2><span class="n">5.</span>Investimento e pagamento</h2>
+    <ul>
+      <li>Valor total: <b><mark>R$ 1.180</mark></b>.</li>
+      <li><b>50% (<mark>R$ 590</mark>) na assinatura</b>, via Pix. Esse valor <b>reserva a data e cobre a captação</b> (a sessão). A data só fica reservada depois da assinatura e do pagamento. <span class="novo">NOVO</span></li>
+      <li><b>50% (<mark>R$ 590</mark>) antes da entrega.</b> Quando o material estiver pronto, a contratada envia uma prévia com marca d’água. Os arquivos finais <b>só são liberados depois do envio do comprovante</b> desse pagamento pelo portal da cliente. <span class="novo">NOVO</span></li>
+      <li>Chave Pix: <mark>chave aleatória 1a2b3c4d-…</mark>, conta de <mark>Alanna Amizo</mark>, titular do MEI que assina este contrato. <span class="novo">NOVO</span></li>
+      <li>Se preferir, a contratante pode pagar <b>100% na assinatura</b> com <mark>5%</mark> de desconto. <span class="novo">NOVO</span></li>
+      <li>Nota fiscal: emitida pela contratada se a contratante pedir até a data do pagamento final. <span class="novo">NOVO</span></li>
+    </ul>
+
+    <h2><span class="n">6.</span>Prazo de entrega</h2>
+    <p>Até <b><mark>10 dias úteis</mark></b> depois da sessão, ou seja, até <mark>03/02/2027</mark>. Esse prazo é calculado pela fila de edição da Amizo no dia da assinatura. <span class="novo">NOVO</span></p>
+    <ul>
+      <li>A entrega é feita por <b>link online</b> no portal da cliente (Google Drive), em alta qualidade.</li>
+      <li>O link fica disponível por <b>30 dias</b>. A Amizo guarda uma cópia de segurança <b>só do material editado</b> por <b>90 dias</b> depois da entrega. Os arquivos brutos são apagados 30 dias depois da entrega. Guarde o seu material em mais de um lugar. <span class="novo">NOVO</span></li>
+    </ul>
+
+    <h2><span class="n">7.</span>Chuva, imprevistos e remarcação sem custo <span class="novo">NOVO</span></h2>
+    <ul>
+      <li>Em caso de chuva, ventania ou qualquer condição que atrapalhe o resultado ou coloque pessoas ou equipamentos em risco, o ensaio será, de comum acordo, adiado para outro horário no mesmo dia, feito em local coberto próximo ou remarcado.</li>
+      <li>A remarcação por clima não tem custo, desde que a agenda das duas partes permita. Quem perceber o risco avisa a outra parte, de preferência até 2 horas antes.</li>
+      <li>Se o ensaio for interrompido no meio, o tempo trabalhado conta e o restante é remarcado.</li>
+      <li>A contratada leva iluminação própria, mas não pode garantir o tempo bom nem a ausência de pessoas ao redor.</li>
+      <li>Também pode ser remarcada sem custo a sessão afetada por <b>doença comprovada por atestado</b> de quem será fotografado ou da equipe, ou por fechamento do local por motivo alheio às partes. <span class="novo">NOVO</span></li>
+      <li>Essas remarcações <b>não contam como cancelamento</b> e não usam a remarcação gratuita da cláusula 10. <span class="novo">NOVO</span></li>
+    </ul>
+
+    <h2><span class="n">8.</span>Estúdio parceiro (quando houver) <span class="novo">NOVO</span></h2>
+    <div class="call">
+      <div class="lbl">Amizo como facilitadora</div>
+      Quando a contratante escolhe um estúdio parceiro, a Amizo só faz a ponte e a reserva. O aluguel do estúdio é <b>contratado e pago diretamente ao estúdio</b>, que é o único responsável pelo espaço, pelos horários dele e pela política de cancelamento dele. O valor do estúdio <b>não faz parte</b> deste contrato. Estúdio escolhido: <mark>nenhum</mark>.
+    </div>
+
+    <h2><span class="n">9.</span>Compromissos da contratante</h2>
+    <ul>
+      <li>Confirmar o local e o horário até 3 dias antes.</li>
+      <li>Providenciar autorização e pagar eventuais taxas do local.</li>
+      <li>Estar pronta (roupa, maquiagem, acessórios) no horário combinado.</li>
+      <li>Responder ao questionário de briefing antes da sessão. <span class="novo">NOVO</span></li>
+    </ul>
+  </div>
+  <footer><span>Orçamento e contrato · Amizo Produções Audiovisuais</span><span>Nº <mark>AMZ-2026-0042</mark></span></footer>
+</div>
+
+<!-- ============================ PÁGINA 3 ============================ -->
+<div class="page">
+  <div class="wrap" style="padding-top:14mm">
+    <h2><span class="n">10.</span>Desistência, cancelamento e remarcação <span class="novo">NOVO</span></h2>
+    <p><b>Direito de arrependimento:</b> como a contratação é feita pela internet e pelo WhatsApp, a contratante pode desistir em até <b>7 dias corridos</b> depois da assinatura e recebe <b>tudo de volta</b> (Código de Defesa do Consumidor, art. 49), desde que a sessão ainda não tenha acontecido.</p>
+    <p>Depois desse prazo, o sinal é devolvido conforme a antecedência em relação à data da sessão:</p>
+    <table>
+      <tr><th>Cancelamento feito</th><th class="r">Devolução do sinal</th><th class="r">Neste contrato</th></tr>
+      <tr><td>Mais de 30 dias antes</td><td class="r"><mark>80%</mark></td><td class="r"><mark>R$ 472</mark></td></tr>
+      <tr><td>De 30 a 8 dias antes</td><td class="r"><mark>50%</mark></td><td class="r"><mark>R$ 295</mark></td></tr>
+      <tr><td>De 7 dias a 48 horas antes</td><td class="r"><mark>20%</mark></td><td class="r"><mark>R$ 118</mark></td></tr>
+      <tr><td>Menos de 48 horas antes, ou não comparecimento</td><td class="r">0%</td><td class="r">R$ 0</td></tr>
+    </table>
+    <div class="call">
+      <div class="lbl">Em vez de cancelar, remarque</div>
+      Avisando com pelo menos <b>48 horas</b>, a contratante pode remarcar <b>uma vez sem custo</b>, por qualquer motivo. O sinal vira crédito integral, válido por <b>6 meses</b>. Chuva e os outros casos da cláusula 7 não entram nessa conta.
+    </div>
+    <ul>
+      <li><b>Se a contratada não puder comparecer</b> por motivo de saúde, falha grave de equipamento ou força maior, avisa de imediato e oferece uma nova data. Se a contratante não aceitar, recebe de volta <b>tudo o que pagou</b>.</li>
+      <li>Se, por falha técnica, parte do material for perdida, a contratada refaz a sessão sem custo ou devolve o valor proporcional, à escolha da contratante.</li>
+    </ul>
+
+    <h2><span class="n">11.</span>Direitos autorais e uso das imagens</h2>
+    <ul>
+      <li>As fotos e os vídeos são obras de autoria da equipe Amizo (Lei 9.610/98). A contratante recebe licença para usá-los livremente em suas redes, site e materiais <mark>pessoais e profissionais próprios</mark>, inclusive anúncios do próprio negócio, sem revenda a terceiros. <span class="novo">NOVO</span></li>
+      <li><b>Marque a Amizo e ganhe:</b> quem posta o material marcando <b><mark>@perfil_da_amizo</mark></b> em um post público ganha <mark>5%</mark> de desconto na próxima sessão, válido por 6 meses. <span class="novo">NOVO</span></li>
+      <li><b>Convidados e terceiros:</b> a contratante informa as pessoas presentes sobre a gravação e obtém a autorização de imagem delas.</li>
+    </ul>
+    <div class="call">
+      <div class="lbl">Divulgação pela Amizo <span class="novo">NOVO</span></div>
+      Conforme escolhido pela contratante no orçamento (página 1), a Amizo pode publicar fotos e vídeos deste trabalho no site, no portfólio e em todas as suas redes sociais<mark>, inclusive em collab com o perfil da contratante</mark>. A escolha não muda o valor, a qualidade nem o prazo. A autorização vale por prazo indeterminado, e o que já foi publicado não precisa ser retirado.
+    </div>
+
+    <h2><span class="n">12.</span>Privacidade e dados pessoais (LGPD) <span class="novo">NOVO</span></h2>
+    <ul>
+      <li>Os dados da contratante (nome, CPF, contato e respostas do briefing) são usados só para este contrato, para a emissão de nota fiscal e para o contato sobre o serviço.</li>
+      <li>Não são vendidos nem repassados. Ficam guardados pelo prazo exigido pela lei fiscal e depois são apagados.</li>
+      <li>A contratante pode pedir a qualquer momento a cópia, a correção ou a exclusão dos seus dados pelo WhatsApp da Amizo.</li>
+    </ul>
+
+    <h2><span class="n">13.</span>Disposições gerais</h2>
+    <ul>
+      <li>A comunicação oficial é feita por WhatsApp, pelos números acima.</li>
+      <li>O contrato vale até a entrega final e o pagamento da segunda parcela.</li>
+      <li>Fica eleito o foro de Goiânia, Goiás.</li>
+    </ul>
+
+    <h2><span class="n">14.</span>Assinaturas</h2>
+    <p>As partes assinam eletronicamente pelo gov.br. A data do contrato é a da última assinatura. Local: Goiânia, Goiás.</p>
+    <div class="ass">
+      <div><mark>Maria Exemplo da Silva</mark><br><small>Contratante</small></div>
+      <div><mark>Alanna Amizo — MEI</mark><br><small>Contratada · Amizo Produções Audiovisuais</small></div>
+    </div>
+  </div>
+  <footer><span>Orçamento e contrato · Amizo Produções Audiovisuais</span><span>Nº <mark>AMZ-2026-0042</mark></span></footer>
+</div>
+
+<!-- ============================ ANEXO BOUDOIR ============================ -->
+<div class="page anexo">
+  <header class="top">
+    <div class="logo">AM</div>
+    <div>
+      <div class="kicker">Anexo do contrato · só para ensaio boudoir <span class="novo">NOVO</span></div>
+      <h1>Termo de cuidado, consentimento e sigilo</h1>
+      <div class="sub">Este anexo faz parte do contrato Nº <mark>AMZ-2026-0051</mark> e vale acima de qualquer outra cláusula sobre imagem.</div>
+    </div>
+  </header>
+  <div class="wrap">
+    <h2><span class="n">B1.</span>Um espaço seguro, feito por uma mulher</h2>
+    <p>O ensaio boudoir da Amizo é conduzido por <b>Alanna Amizo</b>. Ele existe para que você se veja com carinho, no seu tempo e do seu jeito. Nada acontece sem o seu consentimento.</p>
+
+    <h2><span class="n">B2.</span>Maioridade</h2>
+    <p>O ensaio é exclusivo para pessoas com <b>18 anos ou mais</b>. Um documento oficial com foto é conferido no início da sessão. Sem documento, a sessão é remarcada.</p>
+
+    <h2><span class="n">B3.</span>Quem está no ensaio</h2>
+    <table>
+      <tr><th>Tipo de ensaio</th><th>Fotografia e vídeo do momento íntimo</th></tr>
+      <tr><td>Individual</td><td><b>Somente Alanna.</b> Alan ajuda apenas na montagem da luz e dos equipamentos e sai do ambiente antes do ensaio começar.</td></tr>
+      <tr><td>Casal de mulheres</td><td><b>Somente Alanna.</b></td></tr>
+      <tr><td>Casal com homem</td><td>O casal escolhe: <span class="chk"></span>só Alanna · <span class="chk"></span>Alanna e Alan</td></tr>
+    </table>
+    <p>Neste contrato: <mark>Individual — somente Alanna</mark>.</p>
+
+    <h2><span class="n">B4.</span>Seus limites mandam</h2>
+    <ul>
+      <li>No briefing você define o que pode e o que não pode ser fotografado: nível de exposição, partes do corpo e poses. Nada fora disso é registrado.</li>
+      <li>Você pode <b>pausar ou encerrar a qualquer momento</b>, sem precisar explicar.</li>
+      <li>Ajustes de pose são orientados <b>com palavras</b>. Qualquer toque, como arrumar o cabelo ou uma alça, só acontece depois de perguntar e com o seu sim.</li>
+      <li>Você pode trazer <b>uma pessoa de confiança</b> para acompanhar.</li>
+      <li>Ninguém além da equipe fotografa ou filma durante o ensaio. Os celulares ficam guardados.</li>
+    </ul>
+
+    <h2><span class="n">B5.</span>Uso das imagens: você escolhe o nível</h2>
+    <table>
+      <tr><th></th><th>Nível</th><th>O que significa</th></tr>
+      <tr><td><span class="chk x"></span></td><td><b>0 · Privado</b> (padrão)</td><td>Nenhuma foto é mostrada a ninguém. Só você recebe.</td></tr>
+      <tr><td><span class="chk"></span></td><td><b>1 · Anônimo</b></td><td>A Amizo pode mostrar fotos <b>sem rosto, tatuagens ou marcas</b> que identifiquem você.</td></tr>
+      <tr><td><span class="chk"></span></td><td><b>2 · Com rosto, sem nudez</b></td><td>Fotos escolhidas por você, com rosto, sem nudez.</td></tr>
+      <tr><td><span class="chk"></span></td><td><b>3 · Portfólio</b></td><td>Fotos que <b>você aprovar uma a uma</b>, para o portfólio.</td></tr>
+    </table>
+    <p>O nível é escolhido no orçamento, antes do contrato, e já vem marcado aqui. Em qualquer nível, você aprova cada foto antes de ela ser publicada, e nenhuma é postada em collab. Seu nome nunca é divulgado. Por se tratar de imagem íntima, se um dia você pedir, a Amizo retira as publicações em até <b>7 dias</b>.</p>
+
+    <h2><span class="n">B6.</span>Sigilo e guarda dos arquivos</h2>
+    <ul>
+      <li>A equipe Amizo mantém sigilo total sobre o ensaio, a sua identidade e o seu material.</li>
+      <li>Os arquivos ficam em pasta privada, com acesso só da Alanna, e <b>nunca</b> são enviados a terceiros nem usados para treinar inteligência artificial.</li>
+      <li>A entrega é feita por link privado, que expira em <b>15 dias</b>. Baixe e guarde o seu material assim que receber.</li>
+      <li><b>Por segurança, a cópia da Amizo é apagada 30 dias depois da entrega</b> (ou antes, se você pedir). Quanto menos tempo um material íntimo fica guardado, menor o risco em caso de invasão, vazamento ou perda de aparelho. Depois desse prazo, a Amizo não tem como reenviar os arquivos.</li>
+    </ul>
+
+    <h2><span class="n">B7.</span>Edição</h2>
+    <p>O tratamento é natural: luz, cor, suavização da pele e retirada de manchas passageiras. <b>A Amizo não altera o formato do corpo</b> (não afina, não aumenta, não modifica). Você é fotografada como é.</p>
+
+    <div class="ass">
+      <div><mark>Nome da cliente</mark><br><small>Contratante · declaro ter 18 anos ou mais</small></div>
+      <div>Alanna Amizo<br><small>Fotógrafa responsável</small></div>
+    </div>
+  </div>
+  <footer><span>Anexo Boudoir · Amizo Produções Audiovisuais</span><span>Confidencial</span></footer>
+</div>
+
+</body>
+</html>

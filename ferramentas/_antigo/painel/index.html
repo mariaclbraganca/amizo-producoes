@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel do Site — Alan Amizo</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/painel/app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><img src="/img/logo-mark.svg" alt=""><div><strong>Alan <em>Amizo</em></strong><span>Painel do site</span></div></div>
+    <div class="status" id="status"><span class="dot"></span><span id="statusText">Carregando…</span></div>
+    <div class="top-actions">
+      <a class="btn btn-ghost" href="/" target="_blank">👁 Ver prévia</a>
+      <button class="btn btn-gold" id="publishBtn">🚀 Publicar no site</button>
+    </div>
+  </header>
+
+  <div class="alert" id="alert" hidden></div>
+
+  <nav class="tabs">
+    <button class="tab is-active" data-tab="fotos">📷 Fotos</button>
+    <button class="tab" data-tab="videos">🎬 Vídeos</button>
+    <button class="tab" data-tab="destaques">⭐ Destaques</button>
+    <button class="tab" data-tab="config">⚙️ Configurações</button>
+  </nav>
+
+  <main>
+    <!-- FOTOS -->
+    <section class="panel" id="tab-fotos">
+      <div class="cats" id="cats"></div>
+      <div class="cat-tools" id="catTools"></div>
+      <label class="drop" id="photoDrop">
+        <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        <span class="drop-icon">＋</span>
+        <strong>Adicionar fotos em <span id="dropCat">—</span></strong>
+        <small>Clique aqui ou arraste as fotos para este quadro</small>
+      </label>
+      <div class="grid" id="photoGrid"></div>
+    </section>
+
+    <!-- VÍDEOS -->
+    <section class="panel" id="tab-videos" hidden>
+      <label class="drop" id="videoDrop">
+        <input type="file" id="videoInput" accept="video/mp4,video/quicktime,.mov,.m4v" hidden>
+        <span class="drop-icon">＋</span>
+        <strong>Adicionar vídeo</strong>
+        <small>MP4 ou MOV · vídeos longos levam alguns minutos para processar</small>
+      </label>
+      <div class="grid grid-videos" id="videoGrid"></div>
+    </section>
+
+    <!-- DESTAQUES -->
+    <section class="panel" id="tab-destaques" hidden>
+      <div class="cards">
+        <article class="card">
+          <h3>Vídeo de apresentação</h3>
+          <p>Aparece como um botão <b>“▶ Assistir apresentação”</b> logo na abertura do site.</p>
+          <div class="preview" id="introPreview"></div>
+          <div class="row">
+            <label class="btn btn-gold">Enviar vídeo<input type="file" accept="video/mp4,video/quicktime,.mov" data-upload="apresentacao" hidden></label>
+            <button class="btn btn-danger" id="introDelete" hidden>Remover</button>
+          </div>
+        </article>
+        <article class="card">
+          <h3>Foto da capa</h3>
+          <p>A foto grande da abertura do site. De preferência vertical, com o rosto do lado direito.</p>
+          <div class="preview"><img data-destaque="capa" alt=""></div>
+          <label class="btn btn-gold">Trocar foto<input type="file" accept="image/*" data-upload="capa" hidden></label>
+        </article>
+        <article class="card">
+          <h3>Foto do “Sobre”</h3>
+          <p>O retrato do Alan que aparece junto da história dele.</p>
+          <div class="preview"><img data-destaque="sobre" alt=""></div>
+          <label class="btn btn-gold">Trocar foto<input type="file" accept="image/*" data-upload="sobre" hidden></label>
+        </article>
+      </div>
+    </section>
+
+    <!-- CONFIG -->
+    <section class="panel" id="tab-config" hidden>
+      <div class="cards">
+        <article class="card">
+          <h3>Contatos do site</h3>
+          <label class="field">WhatsApp (com DDD)<input id="cfgWhats" placeholder="62 99999-9999"></label>
+          <label class="field">Instagram<input id="cfgInsta" placeholder="@usuario"></label>
+          <label class="field">E-mail (opcional)<input id="cfgEmail" placeholder="contato@exemplo.com"></label>
+          <button class="btn btn-gold" id="cfgSave">Salvar contatos</button>
+        </article>
+        <article class="card">
+          <h3>Publicação (Cloudflare)</h3>
+          <p id="cfStatus">Verificando conexão…</p>
+          <button class="btn btn-gold" id="cfLogin">Conectar ao Cloudflare</button>
+          <label class="field">Nome do projeto<input id="cfgProject" placeholder="alanamizo"></label>
+          <p class="hint">O endereço do site será <b id="cfUrl">—</b></p>
+          <p class="hint" id="lastPublish"></p>
+          <button class="btn btn-ghost" id="projSave">Salvar nome do projeto</button>
+        </article>
+      </div>
+      <details class="log">
+        <summary>Detalhes técnicos</summary>
+        <pre id="log"></pre>
+      </details>
+    </section>
+  </main>
+
+  <!-- janela de envio / edição -->
+  <dialog id="dlg">
+    <form method="dialog" id="dlgForm">
+      <h3 id="dlgTitle"></h3>
+      <div id="dlgPreview" class="dlg-preview"></div>
+      <label class="field">Título <small>(ex.: Summit de IA)</small><input id="fTitle" required></label>
+      <label class="field">Tipo / legenda curta <small>(ex.: Palco principal, Bastidores)</small><input id="fKind"></label>
+      <label class="field" id="fCatWrap">Categoria<select id="fCat"></select></label>
+      <label class="check" id="fEvWrap"><input type="checkbox" id="fEventos"> Mostrar também no filtro <b>Eventos</b></label>
+      <fieldset class="pos" id="fPosWrap">
+        <legend>Posição</legend>
+        <label><input type="radio" name="pos" value="start" checked> No início (aparece primeiro)</label>
+        <label><input type="radio" name="pos" value="end"> No fim</label>
+      </fieldset>
+      <div class="progress" id="dlgProgress" hidden><div></div><span></span></div>
+      <div class="row end">
+        <button class="btn btn-ghost" value="cancel" formnovalidate>Cancelar</button>
+        <button class="btn btn-gold" id="dlgOk" value="ok">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+  <script src="/painel/app.js"></script>
+</body>
+</html>

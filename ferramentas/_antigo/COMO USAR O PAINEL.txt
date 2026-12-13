@@ -1,0 +1,58 @@
+PAINEL DO SITE — ALAN AMIZO
+===========================
+
+Para abrir:  dois cliques em  "PAINEL DO SITE"  (nesta pasta).
+Ele abre no navegador. Deixe a janela preta aberta enquanto usa.
+
+
+>>> PRIMEIRA VEZ (só uma vez)
+
+  Aba ⚙️ Configurações  ->  botão "Conectar ao Cloudflare"
+  -> o navegador abre -> entre na conta do Cloudflare -> clique em "Allow" (Permitir).
+  Pronto, o painel fica conectado.
+
+
+>>> ADICIONAR FOTOS
+
+  1. Aba 📷 Fotos -> clique na categoria (ex.: Eventos)
+  2. Clique no quadro "Adicionar fotos" (ou arraste as fotos para ele)
+  3. Escreva o Título (ex.: Summit de IA) e o Tipo (ex.: Palco principal)
+  4. Enviar
+  5. Botão dourado  🚀 Publicar no site  (lá em cima)
+
+  A marca © ALAN AMIZO é colocada sozinha.
+  Dica: 6 a 12 fotos fortes por evento valem mais que 50.
+
+
+>>> ADICIONAR VÍDEOS
+
+  Aba 🎬 Vídeos -> "Adicionar vídeo" -> título e tipo -> Enviar.
+  Vídeos levam alguns minutos para processar (aparece ⏳).
+  Espere sumir o ⏳ e clique em Publicar no site.
+
+
+>>> VÍDEO DE APRESENTAÇÃO, FOTO DA CAPA, FOTO DO SOBRE
+
+  Aba ⭐ Destaques -> botão do que quiser trocar.
+
+
+>>> ORGANIZAR
+
+  ◀ ▶  muda a ordem      ✏️  muda título, tipo ou categoria      🗑  tira do site
+  "Mover categoria para antes" -> muda a ordem dos filtros no site.
+  Ex.: depois do evento de IA, deixe "Eventos" como primeira categoria.
+
+  Apagou sem querer? Os arquivos vão para  CONTEUDO_DO_SITE\_lixeira .
+
+
+>>> CONTATOS (WhatsApp, Instagram, e-mail)
+
+  Aba ⚙️ Configurações -> Contatos do site -> Salvar -> Publicar no site.
+
+
+>>> SE ALGO DER ERRADO
+
+  - A bolinha lá em cima fica VERMELHA e mostra o problema.
+  - Fotos de iPhone (HEIC): exporte como JPG antes.
+  - Feche a janela preta e abra o PAINEL DO SITE de novo.
+  - Persistiu? Tire um print da tela e peça ajuda.

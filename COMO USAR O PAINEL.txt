@@ -1,0 +1,77 @@
+PAINEL DE GESTÃO — AMIZO PRODUÇÕES AUDIOVISUAIS
+================================================
+
+Endereço:  https://alanamizo.pages.dev/admin
+(funciona no celular, no tablet e em qualquer computador)
+
+Senha: a que foi combinada (troque na aba ⚙️ Ajustes > Senha do painel).
+O aparelho fica conectado por 30 dias.
+
+
+>>> VIRAR "APLICATIVO" NO CELULAR (uma vez)
+
+  iPhone:  abra o endereço no Safari > Compartilhar (quadrado com seta)
+           > "Adicionar à Tela de Início".
+  Android: abra no Chrome > menu ⋮ > "Adicionar à tela inicial".
+  Aparece um ícone com o logo, igual a um aplicativo.
+
+
+>>> ADICIONAR FOTOS
+
+  1. 📷 Fotos > toque na categoria (ex.: Eventos)
+  2. Toque no quadro "Adicionar fotos" e escolha as fotos
+  3. Escreva o Título (ex.: Summit de IA) e o Tipo (ex.: Palco principal)
+  4. Enviar. Pronto: já está no site (leva até 1 minuto para aparecer).
+
+  A marca © ALAN AMIZO é colocada sozinha.
+  Dica: 6 a 12 fotos fortes por evento valem mais que 50.
+
+
+>>> ADICIONAR VÍDEOS
+
+  1. Publique o vídeo no YouTube (pode ser "Não listado").
+     Para a marca ©, use no CapCut o arquivo
+     ALAN_AMIZO_PORTFOLIO\05_LOGO\png\alan-amizo_assinatura.png
+  2. No YouTube: Compartilhar > Copiar link.
+  3. 🎬 Vídeos > "Adicionar vídeo do YouTube" > cole o link > Adicionar.
+  Vídeo em pé (Reels/Shorts)? Marque "Vídeo em pé".
+
+
+>>> VÍDEO DE APRESENTAÇÃO, FOTO DA CAPA, FOTO DO SOBRE
+
+  ⭐ Destaques > cole o link do YouTube ou toque em "Trocar foto".
+
+
+>>> ORGANIZAR
+
+  ◀ ▶  muda a ordem      ✏️  muda título, tipo ou categoria      🗑  tira do site
+  "Categoria antes / depois" muda a ordem dos filtros no site.
+  Ex.: depois do evento de IA, deixe "Eventos" como primeira categoria.
+
+
+>>> CONTATOS
+
+  ⚙️ Ajustes > Contatos do site > Salvar.
+
+
+>>> SE ALGO DER ERRADO
+
+  - A bolinha lá em cima fica VERMELHA e mostra o problema.
+  - Fotos de iPhone: se der erro, em Ajustes > Câmera > Formatos,
+    escolha "Mais compatível" (ou envie pelo Safari/Chrome normalmente).
+  - Persistiu? Tire um print da tela e peça ajuda.
+
+
+>>> "SOBRE" DA ALANNA
+
+  ⭐ Destaques > "Sobre — Alanna": escreva a função e o texto
+  (deixe uma linha em branco entre os parágrafos) e toque em Salvar texto.
+  O bloco aparece no site, abaixo do Alan, assim que o texto é salvo.
+  A foto é trocada no mesmo cartão.
+
+
+>>> ASSINATURA NAS FOTOS
+
+  Ao enviar fotos, escolha quem fotografou:
+  "© Amizo Produções · Alan", "· Alanna" ou só "© Amizo Produções".
+  O painel lembra a última escolha neste aparelho.
