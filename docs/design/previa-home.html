@@ -89,8 +89,9 @@ body::after{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;
 .hero:hover .hud .focus{opacity:.8}
 .hero-copy{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(110px,15vh,140px);z-index:5;pointer-events:none}
 .hero-copy .mono{color:var(--ouro);margin-bottom:18px;display:block;line-height:1.6}
-.hero h1{max-width:12ch;font:800 clamp(2.3rem,6.2vw,6rem)/.92 var(--display);letter-spacing:-.04em;text-transform:uppercase}
-.hero h1 em{display:block;text-transform:none;font-size:.9em;line-height:1.05;color:var(--ouro2);letter-spacing:-.01em}
+.hero h1{font:800 clamp(2.3rem,6vw,5.8rem)/.92 var(--display);letter-spacing:-.04em;text-transform:uppercase}
+.hero h1 span{max-width:11ch}
+.hero h1 em{display:block;max-width:22ch;margin-top:.12em;text-transform:none;font-size:.62em;line-height:1.05;color:var(--ouro2);letter-spacing:-.01em}
 .hero h1>*{display:block;opacity:0;transform:translateY(28px);animation:up 1.1s var(--ease) .1s forwards}
 .hero h1 em{animation-delay:.3s}
 @keyframes up{to{opacity:1;transform:none}}
@@ -146,6 +147,12 @@ body::after{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;
 }
 
 /* dupla */
+.icon.alt .ph{order:2}
+.icon.alt .ph::after{background:linear-gradient(270deg,transparent 55%,#000 100%)}
+.icon.alt .tx{padding:clamp(48px,7vw,110px) clamp(24px,4vw,60px) clamp(48px,7vw,110px) var(--pad)}
+.icon.alt .ph img{object-position:50% 30%}
+.icon.alt .ph .tag{left:auto;right:24px}
+@media (max-width:900px){.icon.alt .ph{order:0}.icon.alt .ph::after{background:linear-gradient(0deg,#000 0%,transparent 45%)}.icon.alt .tx{padding:0 var(--pad) 64px}}
 .duo{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--linha);border-block:1px solid var(--linha)}
 .duo article{background:var(--noir);padding:clamp(36px,5vw,64px) var(--pad);display:grid;grid-template-columns:96px 1fr;gap:22px;align-items:center}
 .duo .av{width:96px;height:96px;border-radius:50%;overflow:hidden;border:1px solid var(--ouro)}
@@ -264,6 +271,11 @@ body::after{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;
 .marquee{display:flex;gap:14px;width:max-content;animation:mq 40s linear infinite}
 .partners:hover .marquee,.marquee.paused{animation-play-state:paused}
 @keyframes mq{to{transform:translateX(-50%)}}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0 var(--pad)}
+@media (max-width:700px){.pgrid{grid-template-columns:1fr}}
+a.ad{width:auto;padding:26px 28px;transition:border-color .35s,transform .35s var(--ease)}
+a.ad:hover{border-color:rgba(212,175,100,.55);transform:translateY(-3px)}
+a.ad p{color:var(--ouro)}
 .ad{flex:none;width:300px;padding:20px 22px;border-radius:16px;border:1px solid var(--linha);background:var(--carvao);display:flex;flex-direction:column;gap:8px}
 .ad .mono{color:var(--fumaca)}
 .ad b{font:700 1.15rem var(--display)}
@@ -336,6 +348,7 @@ footer.site{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;p
 <nav class="nav" id="nav">
   <a class="brand" href="#">AMIZO <i>produções</i></a>
   <ul>
+    <li><a href="#sobre">Quem somos</a></li>
     <li><a href="#servicos">Serviços</a></li>
     <li><a href="#portfolio">Portfólio</a></li>
     <li><a href="#como">Como funciona</a></li>
@@ -358,7 +371,7 @@ footer.site{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;p
   </div>
   <div class="hero-copy">
     <span class="mono">Amizo Produções Audiovisuais · Foto &amp; vídeo</span>
-    <h1><span>Ocupe o quadro.</span><em>com atitude.</em></h1>
+    <h1><span>Não é sobre posar.</span><em>É sobre se apropriar de quem você é.</em></h1>
   </div>
   <div class="slide-cap mono" id="slideCap"></div>
   <div class="hero-actions">
@@ -374,13 +387,13 @@ footer.site{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;p
 <!-- 2. MANIFESTO -->
 <section class="manifesto" aria-label="Manifesto">
   <span class="mono">// manifesto</span>
-  <p class="big" id="manifesto">Não é sobre posar. É sobre *se* *apropriar* de quem você é. A gente acende a luz, dirige o gesto e espera o segundo exato em que você *se* *reconhece.*</p>
+  <p class="big" id="manifesto">A gente acende a luz, dirige o gesto e espera o segundo exato em que você *se* *reconhece.* Do primeiro briefing à entrega, você fala com *quem* *faz.*</p>
 </section>
 
 <!-- 3. A ATITUDE: Alanna -->
 <section class="icon" id="sobre">
   <div class="ph">
-    <img id="parImg" src="../../site/img/full/alan-amizo_retrato_noir-ensaio-autoral-0dad89.jpg" alt="Alanna Amizo, ensaio noir em preto e branco, sentada numa escada com olhar firme e atitude">
+    <img class="par" src="../../site/img/full/alan-amizo_retrato_noir-ensaio-autoral-0dad89.jpg" alt="Alanna Amizo, ensaio noir em preto e branco, sentada numa escada com olhar firme e atitude">
     <span class="tag mono">Alanna · ensaio noir · por Alan Amizo</span>
   </div>
   <div class="tx">
@@ -394,15 +407,21 @@ footer.site{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;p
     </div>
   </div>
 </section>
-<section class="duo" aria-label="A dupla">
-  <article class="rv">
-    <div class="av empty">FOTO<br>ALANNA</div>
-    <div><h3>Alanna <em>Amizo</em></h3><span class="mono">Direção · vídeo · moda · boudoir</span><p>Conduz a sessão, cuida do styling e filma. Um olhar que dá coragem.</p></div>
-  </article>
-  <article class="rv">
-    <div class="av"><img src="../../site/img/sobre.jpg" alt="Alan Amizo"></div>
-    <div><h3>Alan <em>Amizo</em></h3><span class="mono">Fotografia · luz · cena</span><p>Desenha a luz e caça o instante. Escola de palco, teatro e performance.</p></div>
-  </article>
+<section class="icon alt" id="alan">
+  <div class="ph">
+    <img class="par" src="../../site/img/sobre.jpg" alt="Alan Amizo fotografando, com a câmera no rosto">
+    <span class="tag mono">Alan · foto provisória</span>
+  </div>
+  <div class="tx">
+    <span class="mono rv">// quem ilumina</span>
+    <h2 class="rv">Ele desenha <em>com a luz.</em></h2>
+    <p class="rv">Alan Amizo é artista desde a infância. Formou o olhar no Centro Livre de Artes, entre pintura e desenho, e é dali que vêm a cor intensa, a luz dramática e a composição das imagens. Cursa Produção Cênica no Basileu França: entende o ritmo de um espetáculo, antecipa o gesto e sabe onde a luz vai cair.</p>
+    <div class="sig rv">
+      <div><b>Luz &amp; cor</b><span>formação em artes visuais</span></div>
+      <div><b>Palco &amp; cena</b><span>teatro, dança, performance</span></div>
+      <div><b>Fotografia</b><span>desde 2022 · vídeo desde 2024</span></div>
+    </div>
+  </div>
 </section>
 
 <!-- 4. SERVIÇOS -->
@@ -462,8 +481,11 @@ footer.site{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;p
 
 <!-- 7. PARCEIROS -->
 <section class="partners" aria-label="Parceiros">
-  <div class="row"><h3>Cliente Amizo tem <em>vantagens</em></h3><span class="mono" style="color:var(--fumaca)">Parceiros · exemplos fictícios</span></div>
-  <div class="marquee" id="marquee"></div>
+  <div class="row"><h3>Quem caminha <em>com a gente</em></h3><span class="mono" style="color:var(--fumaca)">Parceiras</span></div>
+  <div class="pgrid">
+    <a class="ad rv" href="https://culturacidadeearte.org/" target="_blank" rel="noopener"><span class="mono">Associação</span><b>Associação Cultura, Cidade e Arte</b><p>culturacidadeearte.org ↗</p></a>
+    <a class="ad rv" href="https://agenciaautonomiacomelas.com.br/" target="_blank" rel="noopener"><span class="mono">Agência · da mesma associação</span><b>Agência Autonomia com Elas</b><p>agenciaautonomiacomelas.com.br ↗</p></a>
+  </div>
 </section>
 
 <!-- 8. COMPROMISSO -->
@@ -509,7 +531,8 @@ footer.site{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;p
     <li><b>Conceito “Luz com atitude”</b>, tirado das próprias fotos: preto e branco com contraste forte, luz dourada rasgando o escuro (Anubis, filamento, o halo da escada) e olhar firme.</li>
     <li><b>Abertura estilo Stories:</b> as melhores fotos passando sozinhas. Toque na direita avança, na esquerda volta, e dá para arrastar com o dedo. Quem usa Instagram já sabe mexer.</li>
     <li><b>Visor de câmera</b> (REC, cantos, ISO) dá o ar futurista sem poluir.</li>
-    <li><b>Você em destaque</b> no bloco “quem dirige”: a atitude da foto da escada é a cara da marca.</li>
+    <li><b>Quem somos em dois blocos:</b> Alanna (“quem dirige”) e Alan (“quem ilumina”), um espelhando o outro. A foto do Alan é provisória.</li>
+    <li><b>Parceiras reais:</b> só a Associação e a Agência Autonomia com Elas.</li>
     <li><b>Galeria nova:</b> grade simples, filtros por tipo e tela cheia com deslizar, setas e teclado. Funciona igual no dedo, no mouse e no teclado. O carrossel 3D saiu.</li>
     <li><b>Serviços em lista que abre</b> (como um menu sanfona). No computador, a foto ao lado muda quando você passa o mouse.</li>
     <li><b>Barra fixa no celular</b> com orçamento e WhatsApp sempre à mão.</li>
@@ -717,14 +740,10 @@ footer.site{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;p
   });
 
   /* ---------- PARCEIROS ---------- */
-  const ads = [["Maquiagem","Studio Luz Make","Make para ensaio com 10% off","STUDIOLUZ10"],["Moda","Ateliê Cerrado","Aluguel de looks com desconto","CERRADO15"],["Cabelo","Salão Ouro Fino","Escova + finalização","OUROFINO10"],["Espaço","Casa Ipê","Locação para ensaios externos","IPE5"],["Bem-estar","Clínica Aura","Skin care pré-ensaio","AURA10"]];
-  const mq = $("#marquee");
-  const html = ads.map(([a,n,p,c])=>`<div class="ad"><span class="mono">${a}</span><b>${n}</b><p>${p}</p><code>${c}</code></div>`).join("");
-  mq.innerHTML = html + html.replace(/class="ad"/g,'class="ad" aria-hidden="true"');
-  mq.addEventListener("touchstart", () => mq.classList.toggle("paused"), {passive:true});
+  /* parceiras reais: só as duas confirmadas (sem faixa rolando com tão poucas) */
 
   /* ---------- rolagem: nav, progresso, manifesto, parallax, dock ---------- */
-  const nav = $("#nav"), bar = $("#progress"), dock = $("#dock"), par = $("#parImg");
+  const nav = $("#nav"), bar = $("#progress"), dock = $("#dock"), pars = document.querySelectorAll(".par");
   function onScroll(){
     const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
     bar.style.transform = `scaleX(${h>0 ? y/h : 0})`;
@@ -734,7 +753,7 @@ footer.site{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;p
     const p = Math.min(1, Math.max(0, (innerHeight*.85 - r.top) / (r.height + innerHeight*.35)));
     const lit = Math.round(p * words.length);
     words.forEach((w,k) => w.classList.toggle("lit", k < lit));
-    if (!reduce){ const pr = par.parentElement.getBoundingClientRect(); par.style.transform = `translateY(${Math.max(-3,Math.min(3,(pr.top/innerHeight)*-3))}%)`; }
+    if (!reduce) pars.forEach(par => { const pr = par.parentElement.getBoundingClientRect(); par.style.transform = `translateY(${Math.max(-3,Math.min(3,(pr.top/innerHeight)*-3))}%)`; });
   }
   addEventListener("scroll", onScroll, {passive:true}); onScroll();
   const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); io2.unobserve(e.target);} }), {threshold:.15});
