@@ -86,7 +86,6 @@
 
     <section class="card">
       <h2><span class="n">4</span>Quer algum extra?</h2>
-      <label class="chk"><input type="checkbox" id="make"><span><b>Maquiagem com a Alanna</b><small>Com os seus produtos, antes do horário do ensaio. Ganha o vídeo de make-off feito pelo Alan. Se preferir, indicamos uma maquiadora parceira.</small></span><span class="price">+ R$ 120</span></label>
       <label class="chk"><input type="checkbox" id="express"><span><b>Entrega expressa</b><small>Suas fotos em até 3 dias úteis.</small></span><span class="price">+ R$ 150</span></label>
       <label class="chk"><input type="checkbox" id="first"><span><b>É meu primeiro ensaio com a Amizo</b><small>Bônus: se fizermos mais fotos que o combinado, as extras são suas, sem custo.</small></span><span class="price">bônus</span></label>
     </section>
@@ -211,7 +210,6 @@ function calc(){
   const km = S.km, desloc = Math.max(10, km*2*0.52); // ida e volta: consumo do carro × preço do litro
   const lines = [[`Ensaio ${t[1].toLowerCase()} · ${S.horas} h · ${ {foto:"foto",video:"vídeo",ambos:"foto + vídeo"}[S.entrega] }`, sessao]];
   lines.push([`Deslocamento (${km*2} km, ida e volta)`, desloc]);
-  if ($("#make").checked) lines.push(["Maquiagem com a Alanna", 120]);
   if ($("#express").checked) lines.push(["Entrega expressa", 150]);
   let total = lines.reduce((a,[,v]) => a+v, 0);
   const disc = [];
@@ -219,7 +217,6 @@ function calc(){
   if (S.pag==="100"){ const d = total*.05; disc.push(["Pagamento à vista (−5%)", -d]); total -= d; }
   const bonus = [];
   if ($("#first").checked) bonus.push(["Primeiro ensaio: fotos extras", "BÔNUS"]);
-  if ($("#make").checked && S.entrega!=="video") bonus.push(["Vídeo de make-off", "BÔNUS"]);
   $("#lines").innerHTML = lines.map(([n,v]) => `<li><span>${n}</span><span>${brl(v)}</span></li>`).join("")
     + disc.map(([n,v]) => `<li class="disc"><span>${n}</span><span>− ${brl(-v)}</span></li>`).join("")
     + bonus.map(([n,v]) => `<li class="bonus"><span>${n}</span><span>${v}</span></li>`).join("");

@@ -100,10 +100,13 @@ ul.tips{list-style:none;display:grid;gap:8px}
     </details>
 
     <details class="task" data-k="1">
-      <summary><span class="st">2</span><span><b>Looks</b><small>O que vestir e quantas trocas</small></span><span class="ar">⌄</span></summary>
+      <summary><span class="st">2</span><span><b>Looks</b><small>Mande as fotos antes do ensaio</small></span><span class="ar">⌄</span></summary>
       <div class="bd">
         <div class="field"><span class="lbl">Quantos looks?</span><div class="chips"><button>1</button><button aria-pressed="true">2</button><button>3</button></div></div>
-        <div class="field"><label for="looks">Descreva ou mande fotos dos looks</label><textarea class="in" id="looks" placeholder="Ex.: blazer off-white com calça preta; vestido vinho"></textarea></div>
+        <div class="field"><span class="lbl">Fotos dos seus looks</span>
+          <label class="drop" id="lDrop"><input type="file" accept="image/*" multiple hidden id="lFile"><span class="ic" id="lIc">⇪</span><b id="lT">Mande fotos dos looks</b><small id="lS">Assim a gente personaliza luz, cenário e poses para eles.</small></label>
+        </div>
+        <div class="field"><label for="looks">Quer explicar algo? <span class="muted">(opcional)</span></label><textarea class="in" id="looks" placeholder="Ex.: o vestido vinho é para a foto principal"></textarea></div>
         <div class="note">Dica da Alanna: cores lisas e peças que você ama vestir. Se você se sente poderosa nelas, a câmera mostra.</div>
         <button class="btn btn-gold" data-done style="margin-top:18px">Confirmar looks</button>
       </div>
@@ -112,8 +115,7 @@ ul.tips{list-style:none;display:grid;gap:8px}
     <details class="task" data-k="2">
       <summary><span class="st">3</span><span><b>Maquiagem</b><small>Quem faz e quando</small></span><span class="ar">⌄</span></summary>
       <div class="bd">
-        <label class="chk"><input type="radio" name="mk" checked><span><b>Maquiadora parceira</b><small>A gente indica e combina o horário com ela.</small></span></label>
-        <label class="chk"><input type="radio" name="mk"><span><b>A Alanna faz, com os seus produtos</b><small>Antes do horário do ensaio. Inclui o vídeo de make-off feito pelo Alan.</small></span></label>
+        <label class="chk"><input type="radio" name="mk" checked><span><b>Maquiadora parceira</b><small>A gente indica, e você ganha desconto com o código da Amizo.</small></span></label>
         <label class="chk"><input type="radio" name="mk"><span><b>Vou chegar pronta</b></span></label>
         <button class="btn btn-gold" data-done style="margin-top:18px">Confirmar maquiagem</button>
       </div>
@@ -138,7 +140,7 @@ ul.tips{list-style:none;display:grid;gap:8px}
       <span class="mono gold">// o dia</span>
       <h2 style="margin:8px 0 18px">Como vai ser</h2>
       <ol class="day">
-        <li><time>16:15</time><div><b>Chegada e maquiagem</b><p>Café, música e conversa.</p></div></li>
+        <li><time>16:15</time><div><b>Chegada</b><p>Café, música, conversa e os últimos ajustes.</p></div></li>
         <li><time>17:00</time><div><b>Primeiro look</b><p>A Alanna dirige cada pose. Você não precisa saber posar.</p></div></li>
         <li><time>17:40</time><div><b>Luz dourada</b><p>O momento mais bonito do dia.</p></div></li>
         <li><time>18:10</time><div><b>Segundo look</b><p>Troca rápida e mais uma sequência.</p></div></li>
@@ -182,6 +184,7 @@ document.querySelectorAll("[data-done]").forEach(b => b.onclick = () => {
   toast(n===4 ? "Tudo pronto! A Alanna já recebeu seu briefing." : "Salvo ✓");
 });
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2200); }
+$("#lFile").onchange = () => { const n = $("#lFile").files.length; if (!n) return; $("#lDrop").classList.add("done"); $("#lIc").textContent = "✓"; $("#lT").textContent = n + (n>1 ? " fotos enviadas" : " foto enviada"); $("#lS").textContent = "A Alanna vai olhar e te dar um retorno. Toque para trocar."; };
 </script>
 </body>
 </html>
