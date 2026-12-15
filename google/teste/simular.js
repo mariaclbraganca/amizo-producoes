@@ -40,7 +40,7 @@ function Spreadsheet(name) {
 function Folder(name) {
   const kids = [];
   const f = { name, kids, arquivos: [], getId: () => "f-" + name, createFolder: (n) => { const k = Folder(n); kids.push(k); return k; },
-    createFile: (blob) => { f.arquivos.push(blob); return { getUrl: () => "https://drive.google.com/file/d/" + blob.nome, getId: () => blob.nome }; },
+    createFile: (blob) => { f.arquivos.push(blob); return { getUrl: () => "https://drive.google.com/file/d/" + blob.nome, getId: () => blob.nome, setSharing: (a, p) => { blob.compartilhado = a + ":" + p; } }; },
     getFoldersByName: (n) => { const a = kids.filter((k) => k.name === n); return { hasNext: () => a.length > 0, next: () => a.shift() }; } };
   return f;
 }
@@ -55,6 +55,7 @@ const G = {
     createFolder: (n) => { const f = root.createFolder(n); folders[f.getId()] = f; return f; },
     getFolderById: (id) => folders[id], getFoldersByName: (n) => root.getFoldersByName(n),
     getFileById: (id) => ({ moveTo: () => {} }),
+    Access: { ANYONE_WITH_LINK: "ANYONE_WITH_LINK" }, Permission: { VIEW: "VIEW" },
   },
   SpreadsheetApp: { create: (n) => Spreadsheet(n), openById: (id) => files[id] },
   MailApp: { sendEmail: (m) => mails.push(m) },
@@ -91,7 +92,7 @@ function entrarNova(email, nome, zap, pin) {
 /* ---------- testes ---------- */
 console.log("Instalação");
 check("instala", /Pronto/.test(ctx.instalar()));
-check("reinstalar não duplica", /Pronto/.test(ctx.instalar()) && root.kids.length === 1 && root.kids[0].kids.length === 5);
+check("reinstalar não duplica", /Pronto/.test(ctx.instalar()) && root.kids.length === 1 && root.kids[0].kids.length === 6);
 const ss = files[props.PLANILHA_ID];
 check("abas criadas", ["Pessoas", "Historico", "Ajustes", "sys_codigos", "sys_tickets", "sys_sessoes", "sys_avisos"].every((n) => ss.getSheetByName(n)));
 check("abas sys escondidas", ss.getSheetByName("sys_sessoes").isHidden() && !ss.getSheetByName("Pessoas").isHidden());
@@ -339,6 +340,34 @@ check("perto do teto: Pix vai para quem tem folga", r.ok && r.pix.quem === "alan
 call("salvarMei", { token: tokAdm, teto: "81000", pct: 80 });
 aj("ultimo_recebedor", "alanna");
 check("longe do teto: alterna normal", call("criarEnsaio", { token: tokCli2, ...pedido }).pix.quem === "alan");
+
+console.log("Parceiros");
+check("lista pública vazia", call("parceiros", {}).parceiros.length === 0);
+check("cliente não cadastra parceiro", !call("salvarParceiro", { token: tokCli2, empresa: "X Studio" }).ok);
+check("equipe não cadastra parceiro", !call("salvarParceiro", { token: tokEq2, empresa: "X Studio" }).ok);
+const logo = { tipo: "image/png", base64: Buffer.from("png").toString("base64") };
+r = call("salvarParceiro", { token: tokAdm, empresa: "Estúdio Luz", tipo: "estudio", site: "estudioluz.com.br", responsavel: "Carla", whatsapp: "(62) 98888-7777",
+  instagram: "https://www.instagram.com/estudioluz/", cupom: "amizo10", desconto_pct: "10", oferta: "10% no aluguel do estúdio", logoArquivo: logo });
+check("admin cadastra estúdio", r.ok, r);
+const pa = r.id;
+r = call("parceiros", {});
+const pe = r.parceiros[0];
+check("aparece no site na hora", r.parceiros.length === 1 && pe.empresa === "Estúdio Luz", r);
+check("dados normalizados", pe.site === "https://estudioluz.com.br" && pe.instagram === "estudioluz" && pe.whatsapp === "62988887777" && pe.cupom === "AMIZO10" && pe.desconto_pct === 10, pe);
+check("logo pública no Drive", /thumbnail\?id=/.test(pe.logo) && root.kids[0].kids.find((k) => k.name === "Parceiros").arquivos[0].compartilhado === "ANYONE_WITH_LINK:VIEW");
+check("responsável não sai no site", !("responsavel" in pe));
+check("equipe vê responsável", call("parceirosGestao", { token: tokEq2 }).parceiros[0].responsavel === "Carla");
+check("cupom repetido recusado", !call("salvarParceiro", { token: tokAdm, empresa: "Outro", tipo: "maquiadora", cupom: "AMIZO10", desconto_pct: 5 }).ok);
+check("desconto inválido", !call("salvarParceiro", { token: tokAdm, empresa: "Outro", cupom: "MAKE5", desconto_pct: 0 }).ok);
+check("site inválido", !call("salvarParceiro", { token: tokAdm, empresa: "Outro", site: "javascript:alert(1)" }).ok);
+check("instagram inválido", !call("salvarParceiro", { token: tokAdm, empresa: "Outro", instagram: "a b<c" }).ok);
+check("cadastra maquiadora", call("salvarParceiro", { token: tokAdm, empresa: "Make da Bia", tipo: "maquiadora", cupom: "BIA15", desconto_pct: "15", whatsapp: "62977776666" }).ok);
+check("edita mantendo o cupom", call("salvarParceiro", { token: tokAdm, id: pa, empresa: "Estúdio Luz Goiânia", tipo: "estudio", cupom: "AMIZO10", desconto_pct: 12 }).ok
+  && call("parceiros", {}).parceiros.find((p) => p.id === pa).desconto_pct === 12);
+check("desativa e some do site", call("salvarParceiro", { token: tokAdm, id: pa, somenteAtivo: false }).ok && !call("parceiros", {}).parceiros.some((p) => p.id === pa));
+call("salvarParceiro", { token: tokAdm, id: pa, somenteAtivo: true });
+r = call("criarEnsaio", { token: tokCli2, ...pedido, parceiros: [pa, "inventado"] });
+check("ensaio guarda o parceiro escolhido", r.ok && r.ensaio.parceiros === pa, r.ensaio && r.ensaio.parceiros);
 
 console.log(`\n${ok} certos, ${falhas} errados`);
 process.exit(falhas ? 1 : 0);

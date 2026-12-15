@@ -29,7 +29,7 @@ const CFG = {
   PASTA: 'Amizo Produções — Sistema',
   PLANILHA: 'Amizo — Banco de dados',
   FINANCEIRO: 'Amizo — Financeiro',
-  SUBPASTAS: ['Clientes', 'Comprovantes', 'Contratos', 'Portfólio', 'Backups'],
+  SUBPASTAS: ['Clientes', 'Comprovantes', 'Contratos', 'Portfólio', 'Parceiros', 'Backups'],
   CODIGO_MIN: 10,        // validade do código, em minutos
   CODIGO_TENTATIVAS: 5,  // erros permitidos por código
   CODIGO_POR_HORA: 5,    // envios de código por e-mail, por hora
@@ -50,7 +50,9 @@ const ABAS = {
   sys_avisos:  ['id', 'para', 'tipo', 'titulo', 'texto', 'criado', 'lido', 'ref'],
   Precos:      ['chave', 'valor', 'rotulo'],
   Ensaios:     ['id', 'cliente_id', 'cliente', 'email', 'tipo', 'entrega', 'horas', 'data', 'hora', 'cep', 'endereco', 'km',
-                'valor_sessao', 'combustivel', 'extras', 'desconto', 'total', 'pago', 'recebedor', 'situacao', 'criado'],
+                'valor_sessao', 'combustivel', 'extras', 'desconto', 'total', 'pago', 'recebedor', 'situacao', 'criado', 'parceiros'],
+  Parceiros:   ['id', 'empresa', 'tipo', 'site', 'responsavel', 'whatsapp', 'instagram', 'cupom', 'desconto_pct', 'oferta',
+                'logo', 'ativo', 'anuncio_home', 'criado', 'atualizado'],
 };
 
 // Planilha separada do financeiro (alimentada pelo app; a aba Resumo tem fórmulas para ver no Google Planilhas)
@@ -188,6 +190,9 @@ const ACOES = {
   anularLancamento: ['admin', anularLancamento],
   salvarMei:       ['admin', salvarMei],
   ensaios:         ['equipe', listarEnsaios],
+  parceiros:       ['publico', parceirosPublicos],
+  parceirosGestao: ['equipe', parceirosGestao],
+  salvarParceiro:  ['admin', salvarParceiro],
 };
 
 function doGet() {
@@ -656,7 +661,8 @@ function criarEnsaio(req, ctx) {
   const e = { id: id, cliente_id: cliente.id, cliente: cliente.nome, email: cliente.email, tipo: c.tipo, entrega: c.entrega, horas: c.horas,
     data: limpo(req.data, 10), hora: limpo(req.hora, 5), cep: String(req.cep || '').replace(/\D/g, '').slice(0, 8), endereco: limpo(req.endereco, 160),
     km: c.km, valor_sessao: c.sessao, combustivel: c.combustivel, extras: c.extras, desconto: c.desconto, total: c.total, pago: 0,
-    recebedor: recebedor, situacao: 'aguardando sinal', criado: new Date().toISOString() };
+    recebedor: recebedor, situacao: 'aguardando sinal', criado: new Date().toISOString(),
+    parceiros: (Array.isArray(req.parceiros) ? req.parceiros : []).map(String).filter(function (id) { return acharPor('Parceiros', 'id', id); }).slice(0, 5).join(',') };
   inserir('Ensaios', e);
   const sinal = r2(c.total * P.sinal_pct / 100), resto = r2(c.total - sinal);
   [['sinal', sinal], ['restante', resto]].forEach(function (pp) {
@@ -876,3 +882,72 @@ function subpasta(nome) {
 }
 
 function hoje() { return Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'yyyy-MM-dd'); }
+
+/* =========================== PARCEIROS (estúdios, maquiadoras…) =========================== */
+
+const TIPOS_PARCEIRO = { estudio: 'Estúdio', maquiadora: 'Maquiadora', associacao: 'Associação', outro: 'Parceiro' };
+
+function parceiroPublico(p) {
+  return { id: p.id, empresa: p.empresa, tipo: p.tipo, tipoNome: TIPOS_PARCEIRO[p.tipo] || 'Parceiro', site: p.site, whatsapp: p.whatsapp,
+    instagram: p.instagram, cupom: p.cupom, desconto_pct: Number(p.desconto_pct) || 0, oferta: p.oferta, logo: p.logo, anuncio_home: p.anuncio_home === '1' };
+}
+
+function parceirosPublicos() {
+  return { ok: true, parceiros: linhas('Parceiros').filter(function (p) { return p.ativo === '1'; }).map(parceiroPublico) };
+}
+
+function parceirosGestao() {
+  return { ok: true, parceiros: linhas('Parceiros').reverse().map(function (p) {
+    return Object.assign(parceiroPublico(p), { responsavel: p.responsavel, ativo: p.ativo === '1', criado: p.criado });
+  }) };
+}
+
+function salvarParceiro(req, ctx) {
+  const atual = req.id ? acharPor('Parceiros', 'id', String(req.id)) : null;
+  if (req.id && !atual) falha('Parceiro não encontrado.');
+  // só ligar/desligar
+  if (atual && req.somenteAtivo !== undefined) {
+    atualizar('Parceiros', atual._linha, { ativo: req.somenteAtivo ? '1' : '0', atualizado: new Date().toISOString() });
+    registrar(ctx.pessoa.email, req.somenteAtivo ? 'ativou parceiro' : 'desativou parceiro', atual.empresa);
+    return { ok: true };
+  }
+  const empresa = limpo(req.empresa, 80);
+  if (empresa.length < 2) falha('Digite o nome da empresa.');
+  const tipo = TIPOS_PARCEIRO[req.tipo] ? req.tipo : 'outro';
+  let site = limpo(req.site, 160);
+  if (site && !/^https?:\/\//i.test(site)) site = 'https://' + site;
+  if (site && !/^https?:\/\/[^\s<>"]+\.[^\s<>"]+$/i.test(site)) falha('Site inválido.');
+  const zap = String(req.whatsapp || '').replace(/\D/g, '');
+  if (zap && (zap.length < 10 || zap.length > 13)) falha('WhatsApp com DDD.');
+  const insta = String(req.instagram || '').trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '');
+  if (insta && !/^[A-Za-z0-9._]{1,30}$/.test(insta)) falha('Instagram inválido.');
+  const cupom = String(req.cupom || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (cupom && !/^[A-Z0-9]{3,20}$/.test(cupom)) falha('Cupom com 3 a 20 letras ou números.');
+  if (cupom && linhas('Parceiros').some(function (p) { return p.cupom === cupom && (!atual || p.id !== atual.id); })) falha('Este cupom já é de outro parceiro.');
+  const pct = cupom ? Number(String(req.desconto_pct || '').replace(',', '.')) : 0;
+  if (cupom && !(pct > 0 && pct <= 90)) falha('Desconto de 1% a 90%.');
+
+  let logo = atual ? atual.logo : '';
+  const arq = req.logoArquivo;
+  if (arq && arq.base64) {
+    if (!/^image\/(jpeg|png|webp|svg\+xml)$/.test(arq.tipo || '')) falha('A logo precisa ser imagem (JPG, PNG, WEBP ou SVG).');
+    const bytes = Utilities.base64Decode(String(arq.base64));
+    if (bytes.length > 3 * 1024 * 1024) falha('A logo precisa ter até 3 MB.');
+    const f = subpasta('Parceiros').createFile(Utilities.newBlob(bytes, arq.tipo, empresa.replace(/[^\w-]+/g, '_') + '_logo'));
+    f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); // a logo aparece no site
+    logo = 'https://drive.google.com/thumbnail?id=' + f.getId() + '&sz=w600';
+  }
+  const dados = { empresa: empresa, tipo: tipo, site: site, responsavel: limpo(req.responsavel, 80), whatsapp: zap, instagram: insta,
+    cupom: cupom, desconto_pct: cupom ? String(pct) : '', oferta: limpo(req.oferta, 200), logo: logo,
+    anuncio_home: req.anuncio_home === false ? '0' : '1', atualizado: new Date().toISOString() };
+  if (atual) {
+    atualizar('Parceiros', atual._linha, dados);
+    registrar(ctx.pessoa.email, 'editou parceiro', empresa);
+    return { ok: true, id: atual.id };
+  }
+  const id = 'PA' + Utilities.getUuid().slice(0, 6).toUpperCase();
+  inserir('Parceiros', Object.assign({ id: id, ativo: '1', criado: new Date().toISOString() }, dados));
+  registrar(ctx.pessoa.email, 'cadastrou parceiro', empresa + (cupom ? ' · ' + cupom + ' ' + pct + '%' : ''));
+  aviso('equipe', 'Novo parceiro', empresa + ' (' + (TIPOS_PARCEIRO[tipo]) + ') já aparece no site.', 'parceiro', id);
+  return { ok: true, id: id };
+}

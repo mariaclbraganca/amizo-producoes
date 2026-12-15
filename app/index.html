@@ -293,6 +293,12 @@ a.ad p{color:var(--ouro)}
 .ad .mono{color:var(--fumaca)}
 .ad b{font:700 1.15rem var(--display)}
 .ad p{font-size:.88rem;color:rgba(242,236,225,.7)}
+div.ad.pd{width:auto;padding:26px 28px}
+.ad .cup{display:inline-flex;gap:8px;align-items:center;align-self:flex-start;padding:8px 12px;border-radius:10px;border:1px dashed var(--ouro);font:600 .82rem var(--mono);color:var(--ouro2)}
+.ad .lk{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ad .lk a{min-height:36px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--linha);font-size:.8rem}
+.ad .lk a:hover{border-color:var(--ouro)}
+.ad .plate.txt{font:800 1.4rem var(--display);color:#1A1714;text-align:center}
 .ad code{align-self:flex-start;font:500 .78rem var(--mono);color:var(--ouro);border:1px dashed rgba(212,175,100,.5);padding:5px 10px;border-radius:8px}
 
 /* ============ 8. COMPROMISSO ============ */
@@ -577,6 +583,7 @@ footer.site{flex-wrap:wrap;gap:12px;align-items:center}
 </div>
 
 
+<script src="js/config.js"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -800,6 +807,22 @@ footer.site{flex-wrap:wrap;gap:12px;align-items:center}
     addEventListener("pointermove", e => { tx=e.clientX; ty=e.clientY; cur$.classList.toggle("big", !!e.target.closest(".tile,.preview")); });
     (function f(){ cx+=(tx-cx)*.2; cy+=(ty-cy)*.2; cur$.style.transform=`translate(${cx}px,${cy}px)`; requestAnimationFrame(f); })();
   }
+
+  /* ---------- parceiros cadastrados no painel (anúncios) ---------- */
+  const API = (window.AMIZO || {}).API;
+  if (API) fetch(API, { method: "POST", body: JSON.stringify({ acao: "parceiros" }) }).then(r => r.json()).then(j => {
+    if (!j.ok) return;
+    const e = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const g = document.querySelector(".pgrid");
+    j.parceiros.filter(p => p.anuncio_home).forEach(p => {
+      const d = document.createElement("div"); d.className = "ad pd rv in";
+      d.innerHTML = `<span class="plate${p.logo ? "" : " txt"}">${p.logo ? `<img src="${e(p.logo)}" alt="Logo ${e(p.empresa)}">` : e(p.empresa)}</span>
+        <span class="mono">${e(p.tipoNome)}</span><b>${e(p.empresa)}</b>${p.oferta ? `<p>${e(p.oferta)}</p>` : ""}
+        ${p.cupom ? `<span class="cup">${p.desconto_pct}% com o código ${e(p.cupom)}</span>` : ""}
+        <span class="lk">${p.whatsapp ? `<a href="https://wa.me/55${e(p.whatsapp.replace(/^55/, ""))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${p.instagram ? `<a href="https://www.instagram.com/${e(p.instagram)}/" target="_blank" rel="noopener">Instagram</a>` : ""}${p.site ? `<a href="${e(p.site)}" target="_blank" rel="noopener">Site</a>` : ""}</span>`;
+      g.appendChild(d);
+    });
+  }).catch(() => {});
 
   /* ---------- app instalável ---------- */
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

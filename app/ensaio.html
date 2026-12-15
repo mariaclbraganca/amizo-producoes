@@ -116,6 +116,7 @@ ul.tips{list-style:none;display:grid;gap:8px}
       <summary><span class="st">3</span><span><b>Maquiagem</b><small>Quem faz e quando</small></span><span class="ar">⌄</span></summary>
       <div class="bd">
         <label class="chk"><input type="radio" name="mk" checked><span><b>Maquiadora parceira</b><small>A gente indica, e você ganha desconto com o código da Amizo.</small></span></label>
+        <div id="makes"></div>
         <label class="chk"><input type="radio" name="mk"><span><b>Vou chegar pronta</b></span></label>
         <button class="btn btn-gold" data-done style="margin-top:18px">Confirmar maquiagem</button>
       </div>
@@ -161,6 +162,7 @@ ul.tips{list-style:none;display:grid;gap:8px}
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="js/config.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const R = JSON.parse(localStorage.getItem("amz_res") || "null");
@@ -186,6 +188,16 @@ document.querySelectorAll("[data-done]").forEach(b => b.onclick = () => {
 });
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2200); }
 $("#lFile").onchange = () => { const n = $("#lFile").files.length; if (!n) return; $("#lDrop").classList.add("done"); $("#lIc").textContent = "✓"; $("#lT").textContent = n + (n>1 ? " fotos enviadas" : " foto enviada"); $("#lS").textContent = "A Alanna vai olhar e te dar um retorno. Toque para trocar."; };
+
+(() => {
+  const API = (window.AMIZO || {}).API; if (!API) return;
+  const e = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  fetch(API, { method:"POST", body: JSON.stringify({ acao:"parceiros" }) }).then(r => r.json()).then(j => {
+    const m = (j.parceiros || []).filter(p => p.tipo === "maquiadora");
+    document.getElementById("makes").innerHTML = m.map(p => `<div class="note okk" style="margin:8px 0"><b>${e(p.empresa)}</b>${p.cupom ? ` · código <b>${e(p.cupom)}</b> (${p.desconto_pct}% off)` : ""}${p.oferta ? "<br>" + e(p.oferta) : ""}<br>
+      ${p.whatsapp ? `<a class="gold" href="https://wa.me/55${e(p.whatsapp.replace(/^55/, ""))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${p.instagram ? ` · <a class="gold" href="https://www.instagram.com/${e(p.instagram)}/" target="_blank" rel="noopener">Instagram</a>` : ""}</div>`).join("");
+  }).catch(() => {});
+})();
 </script>
 </body>
 </html>

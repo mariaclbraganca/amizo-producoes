@@ -86,6 +86,13 @@
       <label class="chk"><input type="checkbox" id="first"><span><b>É meu primeiro ensaio com a Amizo</b><small>Bônus: se fizermos mais fotos que o combinado, as extras são suas, sem custo.</small></span><span class="price">bônus</span></label>
     </section>
 
+    <section class="card" id="parcCard" hidden>
+      <h2><span class="n">★</span>Estúdio ou maquiadora parceira?</h2>
+      <p class="sub">Opcional. Escolha e use o código para ganhar desconto direto com o parceiro.</p>
+      <div class="opts" id="parcs"></div>
+      <div id="parcInfo"></div>
+    </section>
+
     <section class="card" id="pubCard">
       <h2><span class="n">5</span>Podemos mostrar o seu ensaio?</h2>
       <p class="sub">Você escolhe agora e isso já vem marcado no contrato.</p>
@@ -258,6 +265,28 @@ if (API) fetch(API, { method:"POST", body: JSON.stringify({ acao:"precos" }) }).
   calc();
 }).catch(() => {});
 
+// Parceiros cadastrados no painel: a cliente escolhe e vê o código de desconto, WhatsApp, Instagram e site
+S.parceiros = [];
+let PARC = [];
+const escH = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+function desenharParc(){
+  $("#parcInfo").innerHTML = PARC.filter(p => S.parceiros.includes(p.id)).map(p => `<div class="note okk" style="margin-top:12px"><b>${escH(p.empresa)}</b> · ${escH(p.tipoNome)}
+    ${p.cupom ? `<br>Use o código <b>${escH(p.cupom)}</b> e ganhe <b>${p.desconto_pct}% de desconto</b>${p.oferta ? " · " + escH(p.oferta) : ""}.` : (p.oferta ? "<br>" + escH(p.oferta) : "")}
+    <br>${p.whatsapp ? `<a class="gold" href="https://wa.me/55${escH(p.whatsapp.replace(/^55/, ""))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${p.instagram ? ` · <a class="gold" href="https://www.instagram.com/${escH(p.instagram)}/" target="_blank" rel="noopener">Instagram</a>` : ""}${p.site ? ` · <a class="gold" href="${escH(p.site)}" target="_blank" rel="noopener">Site</a>` : ""}</div>`).join("");
+}
+if (API) fetch(API, { method:"POST", body: JSON.stringify({ acao:"parceiros" }) }).then(r => r.json()).then(j => {
+  PARC = (j.parceiros || []).filter(p => p.tipo === "estudio" || p.tipo === "maquiadora");
+  if (!PARC.length) return;
+  $("#parcCard").hidden = false;
+  $("#parcs").innerHTML = PARC.map(p => `<button class="opt" data-id="${escH(p.id)}" aria-pressed="false"><b>${escH(p.empresa)}</b><small>${escH(p.tipoNome)}${p.cupom ? ` · ${p.desconto_pct}% com cupom` : ""}</small></button>`).join("");
+  $("#parcs").addEventListener("click", e => {
+    const b = e.target.closest(".opt"); if (!b) return;
+    const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on);
+    S.parceiros = on ? [...S.parceiros, b.dataset.id] : S.parceiros.filter(x => x !== b.dataset.id);
+    desenharParc();
+  });
+}).catch(() => {});
+
 // Reservar: com o sistema no ar, cria o ensaio (o servidor recalcula o valor) e leva para a reserva com o Pix certo
 $("#go").addEventListener("click", async e => {
   if (!API) return; // sem servidor: segue a simulação
@@ -268,7 +297,7 @@ $("#go").addEventListener("click", async e => {
   const btn = $("#go"); btn.textContent = "Reservando…";
   try {
     const r = await (await fetch(API, { method:"POST", body: JSON.stringify({ acao:"criarEnsaio", token, tipo:o.tipoK, entrega:o.entrega, horas:o.horas, km:S.km,
-      cep:$("#cep").value, endereco:$("#addr").innerText.split("\n")[0].replace("📍","").trim(), videoExtra:$("#vExtra").checked, cupom:S.cupom ? S.cupom.c : "" }) })).json();
+      cep:$("#cep").value, endereco:$("#addr").innerText.split("\n")[0].replace("📍","").trim(), videoExtra:$("#vExtra").checked, cupom:S.cupom ? S.cupom.c : "", parceiros:S.parceiros }) })).json();
     if (r.precisaPin || r.sair){ localStorage.setItem("amz_voltar", "orcamento.html"); location.href = "entrar.html"; return; }
     if (!r.ok){ alert(r.erro); btn.textContent = "Reservar a data →"; return; }
     location.href = "entrar.html?ensaio=" + encodeURIComponent(r.ensaio.id);
