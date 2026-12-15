@@ -23,6 +23,9 @@
  *   - cliente = qualquer outra pessoa que se cadastra pelo site.
  *   - Quem se cadastra dizendo "sou da equipe" fica AGUARDANDO até um admin liberar no painel.
  *   - Admin também cadastra pessoas pelo painel (equipe ou cliente): a pessoa recebe um convite por e-mail.
+ *   - Conta OFICIAL da equipe (a dona do script, eternos.fotobook@gmail.com): depois do código, a pessoa escolhe
+ *     o seu perfil (Alanna, Alan, Aruã… linha perfis_equipe em Ajustes) e usa o PIN DELA. Tudo o que fizer fica
+ *     registrado no nome do perfil: quem aprovou Pix, quem lançou despesa etc.
  */
 
 const CFG = {
@@ -46,7 +49,8 @@ const ABAS = {
   Ajustes:     ['chave', 'valor', 'explicacao'],
   sys_codigos: ['email', 'hash', 'expira', 'tentativas', 'envios', 'janela', 'motivo'],
   sys_tickets: ['ticket_hash', 'email', 'motivo', 'expira'],
-  sys_sessoes: ['token_hash', 'pessoa_id', 'criada', 'expira', 'pin_ok_ate', 'ativa'],
+  sys_sessoes: ['token_hash', 'pessoa_id', 'criada', 'expira', 'pin_ok_ate', 'ativa', 'perfil_id'],
+  Perfis:      ['id', 'nome', 'pin_hash', 'pin_sal', 'pin_erros', 'ativo', 'criado'],
   sys_avisos:  ['id', 'para', 'tipo', 'titulo', 'texto', 'criado', 'lido', 'ref'],
   Precos:      ['chave', 'valor', 'rotulo'],
   Ensaios:     ['id', 'cliente_id', 'cliente', 'email', 'tipo', 'entrega', 'horas', 'data', 'hora', 'cep', 'endereco', 'km',
@@ -58,7 +62,7 @@ const ABAS = {
 // Planilha separada do financeiro (alimentada pelo app; a aba Resumo tem fórmulas para ver no Google Planilhas)
 const ABAS_FIN = {
   'Lançamentos': ['id', 'data', 'tipo', 'situacao', 'categoria', 'descricao', 'valor', 'conta', 'ensaio_id', 'cliente', 'parcela',
-                  'comprovante', 'registrado_por', 'criado'],
+                  'comprovante', 'registrado_por', 'criado', 'conferido_por'],
 };
 const NUMEROS = { 'Lançamentos': ['valor'] }; // gravados como número, para as fórmulas somarem
 
@@ -82,6 +86,7 @@ const AJUSTES_INICIAIS = [
   ['admins', '', 'E-mails com acesso total ao painel, separados por vírgula. A conta dona do script já é admin.'],
   ['equipe', '', 'E-mails da equipe (veem o painel, sem mexer em ajustes), separados por vírgula.'],
   ['email_avisos', '', 'Para onde vão os avisos por e-mail. Em branco = a conta dona do script.'],
+  ['perfis_equipe', 'Alanna, Alan, Aruã', 'Quem usa a conta oficial da equipe. Cada perfil tem o próprio PIN. Separe por vírgula.'],
   ['site_url', 'https://amizo-producoes.pages.dev/', 'Endereço do site, usado nos e-mails.'],
   ['ultimo_recebedor', 'alan', 'Quem recebeu o último ensaio. O próximo vai para a outra pessoa (alternância).'],
   ['teto_mei', '81000', 'Teto anual de faturamento de cada MEI (R$). Mude quando o limite subir.'],
@@ -172,6 +177,8 @@ const ACOES = {
   eu:              ['sessao', eu],
   desbloquear:     ['sessao', desbloquear],
   sair:            ['sessao', sair],
+  entrarPerfil:    ['publico', entrarPerfil],
+  trocarPerfil:    ['sessao', trocarPerfil],
   pessoas:         ['admin', listarPessoas],
   alterarPessoa:   ['admin', alterarPessoa],
   criarPessoa:     ['admin', criarPessoa],
@@ -196,6 +203,14 @@ const ACOES = {
 };
 
 function doGet() {
+  // Primeira visita da dona ao link /exec: instala sozinho (cria a pasta e as planilhas no Drive)
+  if (!PropertiesService.getScriptProperties().getProperty('FINANCEIRO_ID')) {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(30000);
+    try {
+      if (!PropertiesService.getScriptProperties().getProperty('FINANCEIRO_ID')) return json({ ok: true, instalado: instalar() });
+    } finally { lock.releaseLock(); }
+  }
   return json({ ok: true, servico: 'Amizo Produções', versao: 1 });
 }
 
@@ -274,8 +289,18 @@ function verificarCodigo(req) {
   }
   atualizar('sys_codigos', c._linha, { hash: '', expira: '0' }); // código usado uma vez só
 
-  const pessoa = acharPor('Pessoas', 'email', email);
+  let pessoa = acharPor('Pessoas', 'email', email);
+  if (!pessoa && papelDe(email) !== 'cliente') { // conta da equipe: cria sozinha, sem formulário de cadastro
+    inserir('Pessoas', { id: 'P' + Utilities.getUuid().slice(0, 8).toUpperCase(), nome: 'Equipe Amizo', email: email, whatsapp: '',
+      papel: papelDe(email), situacao: 'ativa', pin_hash: '', pin_sal: '', pin_erros: '0', criado: new Date().toISOString(), ultimo_acesso: '' });
+    pessoa = acharPor('Pessoas', 'email', email);
+  }
   if (!pessoa) return { ok: true, etapa: 'cadastro', ticket: novoTicket(email, 'cadastro') };
+  if (pessoa.papel !== 'cliente' && pessoa.situacao === 'ativa') {
+    const ps = garantirPerfis();
+    if (ps.length) return { ok: true, etapa: 'perfil', ticket: novoTicket(email, c.motivo === 'esqueci' ? 'esqueci' : 'perfil'), redefinir: c.motivo === 'esqueci',
+      perfis: ps.map(function (x) { return { nome: x.nome, temPin: !!x.pin_hash }; }) };
+  }
   if (!pessoa.pin_hash || c.motivo === 'esqueci') return { ok: true, etapa: 'pin', ticket: novoTicket(email, c.motivo === 'esqueci' ? 'esqueci' : 'pin') };
   if (pessoa.situacao === 'aguardando') return { ok: true, etapa: 'aguardando' };
   return Object.assign({ ok: true, etapa: 'pronto' }, abrirSessao(pessoa));
@@ -320,6 +345,7 @@ function criarPin(req) {
 }
 
 function desbloquear(req, ctx) {
+  if (ctx.perfil) return desbloquearPerfil(req, ctx);
   const p = ctx.pessoa;
   if (hashPin(String(req.pin || ''), p.pin_sal) === p.pin_hash) {
     atualizar('Pessoas', p._linha, { pin_erros: '0', ultimo_acesso: new Date().toISOString() });
@@ -338,8 +364,92 @@ function desbloquear(req, ctx) {
 }
 
 function eu(req, ctx) {
-  return { ok: true, pessoa: publica(ctx.pessoa), precisaPin: Number(ctx.sessao.pin_ok_ate) < agora() };
+  return { ok: true, pessoa: publica(ctx.pessoa, ctx.perfil), precisaPin: Number(ctx.sessao.pin_ok_ate) < agora(),
+    perfis: ctx.perfil ? garantirPerfis().map(function (x) { return { nome: x.nome, temPin: !!x.pin_hash }; }) : undefined };
 }
+
+/* ---------- perfis da conta oficial da equipe ---------- */
+
+function garantirPerfis() {
+  const nomes = String(ajuste('perfis_equipe') || '').split(',').map(function (n) { return limpo(n, 30); }).filter(String);
+  const atuais = linhas('Perfis');
+  nomes.forEach(function (n) {
+    if (!atuais.some(function (x) { return x.nome.toLowerCase() === n.toLowerCase(); }))
+      inserir('Perfis', { id: 'F' + Utilities.getUuid().slice(0, 6).toUpperCase(), nome: n, pin_hash: '', pin_sal: '', pin_erros: '0', ativo: '1', criado: new Date().toISOString() });
+  });
+  return linhas('Perfis').filter(function (x) {
+    const ativo = nomes.some(function (n) { return n.toLowerCase() === x.nome.toLowerCase(); });
+    if ((x.ativo === '1') !== ativo) atualizar('Perfis', x._linha, { ativo: ativo ? '1' : '0' });
+    return ativo;
+  });
+}
+
+function acharPerfil(nome) {
+  const pf = garantirPerfis().filter(function (x) { return x.nome.toLowerCase() === String(nome || '').trim().toLowerCase(); })[0];
+  return pf || falha('Escolha quem é você.');
+}
+
+function conferirPinPerfil(pf, pin) {
+  if (hashPin(String(pin || ''), pf.pin_sal) === pf.pin_hash) { atualizar('Perfis', pf._linha, { pin_erros: '0' }); return true; }
+  const erros = Number(pf.pin_erros || 0) + 1;
+  atualizar('Perfis', pf._linha, { pin_erros: String(erros) });
+  return erros;
+}
+
+function entrarPerfil(req) {
+  const tk = usarTicket(req.ticket, ['perfil', 'esqueci'], false);
+  const pessoa = acharPor('Pessoas', 'email', tk.email);
+  if (!pessoa || pessoa.papel === 'cliente') falha('Esta conta não é da equipe.');
+  const pf = acharPerfil(req.perfil), pin = String(req.pin || '');
+  if (tk.motivo === 'esqueci' || !pf.pin_hash) { // primeiro acesso do perfil ou PIN esquecido: cria o PIN
+    if (!/^\d{4,6}$/.test(pin)) falha('O PIN tem de 4 a 6 números.');
+    if (pinObvio(pin)) falha('Esse PIN é fácil de adivinhar. Escolha outro.');
+    const sal = Utilities.getUuid().replace(/-/g, '');
+    atualizar('Perfis', pf._linha, { pin_hash: hashPin(pin, sal), pin_sal: sal, pin_erros: '0' });
+    registrar(pf.nome, tk.motivo === 'esqueci' ? 'novo PIN' : 'criou PIN', 'perfil da equipe');
+    if (tk.motivo === 'esqueci') aviso('equipe', 'PIN trocado', pf.nome + ' criou um PIN novo pelo "esqueci o PIN".', 'seguranca');
+  } else {
+    const ok = conferirPinPerfil(pf, pin);
+    if (ok !== true) {
+      if (ok >= CFG.PIN_ERROS) {
+        atualizar('sys_tickets', tk._linha, { expira: '0' }); atualizar('Perfis', pf._linha, { pin_erros: '0' });
+        registrar(pf.nome, 'bloqueio de PIN', CFG.PIN_ERROS + ' PINs errados');
+        return { ok: false, erro: 'PIN errado ' + CFG.PIN_ERROS + ' vezes. Peça um código novo ou use "Esqueci o PIN".', sair: true };
+      }
+      falha('PIN errado. Restam ' + (CFG.PIN_ERROS - ok) + ' tentativas.');
+    }
+  }
+  atualizar('sys_tickets', tk._linha, { expira: '0' });
+  registrar(pf.nome, 'entrou', tk.email);
+  return Object.assign({ ok: true, etapa: 'pronto' }, abrirSessao(pessoa, acharPerfil(pf.nome)));
+}
+
+function desbloquearPerfil(req, ctx) {
+  const ok = conferirPinPerfil(ctx.perfil, req.pin);
+  if (ok === true) {
+    atualizar('sys_sessoes', ctx.sessao._linha, { pin_ok_ate: String(agora() + CFG.PIN_HORAS * 3600e3) });
+    return { ok: true, pessoa: publica(ctx.pessoa, ctx.perfil) };
+  }
+  if (ok >= CFG.PIN_ERROS) {
+    atualizar('sys_sessoes', ctx.sessao._linha, { ativa: '0' }); atualizar('Perfis', ctx.perfil._linha, { pin_erros: '0' });
+    registrar(ctx.perfil.nome, 'sessão encerrada', CFG.PIN_ERROS + ' PINs errados');
+    return { ok: false, erro: 'PIN errado ' + CFG.PIN_ERROS + ' vezes. Entre de novo pelo e-mail.', sair: true };
+  }
+  return { ok: false, erro: 'PIN errado. Restam ' + (CFG.PIN_ERROS - ok) + ' tentativas.' };
+}
+
+function trocarPerfil(req, ctx) {
+  if (!ctx.perfil) falha('Só na conta da equipe.');
+  const pf = acharPerfil(req.perfil);
+  if (!pf.pin_hash) falha(pf.nome + ' ainda não criou o PIN: saia e entre pelo e-mail escolhendo ' + pf.nome + '.');
+  const ok = conferirPinPerfil(pf, req.pin);
+  if (ok !== true) return { ok: false, erro: ok >= CFG.PIN_ERROS ? 'Muitos PINs errados para ' + pf.nome + '.' : 'PIN errado.' };
+  atualizar('sys_sessoes', ctx.sessao._linha, { perfil_id: pf.id, pin_ok_ate: String(agora() + CFG.PIN_HORAS * 3600e3) });
+  registrar(pf.nome, 'trocou de perfil', 'antes: ' + ctx.perfil.nome);
+  return { ok: true, pessoa: publica(ctx.pessoa, pf) };
+}
+
+function quem(ctx) { return ctx.perfil ? ctx.perfil.nome : ctx.pessoa.email; }
 
 function sair(req, ctx) {
   atualizar('sys_sessoes', ctx.sessao._linha, { ativa: '0' });
@@ -362,7 +472,7 @@ function alterarPessoa(req, ctx) {
   atualizar('Pessoas', alvo._linha, mud);
   if (mud.situacao && mud.situacao !== 'ativa') encerrarSessoes(alvo.id);
   if (mud.situacao === 'ativa' && alvo.situacao === 'aguardando') convite(alvo.email, alvo.nome, 'Seu acesso à equipe foi liberado');
-  registrar(ctx.pessoa.email, 'alterou pessoa', alvo.email + ' ' + JSON.stringify(mud));
+  registrar(quem(ctx), 'alterou pessoa', alvo.email + ' ' + JSON.stringify(mud));
   return { ok: true };
 }
 
@@ -376,7 +486,7 @@ function criarPessoa(req, ctx) {
   const papel = ['admin', 'equipe', 'cliente'].indexOf(req.papel) >= 0 ? req.papel : 'cliente';
   inserir('Pessoas', { id: 'P' + Utilities.getUuid().slice(0, 8).toUpperCase(), nome: nome, email: email, whatsapp: zap,
     papel: papel, situacao: 'ativa', pin_hash: '', pin_sal: '', pin_erros: '0', criado: new Date().toISOString(), ultimo_acesso: '' });
-  registrar(ctx.pessoa.email, 'cadastrou pessoa', email + ' · ' + papel);
+  registrar(quem(ctx), 'cadastrou pessoa', email + ' · ' + papel);
   convite(email, nome, papel === 'cliente' ? 'Sua área de cliente na Amizo está pronta' : 'Você foi adicionada à equipe Amizo');
   return { ok: true };
 }
@@ -419,13 +529,13 @@ function painel(req, ctx) {
 
 /* =========================== SESSÕES E TICKETS =========================== */
 
-function abrirSessao(pessoa) {
+function abrirSessao(pessoa, perfil) {
   const token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); // 64 caracteres
   const t = agora();
   inserir('sys_sessoes', { token_hash: sha(token), pessoa_id: pessoa.id, criada: String(t),
-    expira: String(t + CFG.SESSAO_DIAS * 86400e3), pin_ok_ate: String(t + CFG.PIN_HORAS * 3600e3), ativa: '1' });
+    expira: String(t + CFG.SESSAO_DIAS * 86400e3), pin_ok_ate: String(t + CFG.PIN_HORAS * 3600e3), ativa: '1', perfil_id: perfil ? perfil.id : '' });
   atualizar('Pessoas', pessoa._linha, { ultimo_acesso: new Date().toISOString(), pin_erros: '0' });
-  return { token: token, pessoa: publica(pessoa) };
+  return { token: token, pessoa: publica(pessoa, perfil) };
 }
 
 function sessaoDe(token) {
@@ -434,7 +544,9 @@ function sessaoDe(token) {
   if (!s || s.ativa !== '1' || Number(s.expira) < agora()) return null;
   const p = acharPor('Pessoas', 'id', s.pessoa_id);
   if (!p || p.situacao !== 'ativa') return null;
-  return { sessao: s, pessoa: p };
+  const pf = s.perfil_id ? garantirPerfis().filter(function (x) { return x.id === s.perfil_id; })[0] : null;
+  if (s.perfil_id && !pf) return null; // perfil tirado da lista em Ajustes: perde o acesso na hora
+  return { sessao: s, pessoa: p, perfil: pf };
 }
 
 function encerrarSessoes(pessoaId) {
@@ -475,8 +587,8 @@ function pinObvio(pin) {
   return ['1212', '6969', '1122', '2580', '0852', '123123', '121212', '112233'].indexOf(pin) >= 0;
 }
 
-function publica(p) {
-  return { id: p.id, nome: p.nome, email: p.email, whatsapp: p.whatsapp, papel: p.papel, situacao: p.situacao, criado: p.criado, ultimo_acesso: p.ultimo_acesso };
+function publica(p, perfil) {
+  return { id: p.id, nome: perfil ? perfil.nome : p.nome, perfil: perfil ? perfil.nome : undefined, email: p.email, whatsapp: p.whatsapp, papel: p.papel, situacao: p.situacao, criado: p.criado, ultimo_acesso: p.ultimo_acesso };
 }
 
 function emailValido(v) {
@@ -618,7 +730,7 @@ function salvarPrecos(req, ctx) {
     }
     if (novo !== l.valor) { atualizar('Precos', l._linha, { valor: novo }); mud.push(l.chave + ': ' + l.valor + ' → ' + novo); }
   });
-  if (mud.length) registrar(ctx.pessoa.email, 'mudou preços', mud.join('; '));
+  if (mud.length) registrar(quem(ctx), 'mudou preços', mud.join('; '));
   return { ok: true, mudou: mud.length, precos: precosMapa() };
 }
 
@@ -704,7 +816,7 @@ function enviarComprovante(req, ctx) {
     if (valor <= 0) falha('Informe o valor pago.');
     l = { id: 'L' + Utilities.getUuid().slice(0, 8).toUpperCase(), data: '', tipo: 'ganho', situacao: 'a conferir', categoria: parcela === 'extra' ? 'Fotos extras' : 'Ensaio',
       descricao: TIPOS[e.tipo] + ' · ' + parcela, valor: valor, conta: e.recebedor, ensaio_id: e.id, cliente: e.cliente, parcela: parcela,
-      comprovante: f.getUrl(), registrado_por: ctx.pessoa.email, criado: new Date().toISOString() };
+      comprovante: f.getUrl(), registrado_por: quem(ctx), criado: new Date().toISOString() };
     inserir('Lançamentos', l);
   }
   const lan = acharPor('Lançamentos', 'id', l.id);
@@ -723,7 +835,7 @@ function decidirComprovante(req, ctx) {
   if (!l || l.situacao !== 'a conferir') falha('Este comprovante já foi conferido.');
   const e = acharPor('Ensaios', 'id', l.ensaio_id);
   if (req.aprovar) {
-    atualizar('Lançamentos', l._linha, { situacao: 'confirmado', data: hoje() });
+    atualizar('Lançamentos', l._linha, { situacao: 'confirmado', data: hoje(), conferido_por: quem(ctx) });
     if (e) {
       const pago = r2(Number(e.pago) + Number(l.valor));
       const sit = pago >= Number(e.total) - 0.01 ? 'quitado' : (l.parcela === 'sinal' ? 'reservado' : e.situacao);
@@ -736,12 +848,12 @@ function decidirComprovante(req, ctx) {
     checarMei(l.conta);
   } else {
     const motivo = limpo(req.motivo, 200) || 'não conseguimos confirmar o Pix';
-    atualizar('Lançamentos', l._linha, { situacao: l.parcela === 'extra' ? 'recusado' : 'previsto', comprovante: '', descricao: l.descricao + ' · recusado: ' + motivo });
+    atualizar('Lançamentos', l._linha, { situacao: l.parcela === 'extra' ? 'recusado' : 'previsto', comprovante: '', descricao: l.descricao + ' · recusado: ' + motivo, conferido_por: quem(ctx) });
     if (e) MailApp.sendEmail({ to: e.email, subject: 'Comprovante não confirmado · Amizo Produções', name: 'Amizo Produções',
       htmlBody: '<p>Olá, ' + escapar(e.cliente.split(' ')[0]) + '. Não conseguimos confirmar o seu comprovante: ' + escapar(motivo) + '.</p><p>Envie de novo pelo portal ou fale com a gente no WhatsApp.</p>' });
   }
   linhas('sys_avisos').forEach(function (a) { if (a.ref === l.id && a.lido !== '1') atualizar('sys_avisos', a._linha, { lido: '1' }); });
-  registrar(ctx.pessoa.email, req.aprovar ? 'aprovou Pix' : 'recusou Pix', l.id + ' · R$ ' + l.valor);
+  registrar(quem(ctx), req.aprovar ? 'aprovou Pix' : 'recusou Pix', l.id + ' · R$ ' + l.valor);
   return { ok: true };
 }
 
@@ -806,7 +918,8 @@ function resumoFinanceiro(req) {
     aConferir: lan.filter(function (l) { return l.situacao === 'a conferir'; }).length,
     mei: mei, teto: teto, alertaPct: Number(ajuste('alerta_mei_pct') || 80), proximo: proximoRecebedor(false),
     lancamentos: lan.slice(-150).reverse().map(function (l) {
-      return { id: l.id, data: l.data, tipo: l.tipo, situacao: l.situacao, categoria: l.categoria, descricao: l.descricao, valor: Number(l.valor), conta: l.conta, cliente: l.cliente, comprovante: l.comprovante };
+      return { id: l.id, data: l.data, tipo: l.tipo, situacao: l.situacao, categoria: l.categoria, descricao: l.descricao, valor: Number(l.valor), conta: l.conta, cliente: l.cliente, comprovante: l.comprovante,
+        por: l.registrado_por === 'app' ? '' : l.registrado_por, conferido: l.conferido_por };
     }) };
 }
 
@@ -822,8 +935,8 @@ function lancar(req, ctx) {
   const id = 'L' + Utilities.getUuid().slice(0, 8).toUpperCase();
   inserir('Lançamentos', { id: id, data: situacao === 'confirmado' ? data : '', tipo: tipo, situacao: situacao, categoria: limpo(req.categoria, 60) || tipo,
     descricao: descricao, valor: valor, conta: conta, ensaio_id: '', cliente: limpo(req.cliente, 80), parcela: '', comprovante: '',
-    registrado_por: ctx.pessoa.email, criado: new Date().toISOString() });
-  registrar(ctx.pessoa.email, 'lançou ' + tipo, id + ' · R$ ' + valor);
+    registrado_por: quem(ctx), criado: new Date().toISOString() });
+  registrar(quem(ctx), 'lançou ' + tipo, id + ' · R$ ' + valor);
   if (tipo === 'ganho' && situacao === 'confirmado') checarMei(conta);
   return { ok: true, id: id };
 }
@@ -832,7 +945,7 @@ function anularLancamento(req, ctx) {
   const l = acharPor('Lançamentos', 'id', String(req.id || ''));
   if (!l) falha('Lançamento não encontrado.');
   atualizar('Lançamentos', l._linha, { situacao: 'anulado' }); // nada é apagado: fica no histórico
-  registrar(ctx.pessoa.email, 'anulou lançamento', l.id + ' · ' + l.descricao + ' · R$ ' + l.valor);
+  registrar(quem(ctx), 'anulou lançamento', l.id + ' · ' + l.descricao + ' · R$ ' + l.valor);
   return { ok: true };
 }
 
@@ -842,7 +955,7 @@ function salvarMei(req, ctx) {
   if (!(pct >= 1 && pct <= 100)) falha('Porcentagem de 1 a 100.');
   setAjuste('teto_mei', String(teto)); setAjuste('alerta_mei_pct', String(pct));
   try { financeiroSS().getSheetByName('Resumo').getRange('B12').setValue(teto); } catch (e) {}
-  registrar(ctx.pessoa.email, 'mudou teto do MEI', teto + ' · alerta ' + pct + '%');
+  registrar(quem(ctx), 'mudou teto do MEI', teto + ' · alerta ' + pct + '%');
   return { ok: true };
 }
 
@@ -908,7 +1021,7 @@ function salvarParceiro(req, ctx) {
   // só ligar/desligar
   if (atual && req.somenteAtivo !== undefined) {
     atualizar('Parceiros', atual._linha, { ativo: req.somenteAtivo ? '1' : '0', atualizado: new Date().toISOString() });
-    registrar(ctx.pessoa.email, req.somenteAtivo ? 'ativou parceiro' : 'desativou parceiro', atual.empresa);
+    registrar(quem(ctx), req.somenteAtivo ? 'ativou parceiro' : 'desativou parceiro', atual.empresa);
     return { ok: true };
   }
   const empresa = limpo(req.empresa, 80);
@@ -942,12 +1055,12 @@ function salvarParceiro(req, ctx) {
     anuncio_home: req.anuncio_home === false ? '0' : '1', atualizado: new Date().toISOString() };
   if (atual) {
     atualizar('Parceiros', atual._linha, dados);
-    registrar(ctx.pessoa.email, 'editou parceiro', empresa);
+    registrar(quem(ctx), 'editou parceiro', empresa);
     return { ok: true, id: atual.id };
   }
   const id = 'PA' + Utilities.getUuid().slice(0, 6).toUpperCase();
   inserir('Parceiros', Object.assign({ id: id, ativo: '1', criado: new Date().toISOString() }, dados));
-  registrar(ctx.pessoa.email, 'cadastrou parceiro', empresa + (cupom ? ' · ' + cupom + ' ' + pct + '%' : ''));
+  registrar(quem(ctx), 'cadastrou parceiro', empresa + (cupom ? ' · ' + cupom + ' ' + pct + '%' : ''));
   aviso('equipe', 'Novo parceiro', empresa + ' (' + (TIPOS_PARCEIRO[tipo]) + ') já aparece no site.', 'parceiro', id);
   return { ok: true, id: id };
 }

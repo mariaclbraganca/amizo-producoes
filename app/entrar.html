@@ -73,7 +73,7 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
 <body>
 <header class="top">
   <a class="brand" href="index.html">AMIZO <i>produções</i></a>
-  <button class="btn btn-ghost" id="sairBtn" hidden style="min-height:38px;padding:0 16px;margin-left:auto">Sair</button>
+  <span style="margin-left:auto;display:flex;gap:8px"><button class="btn btn-ghost" id="trocarBtn" hidden style="min-height:38px;padding:0 16px">Trocar de pessoa</button><button class="btn btn-ghost" id="sairBtn" hidden style="min-height:38px;padding:0 16px">Sair</button></span>
 </header>
 
 <div class="wrapE" id="login">
@@ -102,12 +102,7 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
   <section class="step" id="sCadastro">
     <div class="card">
       <p><b>Bem-vinda à Amizo!</b> Só mais alguns dados para criar sua conta.</p>
-      <div class="field" style="margin-top:14px"><span class="lbl">Você é</span>
-        <div class="opts" id="tipo">
-          <button class="opt" data-v="cliente" aria-pressed="true"><b>Cliente</b><small>Quero orçar, reservar e receber meu ensaio</small></button>
-          <button class="opt" data-v="equipe" aria-pressed="false"><b>Equipe Amizo</b><small>Trabalho na produtora. A administração libera o acesso.</small></button>
-        </div>
-      </div>
+      <div id="tipo" hidden></div>
       <div class="field" style="margin-top:14px"><label for="nome">Seu nome</label><input class="in" id="nome" autocomplete="name"></div>
       <div class="field"><label for="zap">WhatsApp com DDD</label><input class="in" id="zap" inputmode="tel" autocomplete="tel" placeholder="(62) 99999-9999"></div>
       <button class="btn btn-gold full" id="bCadastro">Continuar</button>
@@ -123,6 +118,20 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
       <p class="muted" style="font-size:.82rem">Evite 1234, 0000 e datas fáceis.</p>
       <button class="btn btn-gold full" id="bPin" style="margin-top:10px">Criar PIN e entrar</button>
       <p class="msg" id="mPin" role="status"></p>
+    </div>
+  </section>
+
+  <section class="step" id="sPerfil">
+    <div class="card">
+      <p><b>Conta da equipe Amizo.</b> Quem é você?</p>
+      <div class="opts" id="perfis" style="margin-top:14px"></div>
+      <div id="perfilPin" hidden style="margin-top:16px">
+        <p id="perfilMsg"></p>
+        <div class="field" style="margin-top:12px"><label for="pinP1" id="pinP1L">Seu PIN</label><input class="in big-in" id="pinP1" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
+        <div class="field" id="pinP2B" hidden><label for="pinP2">Repita o PIN</label><input class="in big-in" id="pinP2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+        <button class="btn btn-gold full" id="bPerfil">Entrar</button>
+      </div>
+      <p class="msg" id="mPerfil" role="status"></p>
     </div>
   </section>
 
@@ -338,6 +347,14 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
   </div>
 </div>
 
+<div class="modal" id="mTroca" role="dialog" aria-modal="true" aria-labelledby="tTroca"><div class="box">
+  <h3 id="tTroca">Trocar de pessoa</h3>
+  <p class="muted" style="font-size:.9rem;margin-bottom:12px">Quem vai usar o painel agora? Cada pessoa usa o próprio PIN.</p>
+  <div class="opts" id="trPerfis"></div>
+  <div class="field" style="margin-top:14px"><label for="trPin">PIN</label><input class="in big-in" id="trPin" type="password" inputmode="numeric" maxlength="6"></div>
+  <div style="display:flex;gap:10px"><button class="btn btn-gold" id="bTroca">Trocar</button><button class="btn btn-ghost" id="bTrocaX">Cancelar</button></div>
+  <p class="msg" id="mTrocaMsg" role="status"></p>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script src="js/config.js"></script>
@@ -379,8 +396,32 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
 
   let tipo = "cliente";
   $("#tipo").addEventListener("click", e => { const b = e.target.closest(".opt"); if (!b) return; tipo = b.dataset.v; [...$("#tipo").children].forEach(x => x.setAttribute("aria-pressed", x === b)); });
+  let perfilSel = "", perfisLista = [], redefinir = false;
+  function mostrarPerfis(r){
+    ticket = r.ticket; perfisLista = r.perfis; redefinir = !!r.redefinir; perfilSel = "";
+    $("#perfis").innerHTML = r.perfis.map(p => `<button class="opt" data-n="${esc(p.nome)}" aria-pressed="false"><b>${esc(p.nome)}</b><small>${redefinir ? "criar PIN novo" : p.temPin ? "entrar com o PIN" : "primeiro acesso: criar PIN"}</small></button>`).join("");
+    $("#perfilPin").hidden = true; msg("mPerfil", ""); passo("sPerfil");
+  }
+  $("#perfis").addEventListener("click", e => {
+    const b = e.target.closest(".opt"); if (!b) return;
+    perfilSel = b.dataset.n; [...$("#perfis").children].forEach(x => x.setAttribute("aria-pressed", x === b));
+    const novo = redefinir || !perfisLista.find(p => p.nome === perfilSel).temPin;
+    $("#perfilMsg").innerHTML = novo ? `<b>${esc(perfilSel)}</b>, crie o seu PIN individual (4 a 6 números). Só você vai usar.` : `Olá, <b>${esc(perfilSel)}</b>. Digite o seu PIN.`;
+    $("#pinP1L").textContent = novo ? "Crie o seu PIN" : "Seu PIN"; $("#pinP2B").hidden = !novo;
+    $("#pinP1").value = ""; $("#pinP2").value = ""; $("#perfilPin").hidden = false; $("#pinP1").focus();
+  });
+  $("#bPerfil").onclick = e => enviar(e.target, async () => {
+    if (!$("#pinP2B").hidden && $("#pinP1").value !== $("#pinP2").value) return msg("mPerfil", "Os dois PINs não são iguais.");
+    const r = await api("entrarPerfil", { ticket, perfil: perfilSel, pin: $("#pinP1").value });
+    if (r.sair){ toast(r.erro); return passo("sEmail"); }
+    if (!r.ok) return msg("mPerfil", r.erro);
+    localStorage.setItem(K, r.token); toast("Bem-vinda, " + r.pessoa.nome + "!"); abrirArea(r.pessoa);
+  });
+  $("#pinP1").addEventListener("keydown", e => e.key === "Enter" && $("#pinP2B").hidden && $("#bPerfil").click());
+
   async function depoisDoCodigo(r){
-    if (r.etapa === "aguardando"){ passo("sAguarda"); }
+    if (r.etapa === "perfil"){ mostrarPerfis(r); }
+    else if (r.etapa === "aguardando"){ passo("sAguarda"); }
     else if (r.etapa === "cadastro"){ ticket = r.ticket; passo("sCadastro"); }
     else if (r.etapa === "pin"){ ticket = r.ticket; passo("sPin"); }
     else if (r.etapa === "pronto"){ localStorage.setItem(K, r.token); abrirArea(r.pessoa); }
@@ -415,7 +456,22 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
   $("#bTravaSair").onclick = () => sairLocal();
   $("#bTravaEsq").onclick = () => { sairLocal(); $("#email").value = pessoa ? pessoa.email : ""; $("#bEsqueci").click(); };
 
-  function sairLocal(){ localStorage.removeItem(K); pessoa = null; $("#area").hidden = true; $("#login").hidden = false; $("#sairBtn").hidden = true; passo("sEmail"); }
+  let trSel = "";
+  $("#trocarBtn").onclick = async () => {
+    const r = await api("eu"); if (!r.ok || !r.perfis) return;
+    $("#trPerfis").innerHTML = r.perfis.filter(p => p.nome !== pessoa.nome).map(p => `<button class="opt" data-n="${esc(p.nome)}" aria-pressed="false"><b>${esc(p.nome)}</b>${p.temPin ? "" : "<small>ainda sem PIN</small>"}</button>`).join("");
+    trSel = ""; $("#trPin").value = ""; msg("mTrocaMsg", ""); $("#mTroca").classList.add("open");
+  };
+  $("#trPerfis").addEventListener("click", e => { const b = e.target.closest(".opt"); if (!b) return; trSel = b.dataset.n; [...$("#trPerfis").children].forEach(x => x.setAttribute("aria-pressed", x === b)); $("#trPin").focus(); });
+  $("#bTrocaX").onclick = () => $("#mTroca").classList.remove("open");
+  $("#bTroca").onclick = e => enviar(e.target, async () => {
+    if (!trSel) return msg("mTrocaMsg", "Escolha a pessoa.");
+    const r = await api("trocarPerfil", { perfil: trSel, pin: $("#trPin").value });
+    if (!r.ok) return msg("mTrocaMsg", r.erro);
+    $("#mTroca").classList.remove("open"); toast("Agora é " + r.pessoa.nome + "."); abrirArea(r.pessoa);
+  });
+
+  function sairLocal(){ localStorage.removeItem(K); pessoa = null; $("#area").hidden = true; $("#login").hidden = false; $("#sairBtn").hidden = true; $("#trocarBtn").hidden = true; passo("sEmail"); }
   $("#sairBtn").onclick = async () => { try { await api("sair"); } catch (e) {} sairLocal(); };
 
   /* área depois de entrar: visões diferentes para cliente e equipe */
@@ -425,6 +481,7 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
   async function abrirArea(p){
     pessoa = p; $("#login").hidden = true; $("#area").hidden = false; $("#sairBtn").hidden = false;
     $("#aNome").textContent = p.nome.split(" ")[0] + ".";
+    $("#trocarBtn").hidden = !p.perfil;
     $("#aPapel").textContent = "// " + PAPEL[p.papel];
     const cli = p.papel === "cliente";
     $("#vCliente").hidden = !cli; $("#vEquipe").hidden = cli;
@@ -493,7 +550,7 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
   function desenharFin(){
     const l = finDados.lancamentos.filter(x => !finFiltro || x.tipo === finFiltro || (finFiltro === "previsto" && (x.situacao === "previsto" || x.situacao === "a conferir")));
     const adm = pessoa.papel === "admin";
-    $("#fLista").innerHTML = l.length ? l.map(x => `<div class="item"><div><b>${esc(x.descricao)}</b><br><small>${esc(x.categoria)} · ${NOME[x.conta] || esc(x.conta)} · ${x.data ? x.data.split("-").reverse().join("/") : x.situacao}${x.cliente ? " · " + esc(x.cliente) : ""}</small></div>
+    $("#fLista").innerHTML = l.length ? l.map(x => `<div class="item"><div><b>${esc(x.descricao)}</b><br><small>${esc(x.categoria)} · ${NOME[x.conta] || esc(x.conta)} · ${x.data ? x.data.split("-").reverse().join("/") : x.situacao}${x.cliente ? " · " + esc(x.cliente) : ""}${x.por ? " · lançado por " + esc(x.por) : ""}${x.conferido ? " · Pix conferido por " + esc(x.conferido) : ""}</small></div>
       <div class="v ${x.tipo}">${x.tipo === "ganho" ? "+" : "−"} ${brl(x.valor)}</div>${adm ? `<div class="acts"><button class="btn btn-ghost" data-anular="${esc(x.id)}">Anular</button></div>` : ""}</div>`).join("") : '<p class="muted">Nada por aqui ainda.</p>';
   }
   $("#fFiltro").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; finFiltro = b.dataset.f; [...$("#fFiltro").children].forEach(x => x.setAttribute("aria-pressed", x === b)); desenharFin(); });

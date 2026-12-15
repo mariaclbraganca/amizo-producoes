@@ -85,12 +85,16 @@ const db = (aba) => files[props.PLANILHA_ID].getSheetByName(aba).d;
 function entrarNova(email, nome, zap, pin) {
   call("pedirCodigo", { email });
   const v = call("verificarCodigo", { email, codigo: ultimoCodigo(email) });
+  // contas de equipe extras (testes): entram no perfil Aruã, que tem um PIN só
+  if (v.etapa === "perfil") return call("entrarPerfil", { ticket: v.ticket, perfil: "Aruã", pin: "2719" });
   const c = call("cadastrar", { ticket: v.ticket, nome, whatsapp: zap });
   return call("criarPin", { ticket: c.ticket, pin });
 }
 
 /* ---------- testes ---------- */
 console.log("Instalação");
+check("1ª visita ao link instala sozinho", /Pronto/.test(JSON.parse(ctx.doGet().text).instalado || ""));
+check("2ª visita só responde", JSON.parse(ctx.doGet().text).servico === "Amizo Produções");
 check("instala", /Pronto/.test(ctx.instalar()));
 check("reinstalar não duplica", /Pronto/.test(ctx.instalar()) && root.kids.length === 1 && root.kids[0].kids.length === 6);
 const ss = files[props.PLANILHA_ID];
@@ -185,9 +189,33 @@ const tok3 = r.token; clock += 3 * 86400e3 + 1000;
 check("expira em 3 dias", call("eu", { token: tok3 }).sair === true);
 
 console.log("Equipe e administração");
-r = entrarNova(DONO, "Alanna", "62999990000", "3141");
-check("dona do script é admin", r.ok && r.pessoa.papel === "admin", r);
+call("pedirCodigo", { email: DONO });
+r = call("verificarCodigo", { email: DONO, codigo: ultimoCodigo(DONO) });
+check("conta oficial pede o perfil", r.ok && r.etapa === "perfil" && r.perfis.map((p) => p.nome).join() === "Alanna,Alan,Aruã" && !r.perfis[0].temPin, r);
+const tkPerf = r.ticket;
+check("perfil inexistente recusado", !call("entrarPerfil", { ticket: tkPerf, perfil: "Fulano", pin: "3141" }).ok);
+check("PIN fácil recusado no perfil", !call("entrarPerfil", { ticket: tkPerf, perfil: "Alanna", pin: "1234" }).ok);
+r = call("entrarPerfil", { ticket: tkPerf, perfil: "alanna", pin: "3141" });
+check("dona do script é admin, como Alanna", r.ok && r.pessoa.papel === "admin" && r.pessoa.nome === "Alanna" && r.pessoa.perfil === "Alanna", r);
 const tokAdm = r.token;
+check("ticket de perfil usa 1 vez", !call("entrarPerfil", { ticket: tkPerf, perfil: "Alan", pin: "5823" }).ok);
+call("pedirCodigo", { email: DONO });
+r = call("verificarCodigo", { email: DONO, codigo: ultimoCodigo(DONO) });
+r = call("entrarPerfil", { ticket: r.ticket, perfil: "Alan", pin: "5823" });
+check("Alan cria o PIN dele na mesma conta", r.ok && r.pessoa.nome === "Alan", r);
+const tokAlan = r.token;
+call("pedirCodigo", { email: DONO });
+r = call("verificarCodigo", { email: DONO, codigo: ultimoCodigo(DONO) });
+check("Alan já tem PIN", r.perfis.find((p) => p.nome === "Alan").temPin === true);
+check("PIN da Alanna não entra como Alan", /PIN errado/.test(call("entrarPerfil", { ticket: r.ticket, perfil: "Alan", pin: "3141" }).erro || ""));
+r = call("entrarPerfil", { ticket: r.ticket, perfil: "Alan", pin: "5823" });
+check("Alan entra com o PIN dele", r.ok && r.pessoa.nome === "Alan");
+check("eu mostra os perfis", call("eu", { token: tokAdm }).perfis.length === 3);
+check("trocar para Aruã sem PIN criado avisa", /ainda não criou/.test(call("trocarPerfil", { token: tokAdm, perfil: "Aruã", pin: "1111" }).erro || ""));
+check("trocar com PIN errado", !call("trocarPerfil", { token: tokAlan, perfil: "Alanna", pin: "9999" }).ok);
+r = call("trocarPerfil", { token: tokAlan, perfil: "Alanna", pin: "3141" });
+check("trocar de perfil", r.ok && r.pessoa.nome === "Alanna" && call("eu", { token: tokAlan }).pessoa.nome === "Alanna");
+call("trocarPerfil", { token: tokAlan, perfil: "Alan", pin: "5823" });
 const linhaAj = db("Ajustes").findIndex((l) => l[0] === "equipe");
 db("Ajustes")[linhaAj][1] = "alan@amizo.test";
 r = entrarNova("alan@amizo.test", "Alan", "62999991111", "2719");
@@ -227,6 +255,8 @@ check("admin libera", call("alterarPessoa", { token: tokAdm, id: ne.id, situacao
 check("liberada recebe e-mail", mails.some((m) => m.to === "nova.equipe@exemplo.com" && /liberado/.test(m.subject)));
 call("pedirCodigo", { email: "nova.equipe@exemplo.com" });
 r = call("verificarCodigo", { email: "nova.equipe@exemplo.com", codigo: ultimoCodigo("nova.equipe@exemplo.com") });
+check("liberada escolhe o perfil", r.ok && r.etapa === "perfil", r);
+r = call("entrarPerfil", { ticket: r.ticket, perfil: "Aruã", pin: "2719" });
 check("liberada entra", r.ok && r.etapa === "pronto" && r.pessoa.papel === "equipe", r);
 check("equipe vê painel sem gerenciar", call("painel", { token: r.token }).podeGerenciar === false);
 check("cliente não vê painel", !call("painel", { token: tokCli2 }).ok);
@@ -340,6 +370,21 @@ check("perto do teto: Pix vai para quem tem folga", r.ok && r.pix.quem === "alan
 call("salvarMei", { token: tokAdm, teto: "81000", pct: 80 });
 aj("ultimo_recebedor", "alanna");
 check("longe do teto: alterna normal", call("criarEnsaio", { token: tokCli2, ...pedido }).pix.quem === "alan");
+
+console.log("Quem fez o quê");
+call("lancar", { token: tokAlan, tipo: "despesa", valor: 35, descricao: "Pilhas do flash", conta: "amizo" });
+r = call("financeiro", { token: tokAdm }).lancamentos.find((l) => l.descricao === "Pilhas do flash");
+check("lançamento registra quem lançou", r && r.por === "Alan", r);
+check("histórico com o nome do perfil", db("Historico").some((l) => l[1] === "Alan" && /lançou/.test(l[2])));
+r = call("criarEnsaio", { token: tokCli2, ...pedido });
+call("enviarComprovante", { token: tokCli2, ensaio_id: r.ensaio.id, parcela: "sinal", arquivo: { tipo: "image/jpeg", base64: img } });
+const cp = call("comprovantes", { token: tokAlan }).comprovantes[0].id;
+call("decidirComprovante", { token: tokAlan, id: cp, aprovar: true });
+check("Pix registra quem aprovou", call("financeiro", { token: tokAdm }).lancamentos.find((l) => l.id === cp).conferido === "Alan");
+check("histórico: Alan aprovou Pix", db("Historico").some((l) => l[1] === "Alan" && l[2] === "aprovou Pix"));
+db("Ajustes").find((l) => l[0] === "perfis_equipe")[1] = "Alanna, Aruã";
+check("perfil tirado da lista perde a sessão", call("eu", { token: tokAlan }).sair === true);
+db("Ajustes").find((l) => l[0] === "perfis_equipe")[1] = "Alanna, Alan, Aruã";
 
 console.log("Parceiros");
 check("lista pública vazia", call("parceiros", {}).parceiros.length === 0);
