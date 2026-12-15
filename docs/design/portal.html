@@ -39,11 +39,20 @@
 .vid .lb b{display:block;font:700 1rem var(--display)}
 .cupom{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .cupom code{font:600 1.3rem var(--mono);color:var(--ouro);border:1.5px dashed var(--ouro);padding:10px 16px;border-radius:12px}
-.bar{position:sticky;bottom:0;z-index:40;display:none;align-items:center;justify-content:space-between;gap:14px;padding:14px var(--pad) calc(14px + env(safe-area-inset-bottom));background:rgba(16,14,12,.92);backdrop-filter:blur(12px);border-top:1px solid rgba(212,175,100,.35)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;align-items:center;justify-content:space-between;gap:14px;padding:14px var(--pad) calc(14px + env(safe-area-inset-bottom));background:rgba(16,14,12,.92);backdrop-filter:blur(12px);border-top:1px solid rgba(212,175,100,.35)}
 .bar.show{display:flex}
+body.has-bar{padding-bottom:96px}
+.bar .bi{display:flex;flex-direction:column;gap:2px}
+.ck{list-style:none;margin:14px 0;padding:0;border-top:1px solid rgba(242,236,225,.1)}
+.ck li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(242,236,225,.1);font-size:.92rem}
+.ck li.t{font-weight:800;border:0;font-size:1.05rem}
+.ck li.t span:last-child{color:var(--ouro2)}
+.modal .x{position:absolute;top:14px;right:16px;font-size:1.4rem;color:var(--fumaca);background:none;border:0;cursor:pointer}
+.modal .box{position:relative;max-height:90vh;overflow:auto}
 .bar b{font:800 1.3rem var(--display)}
 .demo{position:fixed;right:12px;bottom:12px;z-index:60;padding:9px 14px;border-radius:999px;background:var(--ouro);color:#120E08;font:600 .75rem var(--sans);box-shadow:0 8px 30px rgba(0,0,0,.5)}
 @media (max-width:980px){.demo{bottom:auto;top:70px}}
+@media (min-width:981px){body.has-bar .demo,body.has-bar .flag{bottom:92px}}
 </style>
 </head>
 <body>
@@ -138,7 +147,20 @@
   </section>
 </div>
 
-<div class="bar" id="bar"><span><span class="muted" id="barN">0 fotos</span><br><b id="barT">R$ 0</b></span><button class="btn btn-gold" id="buy">Comprar no Pix</button></div>
+<div class="bar" id="bar"><span class="bi"><span class="muted" id="barN">0 fotos</span><b id="barT">R$ 0</b></span><span style="display:flex;gap:8px"><button class="btn btn-ghost" id="limpar">Limpar</button><button class="btn btn-gold" id="buy">Pagar no Pix →</button></span></div>
+
+<div class="modal" id="ck" role="dialog" aria-modal="true" aria-labelledby="ckT">
+  <div class="box">
+    <button class="x" id="ckX" aria-label="Fechar">×</button>
+    <span class="mono gold">// sua compra</span>
+    <h3 id="ckT">Fotos extras</h3>
+    <ul class="ck" id="ckL"></ul>
+    <button class="btn btn-ghost full" id="ckPix">Copiar Pix copia e cola</button>
+    <p class="muted" style="font-size:.8rem;margin:8px 0 14px">Chave aleatória · em nome do MEI responsável</p>
+    <label class="btn btn-gold full" style="cursor:pointer">Enviar comprovante<input type="file" id="ckF" accept="image/*,.pdf" hidden></label>
+    <div id="ckOk" hidden style="margin-top:14px"><span class="pill wait">⏳ comprovante enviado · aguardando a Alanna conferir</span><p class="muted" style="font-size:.85rem;margin-top:10px">Assim que ela confirmar, as fotos escolhidas entram na aba <b>Fotos</b>, em alta e sem marca d'água.</p></div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -167,11 +189,24 @@ function updBar(){
   const n = document.querySelectorAll("[data-x]:checked").length;
   const ups = [...document.querySelectorAll(".up:checked")].reduce((a,c) => a + +c.dataset.v, 0);
   const fx = n===12 ? 240 : n*25, tot = fx + ups;
-  $("#bar").classList.toggle("show", tot > 0);
+  $("#bar").classList.toggle("show", tot > 0); document.body.classList.toggle("has-bar", tot > 0);
   $("#barN").textContent = `${n} foto${n===1?"":"s"} extra${n===1?"":"s"}${ups?" + adicionais":""}${n===12?" · pacote completo":""}`;
   $("#barT").textContent = "R$ " + tot.toLocaleString("pt-BR");
 }
-$("#buy").onclick = () => toast("Abre o Pix desta compra (exemplo)");
+const brl = v => "R$ " + v.toLocaleString("pt-BR");
+$("#buy").onclick = () => {
+  const xs = [...document.querySelectorAll("[data-x]:checked")].map(c => c.closest("label").querySelector("span").textContent.split(" ·")[0]);
+  const n = xs.length, fx = n===12 ? 240 : n*25;
+  let h = n ? `<li><span>${n===12 ? "Pacote completo · 12 fotos" : n+" foto"+(n>1?"s":"")+" extra"+(n>1?"s":"")+"<br><small class='muted'>"+xs.join(", ")+"</small>"}</span><span>${brl(fx)}</span></li>` : "";
+  document.querySelectorAll(".up:checked").forEach(c => h += `<li><span>${c.closest("label").querySelector("b").textContent}</span><span>${brl(+c.dataset.v)}</span></li>`);
+  h += `<li class="t"><span>Total</span><span>${$("#barT").textContent}</span></li>`;
+  $("#ckL").innerHTML = h; $("#ckOk").hidden = true; $("#ck").classList.add("open");
+};
+$("#ckX").onclick = () => $("#ck").classList.remove("open");
+$("#ck").onclick = e => { if (e.target.id === "ck") $("#ck").classList.remove("open"); };
+$("#ckPix").onclick = () => toast("Pix copia e cola copiado (exemplo)");
+$("#ckF").onchange = () => { if ($("#ckF").files[0]) $("#ckOk").hidden = false; };
+$("#limpar").onclick = () => { document.querySelectorAll("[data-x]:checked,.up:checked").forEach(c => { c.checked = false; c.closest(".ph")?.classList.remove("sel"); }); updBar(); };
 $("#copiar").onclick = () => toast("Pix copia e cola copiado (exemplo)");
 $("#file").onchange = () => {
   if (!$("#file").files[0]) return;
