@@ -132,14 +132,14 @@ function instalar() {
   if (padrao && ss.getSheets().length > 1) ss.deleteSheet(padrao);
 
   const aj = ss.getSheetByName('Ajustes');
-  const tem = aj.getDataRange().getValues().map(function (l) { return l[0]; });
+  const tem = aj.getDataRange().getValues().map(function (l) { return String(l[0]).replace(/^'/, ''); });
   AJUSTES_INICIAIS.forEach(function (l) {
     if (tem.indexOf(l[0]) >= 0) return;
     const seg = (typeof SEGREDOS !== 'undefined' && SEGREDOS[l[0]]) || l[1]; // chaves Pix vêm do arquivo local de segredos
     aj.appendRow([l[0], seg ? "'" + seg : '', l[2]]);
   });
   const pr = ss.getSheetByName('Precos');
-  const temP = pr.getDataRange().getValues().map(function (l) { return l[0]; });
+  const temP = pr.getDataRange().getValues().map(function (l) { return String(l[0]).replace(/^'/, ''); });
   PRECOS_INICIAIS.forEach(function (l) { if (temP.indexOf(l[0]) < 0) pr.appendRow(["'" + l[0], "'" + l[1], l[2]]); });
 
   // planilha do financeiro
@@ -644,7 +644,8 @@ function linhas(nome) {
   const out = [];
   for (let i = 1; i < v.length; i++) {
     const o = { _linha: i + 1 };
-    cab.forEach(function (k, j) { o[k] = v[i][j] === null || v[i][j] === undefined ? '' : String(v[i][j]); });
+    // em célula de formato texto a planilha guarda o apóstrofo de proteção junto: tira na leitura
+    cab.forEach(function (k, j) { o[k] = v[i][j] === null || v[i][j] === undefined ? '' : String(v[i][j]).replace(/^'/, ''); });
     out.push(o);
   }
   return out;
@@ -669,7 +670,7 @@ function inserir(nome, obj) {
 
 function atualizar(nome, linha, mud) {
   const sh = aba(nome), cab = cabecalho(nome);
-  const atual = sh.getRange(linha, 1, 1, cab.length).getValues()[0];
+  const atual = sh.getRange(linha, 1, 1, cab.length).getValues()[0].map(function (x) { return typeof x === 'string' ? x.replace(/^'/, '') : x; });
   const nova = cab.map(function (k, j) { return celula(nome, k, k in mud ? mud[k] : atual[j]); });
   sh.getRange(linha, 1, 1, cab.length).setValues([nova]);
 }

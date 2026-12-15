@@ -6,9 +6,10 @@
 const fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto");
 
 /* ---------- planilha simulada (imita o Sheets: texto que parece número vira número, apóstrofo força texto) ---------- */
+// As abas do sistema têm formato TEXTO (@): nelas a planilha guarda o apóstrofo literalmente.
 function cel(v) {
   if (typeof v !== "string") return v;
-  if (v.startsWith("'")) return v.slice(1);
+  if (v.startsWith("'")) return v;
   if (/^-?\d+(\.\d+)?(e\d+)?$/i.test(v)) return Number(v); // o Sheets converteria
   return v;
 }
@@ -81,7 +82,8 @@ const ultimoCodigo = (email) => { const m = mails.filter((x) => x.to === email).
 let ok = 0, falhas = 0;
 const r2 = (v) => Math.round(v * 100) / 100;
 function check(nome, cond, extra) { if (cond) ok++; else { falhas++; console.log("  ✗ " + nome, extra !== undefined ? JSON.stringify(extra) : ""); } }
-const db = (aba) => files[props.PLANILHA_ID].getSheetByName(aba).d;
+const sem = (x) => (typeof x === "string" ? x.replace(/^'/, "") : x);
+const db = (aba) => files[props.PLANILHA_ID].getSheetByName(aba).d.map((l) => new Proxy(l, { get: (t, k) => (/^\d+$/.test(k) ? sem(t[k]) : t[k]) }));
 function entrarNova(email, nome, zap, pin) {
   call("pedirCodigo", { email });
   const v = call("verificarCodigo", { email, codigo: ultimoCodigo(email) });
@@ -353,7 +355,7 @@ check("planilha do financeiro alimentada", fin.getSheetByName("Lançamentos").d.
 check("planilha tem Resumo", !!fin.getSheetByName("Resumo"));
 const inv = r.lancamentos.find((l) => l.descricao === "Lente 50mm");
 check("anular lançamento", call("anularLancamento", { token: tokAdm, id: inv.id }).ok && call("financeiro", { token: tokAdm }).mesAtual.investimentos === 0);
-check("anulado continua na planilha", fin.getSheetByName("Lançamentos").d.some((l) => l[5] === "Lente 50mm" && l[3] === "anulado"));
+check("anulado continua na planilha", fin.getSheetByName("Lançamentos").d.some((l) => sem(l[5]) === "Lente 50mm" && sem(l[3]) === "anulado"));
 
 console.log("Teto do MEI");
 check("teto inválido", !call("salvarMei", { token: tokAdm, teto: "0", pct: 80 }).ok);

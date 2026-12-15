@@ -370,7 +370,31 @@ footer.site{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;p
 .inst{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--ouro);color:var(--ouro2);font:600 .8rem var(--sans)}
 .inst.sm{min-height:34px;padding:0 12px;font-size:.72rem}
 .navr{display:flex;gap:8px;align-items:center}
-.dock .ig{background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF);color:#fff}
+.dock .ig{background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF);color:#fff;border:0}
+.dock .wa:not(.ig){background:#25D366;color:#06210F;border:0}
+.dock .wa{display:grid;place-items:center}
+.inst.sm{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+/* ===== celular: revisão de UX ===== */
+@media (max-width:760px){
+  .nav{padding:12px 16px;gap:10px}
+  .nav .orc{display:none}             /* o orçamento fica na barra de baixo e no botão da abertura */
+  .nav .ent{min-height:36px;padding:0 14px;font-size:.8rem}
+  .inst.sm{min-height:36px;padding:0 10px}
+  .inst.sm span{display:none}
+  .navr{gap:6px}
+  .brand,.brand i{font-size:1rem}
+  .hero-copy .mono{font-size:.62rem;letter-spacing:.14em}
+  .sec-head h2,.care h2{font-size:clamp(1.9rem,9.2vw,2.6rem);overflow-wrap:break-word}
+  .icon h2{font-size:clamp(1.9rem,9.4vw,2.6rem);overflow-wrap:break-word}
+  .final h2{font-size:clamp(2.3rem,12vw,3.4rem)}
+  .manifesto{padding:72px 20px}
+  .services,.how,.care{padding:72px 20px}
+  .work{padding:64px 0}
+  .videos{padding:56px 20px 8px}
+  .steps li{padding:20px 18px 22px}
+  .steps h3{margin:12px 0 6px}
+  .steps .go{padding-top:10px}
+}
 .ios{position:fixed;inset:0;z-index:200;display:none;place-items:end center;padding:16px;background:rgba(5,4,3,.7)}
 .ios.open{display:grid}
 .ios .box{width:min(420px,100%);background:var(--marfim);color:var(--noir);border-radius:20px;padding:24px;display:grid;gap:12px}
@@ -394,7 +418,7 @@ footer.site{flex-wrap:wrap;gap:12px;align-items:center}
     <li><a href="#como">Como funciona</a></li>
     <li><a href="#compromisso">Compromisso</a></li>
   </ul>
-  <span class="navr"><button class="inst sm" id="instNav" hidden>⤓ App</button><a class="btn btn-ghost ent" href="entrar.html">Entrar</a><a class="btn btn-gold" href="orcamento.html">Orçamento</a></span>
+  <span class="navr"><button class="inst sm" id="instNav" hidden aria-label="Instalar o app"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg><span>App</span></button><a class="btn btn-ghost ent" href="entrar.html">Entrar</a><a class="btn btn-gold orc" href="orcamento.html">Orçamento</a></span>
 </nav>
 
 <!-- 1. ABERTURA: as melhores fotos passando, estilo stories -->
@@ -578,7 +602,7 @@ footer.site{flex-wrap:wrap;gap:12px;align-items:center}
 
 <div class="dock" id="dock">
   <a class="btn btn-gold" href="orcamento.html">Monte seu orçamento</a>
-  <a class="btn wa" href="https://wa.me/5562999768286?text=Ol%C3%A1%2C%20Amizo!%20Vim%20pelo%20site." target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
+  <a class="btn wa" href="https://wa.me/5562999768286?text=Ol%C3%A1%2C%20Amizo!%20Vim%20pelo%20site." target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.3Z"/></svg></a>
   <a class="btn wa ig" href="https://www.instagram.com/amizoaudiovisual/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
 </div>
 

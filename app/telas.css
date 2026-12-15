@@ -185,3 +185,16 @@ select.in option{background:var(--carvao)}
 [hidden]{display:none!important}
 
 .btn-ig{background:linear-gradient(45deg,#F58529,#DD2A7B 55%,#8134AF);color:#fff}
+
+/* ===== celular: revisão de UX ===== */
+@media (max-width:640px){
+  .top{gap:10px;padding:10px 14px}
+  .brand,.brand i{font-size:.95rem}
+  .journey{gap:4px}
+  .journey a{min-height:34px;padding:0 6px;gap:0}
+  .journey a b{width:22px;height:22px;font-size:.66rem}
+  .opt.img .t b{font:700 .95rem/1.2 var(--sans);letter-spacing:-.01em;word-break:normal;overflow-wrap:break-word;hyphens:auto}
+  .opt.img .t small{font-size:.74rem}
+  .head h1{font-size:clamp(2rem,10vw,2.8rem)}
+}
+@media (max-width:380px){.brand i{display:none}}
