@@ -29,12 +29,33 @@
 .av{display:grid;gap:8px;margin-top:12px}.av div{padding:12px 14px;border-radius:12px;background:rgba(242,236,225,.04)}
 .av small{color:var(--fumaca)}
 @media (max-width:700px){.ppl .hm{display:none}}
+.ola{font:800 clamp(1.8rem,5vw,3rem)/1.05 var(--display);text-transform:uppercase;margin:10px 0 20px}
+.ola em{color:var(--ouro2);text-transform:none}
+.area .card{margin-bottom:16px}
+.rota{list-style:none;padding:0;display:grid;gap:10px;counter-reset:r}
+.rota a{display:grid;gap:2px;padding:16px 18px;border-radius:14px;border:1px solid rgba(242,236,225,.12);background:rgba(242,236,225,.03);transition:border-color .2s}
+.rota a:hover,.rota a:focus-visible{border-color:var(--ouro)}
+.rota span{color:var(--fumaca);font-size:.88rem}
+.acts2{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.ptabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.ptabs button,.chips button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(242,236,225,.15);font:500 .7rem var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.ptabs button[aria-selected="true"],.chips button[aria-pressed="true"]{background:var(--marfim);color:#070605;border-color:var(--marfim)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{text-align:left;padding:18px;border-radius:16px;border:1px solid rgba(242,236,225,.12);background:var(--carvao,#100E0C);display:grid;gap:4px}
+.kpi b{font:800 2rem/1 var(--display)}.kpi span{color:var(--fumaca);font-size:.82rem}
+.kpi.pix{border-color:rgba(212,175,100,.5)}.kpi.pix b{color:var(--ouro2)}
+@media (max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.av div.pix{border-left:3px solid var(--ouro)}
+.mods{list-style:none;padding:0;display:grid;gap:10px;margin-top:12px}
+.mods li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 14px;border-radius:12px;background:rgba(242,236,225,.03)}
+.mods span{grid-column:1;color:var(--fumaca);font-size:.86rem}.mods i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal}
 </style>
 </head>
 <body>
 <header class="top">
   <a class="brand" href="index.html">AMIZO <i>produções</i></a>
-  <button class="btn btn-ghost" id="sairBtn" hidden style="min-height:38px;padding:0 16px">Sair</button>
+  <button class="btn btn-ghost" id="sairBtn" hidden style="min-height:38px;padding:0 16px;margin-left:auto">Sair</button>
 </header>
 
 <div class="wrapE" id="login">
@@ -62,7 +83,13 @@
 
   <section class="step" id="sCadastro">
     <div class="card">
-      <p><b>Bem-vinda à Amizo!</b> Só mais dois dados para criar sua conta.</p>
+      <p><b>Bem-vinda à Amizo!</b> Só mais alguns dados para criar sua conta.</p>
+      <div class="field" style="margin-top:14px"><span class="lbl">Você é</span>
+        <div class="opts" id="tipo">
+          <button class="opt" data-v="cliente" aria-pressed="true"><b>Cliente</b><small>Quero orçar, reservar e receber meu ensaio</small></button>
+          <button class="opt" data-v="equipe" aria-pressed="false"><b>Equipe Amizo</b><small>Trabalho na produtora. A administração libera o acesso.</small></button>
+        </div>
+      </div>
       <div class="field" style="margin-top:14px"><label for="nome">Seu nome</label><input class="in" id="nome" autocomplete="name"></div>
       <div class="field"><label for="zap">WhatsApp com DDD</label><input class="in" id="zap" inputmode="tel" autocomplete="tel" placeholder="(62) 99999-9999"></div>
       <button class="btn btn-gold full" id="bCadastro">Continuar</button>
@@ -78,6 +105,14 @@
       <p class="muted" style="font-size:.82rem">Evite 1234, 0000 e datas fáceis.</p>
       <button class="btn btn-gold full" id="bPin" style="margin-top:10px">Criar PIN e entrar</button>
       <p class="msg" id="mPin" role="status"></p>
+    </div>
+  </section>
+
+  <section class="step" id="sAguarda">
+    <div class="card">
+      <span class="pill wait">aguardando liberação</span>
+      <p style="margin-top:12px"><b>Conta criada!</b> Como você se cadastrou como equipe, a administração da Amizo precisa liberar o seu acesso. Você recebe um e-mail quando estiver pronto.</p>
+      <div class="links"><button data-voltar>Voltar</button></div>
     </div>
   </section>
 
@@ -98,28 +133,92 @@
 
 <div class="area" id="area" hidden>
   <span class="mono" id="aPapel"></span>
-  <h1 style="font:800 clamp(1.8rem,5vw,3rem)/1.05 var(--display);text-transform:uppercase;margin:10px 0 20px">Olá, <em id="aNome" style="color:var(--ouro2);text-transform:none"></em></h1>
+  <h1 class="ola">Olá, <em id="aNome"></em></h1>
 
-  <section class="card" id="aCliente" hidden>
-    <span class="mono gold">// seu ensaio</span>
-    <h2 style="margin:8px 0 10px">Tudo num lugar só</h2>
-    <p class="muted">Aqui vão aparecer a sua reserva, o contrato, o briefing, os pagamentos e as suas fotos.</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
-      <a class="btn btn-gold" href="orcamento.html">Montar orçamento</a>
-      <a class="btn btn-ghost" href="portal.html">Ver como é o portal</a>
-    </div>
-  </section>
+  <!-- VISÃO DA CLIENTE: a rota inteira do site -->
+  <div id="vCliente" hidden>
+    <section class="card">
+      <span class="mono gold">// sua rota na Amizo</span>
+      <h2 style="margin:8px 0 16px">Do primeiro clique à entrega</h2>
+      <ol class="rota">
+        <li><a href="index.html"><b>Início</b><span>Portfólio, serviços e quem somos</span></a></li>
+        <li><a href="orcamento.html"><b>1 · Orçamento</b><span>Monte o seu ensaio e veja o valor na hora</span></a></li>
+        <li><a href="reserva.html"><b>2 · Reserva</b><span>Data, contrato e sinal no Pix</span></a></li>
+        <li><a href="ensaio.html"><b>3 · Ensaio</b><span>Briefing, looks e o roteiro do dia</span></a></li>
+        <li><a href="portal.html"><b>4 · Meu portal</b><span>Pagamentos, fotos, vídeos e extras</span></a></li>
+      </ol>
+    </section>
+    <section class="card">
+      <span class="mono gold">// fale com a gente</span>
+      <div class="acts2">
+        <a class="btn btn-wa" href="https://wa.me/5562999768286?text=Ol%C3%A1%2C%20Alanna!" target="_blank" rel="noopener">WhatsApp da Alanna</a>
+        <a class="btn btn-ig" href="https://www.instagram.com/amizoaudiovisual/" target="_blank" rel="noopener">Instagram</a>
+      </div>
+    </section>
+  </div>
 
-  <section class="card" id="aAvisos" hidden>
-    <span class="mono gold">// avisos</span>
-    <div class="av" id="avisos"><p class="muted">Carregando…</p></div>
-  </section>
+  <!-- VISÃO DA EQUIPE: painel -->
+  <div id="vEquipe" hidden>
+    <nav class="ptabs" role="tablist">
+      <button role="tab" aria-selected="true" data-t="tGeral">Visão geral</button>
+      <button role="tab" aria-selected="false" data-t="tAvisos">Avisos</button>
+      <button role="tab" aria-selected="false" data-t="tPessoas" id="tabPessoas">Pessoas</button>
+      <button role="tab" aria-selected="false" data-t="tMais">Integrações</button>
+    </nav>
 
-  <section class="card" id="aAdmin" hidden>
-    <span class="mono gold">// pessoas</span>
-    <p class="muted" style="font-size:.88rem">Quem já criou conta. Mude o papel ou bloqueie o acesso.</p>
-    <table class="ppl"><thead><tr><th>Nome</th><th class="hm">E-mail</th><th class="hm">WhatsApp</th><th>Papel</th><th>Situação</th></tr></thead><tbody id="ppl"></tbody></table>
-  </section>
+    <section id="tGeral" class="tab">
+      <div class="kpis">
+        <button class="kpi pix" data-ir="tAvisos" data-f="pix"><b id="nPix">–</b><span>Pix para conferir</span></button>
+        <button class="kpi" data-ir="tPessoas"><b id="nAguarda">–</b><span>Pedidos de acesso</span></button>
+        <button class="kpi" data-ir="tPessoas"><b id="nCli">–</b><span>Clientes</span></button>
+        <button class="kpi" data-ir="tPessoas"><b id="nEq">–</b><span>Equipe</span></button>
+      </div>
+      <section class="card"><span class="mono gold">// últimos avisos</span><div class="av" id="avisosG"></div></section>
+    </section>
+
+    <section id="tAvisos" class="tab" hidden>
+      <div class="chips" id="fAvisos">
+        <button data-f="" aria-pressed="true">Todos</button><button data-f="pix" aria-pressed="false">Pix</button>
+        <button data-f="cadastro" aria-pressed="false">Cadastros</button><button data-f="acesso" aria-pressed="false">Acessos</button>
+        <button data-f="seguranca" aria-pressed="false">Segurança</button>
+      </div>
+      <section class="card"><div class="av" id="avisos"></div></section>
+    </section>
+
+    <section id="tPessoas" class="tab" hidden>
+      <section class="card" id="novaPessoa">
+        <span class="mono gold">// cadastrar pessoa</span>
+        <p class="muted" style="font-size:.88rem;margin:6px 0 14px">A pessoa recebe um convite por e-mail. No primeiro acesso ela confirma o código e cria o PIN.</p>
+        <div class="grid2">
+          <div class="field"><label for="npNome">Nome</label><input class="in" id="npNome"></div>
+          <div class="field"><label for="npEmail">E-mail</label><input class="in" id="npEmail" type="email"></div>
+          <div class="field"><label for="npZap">WhatsApp (opcional)</label><input class="in" id="npZap" inputmode="tel"></div>
+          <div class="field"><label for="npPapel">É</label><select class="in" id="npPapel"><option value="cliente">Cliente</option><option value="equipe">Equipe</option><option value="admin">Administração</option></select></div>
+        </div>
+        <button class="btn btn-gold" id="bNova">Cadastrar e enviar convite</button>
+        <p class="msg" id="mNova" role="status"></p>
+      </section>
+      <section class="card">
+        <span class="mono gold">// quem tem conta</span>
+        <table class="ppl"><thead><tr><th>Nome</th><th class="hm">E-mail</th><th class="hm">WhatsApp</th><th>Papel</th><th>Situação</th></tr></thead><tbody id="ppl"></tbody></table>
+      </section>
+    </section>
+
+    <section id="tMais" class="tab" hidden>
+      <section class="card">
+        <span class="mono gold">// o que vai chegar neste painel</span>
+        <ul class="mods">
+          <li><b>Comprovantes de Pix</b><span>aprovar ou recusar com 1 toque e liberar fotos</span><i class="pill wait">próxima etapa</i></li>
+          <li><b>Orçamentos recebidos</b><span>tudo o que a cliente montou no site</span><i class="pill wait">próxima etapa</i></li>
+          <li><b>Reservas e agenda</b><span>datas, horários e contratos</span><i class="pill">em breve</i></li>
+          <li><b>Briefings</b><span>perguntas de cada tipo de ensaio e as respostas</span><i class="pill">em breve</i></li>
+          <li><b>Fotos e vídeos</b><span>pôr e tirar do portfólio; entregas no portal</span><i class="pill">em breve</i></li>
+          <li><b>Tabela de preços</b><span>valores, combustível e extras</span><i class="pill">em breve</i></li>
+          <li><b>Avisos no celular</b><span>notificação no app, além do e-mail</span><i class="pill">em breve</i></li>
+        </ul>
+      </section>
+    </section>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -161,8 +260,11 @@
   $("#bReenviar").onclick = e => enviar(e.target, async () => { const r = await api("pedirCodigo", { email, motivo }); msg("mCodigo", r.ok ? "Código novo enviado." : r.erro, r.ok); });
   document.querySelectorAll("[data-voltar]").forEach(b => b.onclick = () => passo("sEmail"));
 
+  let tipo = "cliente";
+  $("#tipo").addEventListener("click", e => { const b = e.target.closest(".opt"); if (!b) return; tipo = b.dataset.v; [...$("#tipo").children].forEach(x => x.setAttribute("aria-pressed", x === b)); });
   async function depoisDoCodigo(r){
-    if (r.etapa === "cadastro"){ ticket = r.ticket; passo("sCadastro"); }
+    if (r.etapa === "aguardando"){ passo("sAguarda"); }
+    else if (r.etapa === "cadastro"){ ticket = r.ticket; passo("sCadastro"); }
     else if (r.etapa === "pin"){ ticket = r.ticket; passo("sPin"); }
     else if (r.etapa === "pronto"){ localStorage.setItem(K, r.token); abrirArea(r.pessoa); }
   }
@@ -173,7 +275,7 @@
     depoisDoCodigo(r);
   });
   $("#bCadastro").onclick = e => enviar(e.target, async () => {
-    const r = await api("cadastrar", { ticket, nome: $("#nome").value, whatsapp: $("#zap").value });
+    const r = await api("cadastrar", { ticket, nome: $("#nome").value, whatsapp: $("#zap").value, tipo });
     if (!r.ok) return msg("mCadastro", r.erro);
     depoisDoCodigo(r);
   });
@@ -181,7 +283,7 @@
     if ($("#pin1").value !== $("#pin2").value) return msg("mPin", "Os dois PINs não são iguais.");
     const r = await api("criarPin", { ticket, pin: $("#pin1").value });
     if (!r.ok) return msg("mPin", r.erro);
-    toast("PIN criado. Bem-vinda!"); depoisDoCodigo(r);
+    if (r.etapa === "pronto") toast("PIN criado. Bem-vinda!"); depoisDoCodigo(r);
   });
 
   /* trava de PIN (depois de 8 horas) */
@@ -199,31 +301,59 @@
   function sairLocal(){ localStorage.removeItem(K); pessoa = null; $("#area").hidden = true; $("#login").hidden = false; $("#sairBtn").hidden = true; passo("sEmail"); }
   $("#sairBtn").onclick = async () => { try { await api("sair"); } catch (e) {} sairLocal(); };
 
-  /* área depois de entrar */
-  const PAPEL = { admin: "administração", equipe: "equipe Amizo", cliente: "cliente" };
+  /* área depois de entrar: visões diferentes para cliente e equipe */
+  const PAPEL = { admin: "administração", equipe: "equipe Amizo", cliente: "área da cliente" };
+  const ICONE = { pix: "💸", cadastro: "👤", acesso: "🔑", seguranca: "🛡️" };
+  let avisosTodos = [], filtro = "";
   async function abrirArea(p){
     pessoa = p; $("#login").hidden = true; $("#area").hidden = false; $("#sairBtn").hidden = false;
     $("#aNome").textContent = p.nome.split(" ")[0] + ".";
     $("#aPapel").textContent = "// " + PAPEL[p.papel];
-    $("#aCliente").hidden = p.papel !== "cliente";
-    $("#aAvisos").hidden = p.papel === "cliente";
-    $("#aAdmin").hidden = p.papel !== "admin";
-    if (p.papel !== "cliente"){
-      const r = await api("avisos");
-      $("#avisos").innerHTML = r.ok && r.avisos.length ? r.avisos.map(a => `<div><b>${esc(a.titulo)}</b><br>${esc(a.texto)}<br><small>${new Date(a.criado).toLocaleString("pt-BR")}</small></div>`).join("") : '<p class="muted">Nenhum aviso ainda.</p>';
-    }
-    if (p.papel === "admin") carregarPessoas();
+    const cli = p.papel === "cliente";
+    $("#vCliente").hidden = !cli; $("#vEquipe").hidden = cli;
+    if (cli) return;
+    $("#tabPessoas").hidden = p.papel !== "admin";
+    aba("tGeral"); carregarPainel();
   }
+  function aba(id){
+    document.querySelectorAll(".ptabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === id));
+    document.querySelectorAll(".tab").forEach(t => t.hidden = t.id !== id);
+    if (id === "tPessoas") carregarPessoas();
+  }
+  $(".ptabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) aba(b.dataset.t); });
+  document.querySelectorAll("[data-ir]").forEach(k => k.onclick = () => {
+    if (k.dataset.ir === "tPessoas" && pessoa.papel !== "admin") return;
+    if (k.dataset.f) setFiltro(k.dataset.f); aba(k.dataset.ir);
+  });
+  async function carregarPainel(){
+    const [pn, av] = await Promise.all([api("painel"), api("avisos")]);
+    if (pn.ok){ $("#nPix").textContent = pn.numeros.pix; $("#nAguarda").textContent = pn.numeros.aguardando; $("#nCli").textContent = pn.numeros.clientes; $("#nEq").textContent = pn.numeros.equipe; }
+    avisosTodos = av.ok ? av.avisos : [];
+    $("#avisosG").innerHTML = htmlAvisos(avisosTodos.slice(0, 5));
+    desenharAvisos();
+  }
+  const htmlAvisos = l => l.length ? l.map(a => `<div class="${a.tipo === "pix" ? "pix" : ""}"><b>${ICONE[a.tipo] || "🔔"} ${esc(a.titulo)}</b><br>${esc(a.texto)}<br><small>${new Date(a.criado).toLocaleString("pt-BR")}</small></div>`).join("") : '<p class="muted">Nenhum aviso ainda.</p>';
+  function desenharAvisos(){ $("#avisos").innerHTML = htmlAvisos(avisosTodos.filter(a => !filtro || a.tipo === filtro)); }
+  function setFiltro(f){ filtro = f; [...$("#fAvisos").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.f === f)); desenharAvisos(); }
+  $("#fAvisos").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setFiltro(b.dataset.f); });
+
   async function carregarPessoas(){
     const r = await api("pessoas"); if (!r.ok) return;
     const sel = (campo, val, ops, id) => `<select data-id="${esc(id)}" data-campo="${campo}">${ops.map(o => `<option ${o===val?"selected":""}>${o}</option>`).join("")}</select>`;
-    $("#ppl").innerHTML = r.pessoas.map(x => `<tr><td>${esc(x.nome)}</td><td class="hm">${esc(x.email)}</td><td class="hm">${esc(x.whatsapp)}</td>
-      <td>${sel("papel", x.papel, ["cliente","equipe","admin"], x.id)}</td><td>${sel("situacao", x.situacao, ["ativa","bloqueada"], x.id)}</td></tr>`).join("");
+    const ordem = { aguardando: 0, ativa: 1, bloqueada: 2 };
+    $("#ppl").innerHTML = r.pessoas.sort((a,b) => ordem[a.situacao] - ordem[b.situacao]).map(x => `<tr><td>${esc(x.nome)}${x.situacao === "aguardando" ? ' <span class="pill wait">pede acesso</span>' : ""}</td><td class="hm">${esc(x.email)}</td><td class="hm">${esc(x.whatsapp)}</td>
+      <td>${sel("papel", x.papel, ["cliente","equipe","admin"], x.id)}</td><td>${sel("situacao", x.situacao, ["ativa","aguardando","bloqueada"], x.id)}</td></tr>`).join("");
   }
   $("#ppl").addEventListener("change", async e => {
     const s = e.target.closest("select"); if (!s) return;
     const r = await api("alterarPessoa", { id: s.dataset.id, [s.dataset.campo]: s.value });
-    toast(r.ok ? "Salvo." : r.erro); if (!r.ok) carregarPessoas();
+    toast(r.ok ? "Salvo." : r.erro); carregarPessoas(); carregarPainel();
+  });
+  $("#bNova").onclick = e => enviar(e.target, async () => {
+    const r = await api("criarPessoa", { nome: $("#npNome").value, email: $("#npEmail").value, whatsapp: $("#npZap").value, papel: $("#npPapel").value });
+    if (!r.ok) return msg("mNova", r.erro);
+    msg("mNova", "Cadastrada. O convite foi enviado por e-mail.", true);
+    ["#npNome","#npEmail","#npZap"].forEach(i => $(i).value = ""); carregarPessoas(); carregarPainel();
   });
 
   /* início */

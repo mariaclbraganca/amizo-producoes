@@ -183,3 +183,5 @@ select.in option{background:var(--carvao)}
 @media (max-width:600px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.opt.img .t{padding:10px 12px 12px}}
 
 [hidden]{display:none!important}
+
+.btn-ig{background:linear-gradient(45deg,#F58529,#DD2A7B 55%,#8134AF);color:#fff}

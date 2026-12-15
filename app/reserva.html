@@ -198,7 +198,7 @@ $("#confirmar").onclick = () => {
   const d = dia.toLocaleDateString("pt-BR");
   const msg = `[RESERVA AMZ-0042]\nOlá, Amizo! Sou ${$("#nome").value.split(" ")[0]}.\nReservei: ${O.tipo}, ${d} às ${hora}.\nSinal de ${brl(sinal)} pago, comprovante enviado no site.`;
   $("#waMsg").textContent = msg;
-  $("#waBtn").href = "https://wa.me/556299768286?text=" + encodeURIComponent(msg);
+  $("#waBtn").href = "https://wa.me/5562999768286?text=" + encodeURIComponent(msg);
   localStorage.setItem("amz_res", JSON.stringify({ data:d, hora, nome:$("#nome").value.split(" ")[0] }));
   $("#ok").classList.add("open");
 };

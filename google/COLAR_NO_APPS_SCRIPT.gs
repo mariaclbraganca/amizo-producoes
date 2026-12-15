@@ -21,6 +21,8 @@
  *   - admin  = a conta dona deste script e os e-mails da linha "admins" da aba Ajustes.
  *   - equipe = e-mails da linha "equipe" da aba Ajustes.
  *   - cliente = qualquer outra pessoa que se cadastra pelo site.
+ *   - Quem se cadastra dizendo "sou da equipe" fica AGUARDANDO até um admin liberar no painel.
+ *   - Admin também cadastra pessoas pelo painel (equipe ou cliente): a pessoa recebe um convite por e-mail.
  */
 
 const CFG = {
@@ -44,14 +46,21 @@ const ABAS = {
   sys_codigos: ['email', 'hash', 'expira', 'tentativas', 'envios', 'janela', 'motivo'],
   sys_tickets: ['ticket_hash', 'email', 'motivo', 'expira'],
   sys_sessoes: ['token_hash', 'pessoa_id', 'criada', 'expira', 'pin_ok_ate', 'ativa'],
-  sys_avisos:  ['id', 'para', 'titulo', 'texto', 'criado', 'lido'],
+  sys_avisos:  ['id', 'para', 'tipo', 'titulo', 'texto', 'criado', 'lido'],
 };
 
 const AJUSTES_INICIAIS = [
   ['admins', '', 'E-mails com acesso total ao painel, separados por vírgula. A conta dona do script já é admin.'],
   ['equipe', '', 'E-mails da equipe (veem o painel, sem mexer em ajustes), separados por vírgula.'],
   ['email_avisos', '', 'Para onde vão os avisos por e-mail. Em branco = a conta dona do script.'],
-  ['site_url', 'https://mariaclbraganca.github.io/amizo-producoes/', 'Endereço do site, usado nos e-mails.'],
+  ['site_url', 'https://amizo-producoes.pages.dev/', 'Endereço do site, usado nos e-mails.'],
+  ['pix_recebedor', 'alanna', 'Quem recebe os Pix dos clientes agora: alanna ou alan (controle do teto do MEI).'],
+  ['pix_alanna_chave', '', 'Chave Pix aleatória da Alanna. Fica só aqui, nunca no GitHub.'],
+  ['pix_alanna_titular', '', 'Nome do titular da conta, como aparece no banco.'],
+  ['pix_alanna_banco', '', 'Banco da conta.'],
+  ['pix_alan_chave', '', 'Chave Pix aleatória do Alan.'],
+  ['pix_alan_titular', '', 'Nome do titular da conta.'],
+  ['pix_alan_banco', '', 'Banco da conta.'],
 ];
 
 /* =========================== INSTALAÇÃO =========================== */
@@ -107,6 +116,9 @@ const ACOES = {
   sair:            ['sessao', sair],
   pessoas:         ['admin', listarPessoas],
   alterarPessoa:   ['admin', alterarPessoa],
+  criarPessoa:     ['admin', criarPessoa],
+  painel:          ['equipe', painel],
+  pix:             ['pin', dadosPix],
   avisos:          ['equipe', listarAvisos],
 };
 
@@ -192,6 +204,7 @@ function verificarCodigo(req) {
   const pessoa = acharPor('Pessoas', 'email', email);
   if (!pessoa) return { ok: true, etapa: 'cadastro', ticket: novoTicket(email, 'cadastro') };
   if (!pessoa.pin_hash || c.motivo === 'esqueci') return { ok: true, etapa: 'pin', ticket: novoTicket(email, c.motivo === 'esqueci' ? 'esqueci' : 'pin') };
+  if (pessoa.situacao === 'aguardando') return { ok: true, etapa: 'aguardando' };
   return Object.assign({ ok: true, etapa: 'pronto' }, abrirSessao(pessoa));
 }
 
@@ -202,13 +215,15 @@ function cadastrar(req) {
   if (nome.length < 2) falha('Digite o seu nome.');
   const zap = String(req.whatsapp || '').replace(/\D/g, '');
   if (zap.length < 10 || zap.length > 13) falha('Digite o WhatsApp com DDD.');
-  const papel = papelDe(tk.email);
+  let papel = papelDe(tk.email), situacao = 'ativa';
+  if (papel === 'cliente' && req.tipo === 'equipe') { papel = 'equipe'; situacao = 'aguardando'; }
   const p = { id: 'P' + Utilities.getUuid().slice(0, 8).toUpperCase(), nome: nome, email: tk.email, whatsapp: zap,
-              papel: papel, situacao: 'ativa', pin_hash: '', pin_sal: '', pin_erros: '0',
+              papel: papel, situacao: situacao, pin_hash: '', pin_sal: '', pin_erros: '0',
               criado: new Date().toISOString(), ultimo_acesso: '' };
   inserir('Pessoas', p);
-  registrar(tk.email, 'cadastro', papel);
-  aviso('equipe', 'Novo cadastro', nome + ' (' + papel + ') criou uma conta.');
+  registrar(tk.email, 'cadastro', papel + ' · ' + situacao);
+  if (situacao === 'aguardando') aviso('equipe', 'Pedido de acesso da equipe', nome + ' (' + tk.email + ') se cadastrou como equipe e aguarda liberação no painel.', 'acesso');
+  else aviso('equipe', 'Novo cadastro', nome + ' (' + papel + ') criou uma conta.', 'cadastro');
   return { ok: true, etapa: 'pin', ticket: novoTicket(tk.email, 'pin') };
 }
 
@@ -224,9 +239,11 @@ function criarPin(req) {
   atualizar('Pessoas', pessoa._linha, { pin_hash: hashPin(pin, sal), pin_sal: sal, pin_erros: '0' });
   if (tk.motivo === 'esqueci') {
     registrar(tk.email, 'novo PIN', 'pelo esqueci o PIN');
-    aviso('equipe', 'PIN trocado', pessoa.nome + ' criou um PIN novo pelo "esqueci o PIN".');
+    aviso('equipe', 'PIN trocado', pessoa.nome + ' criou um PIN novo pelo "esqueci o PIN".', 'seguranca');
   } else registrar(tk.email, 'criou PIN', '');
-  return Object.assign({ ok: true, etapa: 'pronto' }, abrirSessao(acharPor('Pessoas', 'email', tk.email)));
+  const atual = acharPor('Pessoas', 'email', tk.email);
+  if (atual.situacao === 'aguardando') return { ok: true, etapa: 'aguardando' };
+  return Object.assign({ ok: true, etapa: 'pronto' }, abrirSessao(atual));
 }
 
 function desbloquear(req, ctx) {
@@ -267,17 +284,61 @@ function alterarPessoa(req, ctx) {
   if (!alvo) falha('Pessoa não encontrada.');
   const mud = {};
   if (req.papel) { if (['admin', 'equipe', 'cliente'].indexOf(req.papel) < 0) falha('Papel inválido.'); mud.papel = req.papel; }
-  if (req.situacao) { if (['ativa', 'bloqueada'].indexOf(req.situacao) < 0) falha('Situação inválida.'); mud.situacao = req.situacao; }
+  if (req.situacao) { if (['ativa', 'aguardando', 'bloqueada'].indexOf(req.situacao) < 0) falha('Situação inválida.'); mud.situacao = req.situacao; }
   if (alvo.id === ctx.pessoa.id && (mud.papel && mud.papel !== 'admin' || mud.situacao === 'bloqueada')) falha('Você não pode tirar o seu próprio acesso.');
   atualizar('Pessoas', alvo._linha, mud);
-  if (mud.situacao === 'bloqueada') encerrarSessoes(alvo.id);
+  if (mud.situacao && mud.situacao !== 'ativa') encerrarSessoes(alvo.id);
+  if (mud.situacao === 'ativa' && alvo.situacao === 'aguardando') convite(alvo.email, alvo.nome, 'Seu acesso à equipe foi liberado');
   registrar(ctx.pessoa.email, 'alterou pessoa', alvo.email + ' ' + JSON.stringify(mud));
   return { ok: true };
 }
 
+function criarPessoa(req, ctx) {
+  const email = emailValido(req.email);
+  if (acharPor('Pessoas', 'email', email)) falha('Já existe uma conta com este e-mail.');
+  const nome = limpo(req.nome, 80);
+  if (nome.length < 2) falha('Digite o nome.');
+  const zap = String(req.whatsapp || '').replace(/\D/g, '');
+  if (zap && (zap.length < 10 || zap.length > 13)) falha('WhatsApp com DDD, ou deixe em branco.');
+  const papel = ['admin', 'equipe', 'cliente'].indexOf(req.papel) >= 0 ? req.papel : 'cliente';
+  inserir('Pessoas', { id: 'P' + Utilities.getUuid().slice(0, 8).toUpperCase(), nome: nome, email: email, whatsapp: zap,
+    papel: papel, situacao: 'ativa', pin_hash: '', pin_sal: '', pin_erros: '0', criado: new Date().toISOString(), ultimo_acesso: '' });
+  registrar(ctx.pessoa.email, 'cadastrou pessoa', email + ' · ' + papel);
+  convite(email, nome, papel === 'cliente' ? 'Sua área de cliente na Amizo está pronta' : 'Você foi adicionada à equipe Amizo');
+  return { ok: true };
+}
+
+function convite(email, nome, assunto) {
+  MailApp.sendEmail({ to: email, subject: assunto + ' · Amizo Produções', name: 'Amizo Produções',
+    htmlBody: '<div style="font-family:Arial,sans-serif;font-size:16px;color:#1A1714"><p>Olá, ' + escapar(nome.split(' ')[0]) + '!</p>' +
+      '<p>' + escapar(assunto) + '. Para entrar, abra o link abaixo e use este e-mail: você recebe um código e cria o seu PIN.</p>' +
+      '<p><a href="' + ajuste('site_url') + 'entrar.html">Entrar no app da Amizo</a></p></div>' });
+}
+
 function listarAvisos(req, ctx) {
   const meus = linhas('sys_avisos').filter(function (a) { return a.para === 'equipe' || a.para === ctx.pessoa.id; });
-  return { ok: true, avisos: meus.slice(-50).reverse().map(function (a) { return { titulo: a.titulo, texto: a.texto, criado: a.criado }; }) };
+  return { ok: true, avisos: meus.slice(-50).reverse().map(function (a) { return { tipo: a.tipo, titulo: a.titulo, texto: a.texto, criado: a.criado }; }) };
+}
+
+function dadosPix(req, ctx) {
+  // A cliente recebe só a chave de quem está recebendo agora; a equipe vê as duas.
+  const um = function (q) { return { quem: q, chave: ajuste('pix_' + q + '_chave'), titular: ajuste('pix_' + q + '_titular'), banco: ajuste('pix_' + q + '_banco') }; };
+  const atual = ajuste('pix_recebedor') === 'alan' ? 'alan' : 'alanna';
+  if (!um(atual).chave) falha('A chave Pix ainda não foi cadastrada na planilha.');
+  return ctx.pessoa.papel === 'cliente' ? { ok: true, pix: um(atual) } : { ok: true, pix: um(atual), contas: [um('alanna'), um('alan')] };
+}
+
+function painel(req, ctx) {
+  const ps = linhas('Pessoas'), av = linhas('sys_avisos').filter(function (a) { return a.para === 'equipe'; });
+  const conta = function (f) { return ps.filter(f).length; };
+  return { ok: true,
+    numeros: {
+      clientes: conta(function (p) { return p.papel === 'cliente' && p.situacao === 'ativa'; }),
+      equipe: conta(function (p) { return p.papel !== 'cliente' && p.situacao === 'ativa'; }),
+      aguardando: conta(function (p) { return p.situacao === 'aguardando'; }),
+      pix: av.filter(function (a) { return a.tipo === 'pix' && a.lido !== '1'; }).length,
+    },
+    podeGerenciar: ctx.pessoa.papel === 'admin' };
 }
 
 /* =========================== SESSÕES E TICKETS =========================== */
@@ -354,8 +415,9 @@ function limpo(v, max) {
 
 /* =========================== AVISOS =========================== */
 
-function aviso(para, titulo, texto) {
-  inserir('sys_avisos', { id: 'A' + agora(), para: para, titulo: titulo, texto: texto, criado: new Date().toISOString(), lido: '0' });
+function aviso(para, titulo, texto, tipo) {
+  // tipo: cadastro | acesso | seguranca | pix (comprovante para conferir) | orcamento | reserva ...
+  inserir('sys_avisos', { id: 'A' + agora(), para: para, tipo: tipo || 'geral', titulo: titulo, texto: texto, criado: new Date().toISOString(), lido: '0' });
   if (para === 'equipe') {
     const destino = ajuste('email_avisos') || Session.getEffectiveUser().getEmail();
     if (destino) MailApp.sendEmail({ to: destino, subject: '[Amizo] ' + titulo, htmlBody: '<p>' + escapar(texto) + '</p><p><a href="' + ajuste('site_url') + 'entrar.html">Abrir o painel</a></p>', name: 'App Amizo' });

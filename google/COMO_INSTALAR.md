@@ -37,6 +37,10 @@ Na planilha, aba **Ajustes**:
 - linha **admins**: e-mails com acesso total, separados por vírgula. A conta eternos já é admin sozinha.
 - linha **equipe**: o e-mail do Alan e de quem mais for da equipe.
 - linha **email_avisos**: para onde vão os avisos. Em branco = eternos.fotobook@gmail.com.
+- linhas **pix_alanna_…** e **pix_alan_…**: chave aleatória, nome do titular e banco de cada um.
+- linha **pix_recebedor**: `alanna` ou `alan`, quem recebe os Pix agora (para controlar o teto do MEI).
+
+As chaves Pix ficam **só na planilha**. Nunca coloque no GitHub, que é público.
 
 ## 5. Publicar
 1. Clique em **Implantar → Nova implantação**.
