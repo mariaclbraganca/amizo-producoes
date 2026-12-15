@@ -74,6 +74,22 @@ def main() -> None:
     elif st >= 300:
         sys.exit(f"[parado] Cloudflare respondeu {st}: {erros(j)}")
 
+    # segredos do carteiro de avisos (google/segredos/push.json, fora do Git) -> variáveis secretas do projeto
+    seg = RAIZ / "google" / "segredos" / "push.json"
+    if seg.exists():
+        d = json.loads(seg.read_text(encoding="utf-8"))
+        vars_ = {k: {"type": "secret_text", "value": d[k]} for k in ("PUSH_TOKEN", "VAPID_JWK", "VAPID_SUB")}
+        st, j = chamar("PATCH", f"/accounts/{conta}/pages/projects/{PROJETO}", token,
+                       {"deployment_configs": {"production": {"env_vars": vars_}, "preview": {"env_vars": vars_}}})
+        if st >= 300:
+            sys.exit(f"[parado] não consegui gravar os segredos do carteiro: {erros(j)}")
+        print("[ok] segredos do carteiro gravados no Cloudflare")
+        for f in (RAIZ / "app").rglob("*"):
+            if f.is_file() and f.suffix in (".html", ".js", ".json", ".webmanifest", ".css"):
+                t = f.read_text(encoding="utf-8", errors="ignore")
+                if d["PUSH_TOKEN"] in t or json.loads(d["VAPID_JWK"])["d"] in t:
+                    sys.exit(f"[parado] um segredo do carteiro apareceu em {f}")
+
     # publica de dentro de app/: assim ignora o wrangler.toml e a pasta functions/ do site antigo
     amb = dict(os.environ, CLOUDFLARE_API_TOKEN=token, CLOUDFLARE_ACCOUNT_ID=conta, WRANGLER_SEND_METRICS="false", CI="1")
     r = subprocess.run([str(NODE), str(WRANGLER), "pages", "deploy", ".", "--project-name", PROJETO, "--branch", "main",

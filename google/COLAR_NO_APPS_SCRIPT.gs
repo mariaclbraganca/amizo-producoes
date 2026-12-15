@@ -29,7 +29,7 @@
  */
 
 // Versão da estrutura da planilha. Ao mudar abas/colunas, aumente: o servidor completa a planilha sozinho (sem apagar nada).
-const ESQUEMA = '5';
+const ESQUEMA = '6';
 
 const CFG = {
   PASTA: 'Amizo Produções — Sistema',
@@ -55,6 +55,7 @@ const ABAS = {
   sys_sessoes: ['token_hash', 'pessoa_id', 'criada', 'expira', 'pin_ok_ate', 'ativa', 'perfil_id'],
   Perfis:      ['id', 'nome', 'pin_hash', 'pin_sal', 'pin_erros', 'ativo', 'criado'],
   Portfolio:   ['id', 'origem', 'categoria', 'titulo', 'tipo', 'full', 'thumb', 'w', 'h', 'ordem', 'ativo', 'destaque', 'criado', 'por'],
+  sys_inscricoes: ['endpoint', 'p256dh', 'auth', 'pessoa_id', 'perfil', 'criado', 'ativo', 'ultimo_status'],
   Videos:      ['id', 'origem', 'ref', 'poster', 'titulo', 'descricao', 'vertical', 'ordem', 'ativo', 'criado', 'por'],
   sys_avisos:  ['id', 'para', 'tipo', 'titulo', 'texto', 'criado', 'lido', 'ref'],
   Precos:      ['chave', 'valor', 'rotulo'],
@@ -210,6 +211,8 @@ const ACOES = {
   parceirosGestao: ['equipe', parceirosGestao],
   salvarParceiro:  ['admin', salvarParceiro],
   portfolio:       ['publico', portfolioPublico],
+  salvarInscricao: ['sessao', salvarInscricao],
+  removerInscricao: ['sessao', removerInscricao],
   portfolioGestao: ['equipe', portfolioGestao],
   adicionarFoto:   ['equipe', adicionarFoto],
   editarFoto:      ['equipe', editarFoto],
@@ -674,7 +677,7 @@ function aviso(para, titulo, texto, tipo, ref) {
     const destino = ajuste('email_avisos') || Session.getEffectiveUser().getEmail();
     if (destino) MailApp.sendEmail({ to: destino, subject: '[Amizo] ' + titulo, htmlBody: '<p>' + escapar(texto) + '</p><p><a href="' + ajuste('site_url') + 'entrar.html">Abrir o painel</a></p>', name: 'App Amizo' });
   }
-  // Notificação no celular (Web Push): entra na próxima etapa, com o "carteiro" de push.
+  if (para === 'equipe') enviarPush(function (i, p) { return p && p.papel !== 'cliente'; }, titulo, texto, 'entrar.html');
 }
 
 function escapar(s) {
@@ -910,12 +913,14 @@ function decidirComprovante(req, ctx) {
           (sit === 'reservado' ? ' Sua data está reservada.' : '') + (sit === 'quitado' ? ' Tudo pago: suas fotos serão liberadas no portal.' : '') + '</p>' +
           '<p><a href="' + ajuste('site_url') + 'entrar.html">Abrir o meu portal</a></p>' });
     }
+    if (e) avisoCliente(e.cliente_id, 'Pagamento confirmado', 'Recebemos o seu Pix de R$ ' + Number(l.valor).toFixed(2) + '.' + (e.situacao !== 'quitado' && l.parcela === 'sinal' ? ' Sua data está reservada.' : ''));
     checarMei(l.conta);
   } else {
     const motivo = limpo(req.motivo, 200) || 'não conseguimos confirmar o Pix';
     atualizar('Lançamentos', l._linha, { situacao: l.parcela === 'extra' ? 'recusado' : 'previsto', comprovante: '', descricao: l.descricao + ' · recusado: ' + motivo, conferido_por: quem(ctx) });
     if (e) MailApp.sendEmail({ to: e.email, subject: 'Comprovante não confirmado · Amizo Produções', name: 'Amizo Produções',
       htmlBody: '<p>Olá, ' + escapar(e.cliente.split(' ')[0]) + '. Não conseguimos confirmar o seu comprovante: ' + escapar(motivo) + '.</p><p>Envie de novo pelo portal ou fale com a gente no WhatsApp.</p>' });
+    if (e) avisoCliente(e.cliente_id, 'Comprovante não confirmado', motivo + '. Envie de novo pelo app.');
   }
   linhas('sys_avisos').forEach(function (a) { if (a.ref === l.id && a.lido !== '1') atualizar('sys_avisos', a._linha, { lido: '1' }); });
   registrar(quem(ctx), req.aprovar ? 'aprovou Pix' : 'recusou Pix', l.id + ' · R$ ' + l.valor);
@@ -1269,4 +1274,58 @@ function editarVideo(req, ctx) {
   limparCachePortfolio();
   registrar(quem(ctx), 'editou vídeo', v.titulo + ' ' + JSON.stringify(mud));
   return { ok: true };
+}
+
+/* =========================== AVISOS NO CELULAR (Web Push) =========================== */
+// O Google decide quem avisar; o "carteiro" no Cloudflare (app/functions/api/push.js) criptografa e entrega.
+// Segredos (arquivo local google/segredos/Segredos.gs, nunca no GitHub): PUSH_URL e PUSH_TOKEN.
+
+function salvarInscricao(req, ctx) {
+  const sub = req.sub || {}, keys = sub.keys || {};
+  if (!/^https:\/\/[^\s]+$/.test(String(sub.endpoint || '')) || !keys.p256dh || !keys.auth) falha('Inscrição inválida.');
+  const dados = { endpoint: sub.endpoint, p256dh: String(keys.p256dh).slice(0, 200), auth: String(keys.auth).slice(0, 60), pessoa_id: ctx.pessoa.id,
+    perfil: ctx.perfil ? ctx.perfil.nome : '', criado: new Date().toISOString(), ativo: '1', ultimo_status: '' };
+  const atual = acharPor('sys_inscricoes', 'endpoint', sub.endpoint);
+  if (atual) atualizar('sys_inscricoes', atual._linha, dados); else inserir('sys_inscricoes', dados);
+  registrar(quem(ctx), 'ativou avisos', '');
+  return { ok: true };
+}
+
+function removerInscricao(req, ctx) {
+  const atual = acharPor('sys_inscricoes', 'endpoint', String((req.sub || {}).endpoint || req.endpoint || ''));
+  if (atual && atual.pessoa_id === ctx.pessoa.id) atualizar('sys_inscricoes', atual._linha, { ativo: '0' });
+  return { ok: true };
+}
+
+function enviarPush(filtro, titulo, texto, url) {
+  try {
+    const cfg = typeof SEGREDOS !== 'undefined' ? SEGREDOS : {};
+    if (!cfg.PUSH_URL || !cfg.PUSH_TOKEN) return;
+    const pessoas = {};
+    linhas('Pessoas').forEach(function (p) { pessoas[p.id] = p; });
+    const subs = linhas('sys_inscricoes').filter(function (i) { return i.ativo === '1' && filtro(i, pessoas[i.pessoa_id]); });
+    if (!subs.length) return;
+    const resp = UrlFetchApp.fetch(cfg.PUSH_URL, { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'x-push-token': cfg.PUSH_TOKEN },
+      payload: JSON.stringify({ titulo: titulo, texto: texto, url: url || 'entrar.html',
+        subs: subs.map(function (i) { return { endpoint: i.endpoint, p256dh: i.p256dh, auth: i.auth }; }) }) });
+    const res = JSON.parse(resp.getContentText() || '{}');
+    (res.resultados || []).forEach(function (x) {
+      const i = subs.filter(function (s) { return s.endpoint === x.endpoint; })[0];
+      if (!i) return;
+      const mud = { ultimo_status: String(x.status) };
+      if (x.status === 404 || x.status === 410) mud.ativo = '0'; // aparelho desinstalou ou trocou: desliga
+      atualizar('sys_inscricoes', i._linha, mud);
+    });
+  } catch (e) { console.error('push', e); } // aviso no celular nunca quebra a ação principal
+}
+
+function avisoCliente(pessoaId, titulo, texto) {
+  enviarPush(function (i) { return i.pessoa_id === pessoaId; }, titulo, texto, 'entrar.html');
+}
+
+/** Rode no editor uma vez: autoriza o envio de avisos e manda um aviso de teste para a equipe. */
+function testarAvisos() {
+  enviarPush(function (i, p) { return p && p.papel !== 'cliente'; }, 'Avisos da Amizo funcionando ✓', 'Este é um aviso de teste do painel.', 'entrar.html');
+  return 'Aviso de teste enviado para os aparelhos da equipe que ativaram os avisos.';
 }

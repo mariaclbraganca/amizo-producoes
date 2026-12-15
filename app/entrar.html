@@ -64,6 +64,8 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
 .pixbox{display:grid;gap:6px;padding:12px;border-radius:12px;border:1px dashed rgba(212,175,100,.45)}
 .pixbox code{font:500 .9rem var(--mono);word-break:break-all;color:var(--ouro2)}
 .item.novo{outline:2px solid var(--ouro)}
+.avisoapp{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-color:rgba(212,175,100,.45)}
+.avisoapp.ok{border-color:rgba(123,197,154,.45)}
 .pfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .pf{position:relative;border-radius:12px;overflow:hidden;background:#1C1814;border:1px solid rgba(242,236,225,.1)}
 .pf.off{opacity:.45}
@@ -183,6 +185,11 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
 <div class="area" id="area" hidden>
   <span class="mono" id="aPapel"></span>
   <h1 class="ola">Olá, <em id="aNome"></em></h1>
+
+  <section class="card avisoapp" id="avisosCard" hidden>
+    <div><b id="avT">Ativar avisos neste aparelho</b><p class="muted" id="avS" style="font-size:.88rem;margin-top:4px">Receba no celular quando algo importante acontecer.</p></div>
+    <button class="btn btn-gold" id="bAvisos">Ativar avisos</button>
+  </section>
 
   <!-- VISÃO DA CLIENTE: a rota inteira do site -->
   <div id="vCliente" hidden>
@@ -573,6 +580,7 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
     pessoa = p; $("#login").hidden = true; $("#area").hidden = false; $("#sairBtn").hidden = false;
     $("#aNome").textContent = p.nome.split(" ")[0] + ".";
     $("#trocarBtn").hidden = !p.perfil;
+    estadoAvisos();
     $("#aPapel").textContent = "// " + PAPEL[p.papel];
     const cli = p.papel === "cliente";
     $("#vCliente").hidden = !cli; $("#vEquipe").hidden = cli;
@@ -753,6 +761,50 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
     if (!r.ok) return msg("mParc", r.erro);
     toast("Parceiro salvo. Já aparece no site."); formParc(null); carregarParc();
   });
+
+  /* ---------- avisos no celular (as duas visões) ---------- */
+  const VAPID = (window.AMIZO || {}).VAPID;
+  const temPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const instalado = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const chaveU8 = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+  async function estadoAvisos(){
+    const card = $("#avisosCard"); if (!VAPID) return;
+    card.hidden = false; card.classList.remove("ok"); $("#bAvisos").hidden = false;
+    const cli = pessoa && pessoa.papel === "cliente";
+    const quando = cli ? "quando o seu Pix for confirmado e quando as fotos estiverem prontas" : "quando chegar comprovante de Pix, orçamento fechado, cadastro novo ou alerta do MEI";
+    if (!temPush){
+      $("#avT").textContent = ehIOS && !instalado ? "Instale o app para receber avisos" : "Este navegador não recebe avisos";
+      $("#avS").innerHTML = ehIOS && !instalado ? "No iPhone, toque em <b>Compartilhar → Adicionar à Tela de Início</b>, abra o app pelo ícone e ative aqui." : "Use o Chrome no Android ou instale o app no iPhone.";
+      $("#bAvisos").hidden = true; return;
+    }
+    if (Notification.permission === "denied"){
+      $("#avT").textContent = "Avisos bloqueados neste aparelho";
+      $("#avS").textContent = "Libere as notificações da Amizo nas configurações do celular e toque em Ativar de novo.";
+      $("#bAvisos").textContent = "Tentar de novo"; return;
+    }
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if (sub && Notification.permission === "granted"){
+      card.classList.add("ok"); $("#avT").textContent = "✓ Avisos ativos neste aparelho";
+      $("#avS").textContent = "Você recebe aviso " + quando + "."; $("#bAvisos").textContent = "Desativar"; $("#bAvisos").className = "btn btn-ghost";
+      api("salvarInscricao", { sub: sub.toJSON() }).catch(() => {}); // garante que está ligada a esta conta
+    } else {
+      $("#avT").textContent = "Ativar avisos neste aparelho"; $("#avS").textContent = "Receba no celular " + quando + ".";
+      $("#bAvisos").textContent = "Ativar avisos"; $("#bAvisos").className = "btn btn-gold";
+    }
+  }
+  $("#bAvisos").onclick = e => enviar(e.target, async () => {
+    const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription();
+    if (sub && Notification.permission === "granted" && $("#avisosCard").classList.contains("ok")){
+      await api("removerInscricao", { sub: sub.toJSON() }); await sub.unsubscribe(); toast("Avisos desativados neste aparelho."); return estadoAvisos();
+    }
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted"){ toast("Sem permissão, não dá para mandar avisos."); return estadoAvisos(); }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chaveU8(VAPID) });
+    const r = await api("salvarInscricao", { sub: sub.toJSON() });
+    toast(r.ok ? "Pronto! Os avisos chegam neste aparelho." : r.erro); estadoAvisos();
+  });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
   /* ---------- portfólio ---------- */
   let PF = { fotos: [], videos: [], categorias: {} }, pfFiltro = "", pfMostrar = 24;

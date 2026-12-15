@@ -46,7 +46,7 @@ function Folder(name) {
   return f;
 }
 const root = Folder("Meu Drive"); const folders = {};
-const mails = []; const props = {}; const cacheMem = {}; let clock = Date.parse("2026-12-15T12:00:00Z");
+const mails = []; const props = {}; const cacheMem = {}; const pushes = []; let clock = Date.parse("2026-12-15T12:00:00Z");
 const DONO = "dona@amizo.test";
 
 const G = {
@@ -62,6 +62,8 @@ const G = {
   MailApp: { sendEmail: (m) => mails.push(m) },
   LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
   Session: { getEffectiveUser: () => ({ getEmail: () => DONO }) },
+  SEGREDOS: { PUSH_URL: "https://carteiro.test/api/push", PUSH_TOKEN: "tk" },
+  UrlFetchApp: { fetch: (url, o) => { const b = JSON.parse(o.payload); pushes.push({ url, o, b }); return { getContentText: () => JSON.stringify({ ok: true, resultados: b.subs.map((x) => ({ endpoint: x.endpoint, status: x.endpoint.includes("velho") ? 410 : 201 })) }) }; } },
   CacheService: { getScriptCache: () => ({ get: (k) => cacheMem[k] ?? null, put: (k, v) => { cacheMem[k] = v; }, remove: (k) => { delete cacheMem[k]; } }) },
   ContentService: { MimeType: { JSON: "json" }, createTextOutput: (t) => ({ setMimeType: () => ({ text: t }) }) },
   Utilities: {
@@ -114,7 +116,7 @@ console.log("Planilha antiga se completa sozinha");
   call("precos", {});
   check("aba Perfis recriada", !!ssx.getSheetByName("Perfis"));
   check("linha perfis_equipe recriada", ssx.getSheetByName("Ajustes").d.some((l) => String(l[0]).replace(/^'/, "") === "perfis_equipe"));
-  check("estrutura marcada como atual", props.ESQUEMA === "5"); }
+  check("estrutura marcada como atual", props.ESQUEMA === "6"); }
 
 console.log("Primeiro acesso (cliente)");
 const cli = "Cliente@Exemplo.com ";
@@ -454,6 +456,27 @@ r = call("adicionarVideo", { token: tokAlan, titulo: "Bastidores", arquivo: { ti
 check("vídeo por arquivo vai para o Drive", r.ok && call("portfolio", {}).videos.find((v) => v.id === r.id).origem === "drive");
 check("ocultar vídeo", call("editarVideo", { token: tokAlan, id: r.id, ativo: false }).ok && !call("portfolio", {}).videos.some((v) => v.id === r.id));
 check("histórico: quem adicionou", db("Historico").some((l) => l[1] === "Alan" && l[2] === "adicionou foto"));
+
+console.log("Avisos no celular");
+const sub = (e) => ({ endpoint: "https://fcm.googleapis.com/fcm/send/" + e, keys: { p256dh: "BPk", auth: "au" } });
+check("inscrição inválida recusada", !call("salvarInscricao", { token: tokAdm, sub: { endpoint: "http://x" } }).ok);
+check("equipe ativa avisos", call("salvarInscricao", { token: tokAdm, sub: sub("alanna") }).ok);
+check("cliente ativa avisos", call("salvarInscricao", { token: tokCli2, sub: sub("cliente") }).ok);
+check("aparelho velho", call("salvarInscricao", { token: tokAlan, sub: sub("velho") }).ok);
+check("sem login não inscreve", call("salvarInscricao", { sub: sub("x") }).sair === true);
+pushes.length = 0;
+r = call("criarEnsaio", { token: tokCli2, ...pedido });
+const p1 = pushes.pop();
+check("orçamento fechado avisa a equipe no celular", p1 && p1.b.titulo === "Novo orçamento fechado" && p1.o.headers["x-push-token"] === "tk", p1 && p1.b);
+check("aviso da equipe não vai para a cliente", p1 && !p1.b.subs.some((x) => /cliente/.test(x.endpoint)) && p1.b.subs.some((x) => /alanna/.test(x.endpoint)));
+check("aparelho vencido (410) é desligado", db("sys_inscricoes").find((l) => /velho/.test(l[0]))[6] === "0");
+call("enviarComprovante", { token: tokCli2, ensaio_id: r.ensaio.id, parcela: "sinal", arquivo: { tipo: "image/jpeg", base64: img } });
+check("comprovante avisa a equipe", pushes.some((p) => /Comprovante de Pix/.test(p.b.titulo)));
+pushes.length = 0;
+call("decidirComprovante", { token: tokAdm, id: call("comprovantes", { token: tokAdm }).comprovantes[0].id, aprovar: true });
+const pc = pushes.find((p) => p.b.titulo === "Pagamento confirmado");
+check("Pix aprovado avisa a cliente no celular", pc && pc.b.subs.length === 1 && /cliente/.test(pc.b.subs[0].endpoint), pushes.map((p) => p.b.titulo));
+check("desativar avisos", call("removerInscricao", { token: tokCli2, sub: sub("cliente") }).ok && db("sys_inscricoes").find((l) => /cliente/.test(l[0]))[6] === "0");
 
 console.log("Parceiros");
 check("lista pública vazia", call("parceiros", {}).parceiros.length === 0);
