@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar — Amizo Produções</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="telas.css">
+<meta name="theme-color" content="#070605"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icon-192.png">
+<style>
+.wrapE{max-width:460px;margin:0 auto;padding:40px var(--pad,20px) 80px}
+.wrapE h1{font:800 clamp(1.8rem,6vw,2.6rem)/1.05 var(--display);text-transform:uppercase;letter-spacing:-.03em;margin:10px 0 12px}
+.wrapE h1 em{display:block;text-transform:none;font-size:.7em;color:var(--ouro2)}
+.step{display:none}.step.on{display:block}
+.step .card{margin-top:18px}
+.field{margin-bottom:14px}
+.big-in{font:600 1.6rem/1 var(--mono);letter-spacing:.5em;text-align:center}
+.links{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:.85rem}
+.links button{color:var(--fumaca);text-decoration:underline}
+.msg{min-height:1.4em;margin-top:10px;font-size:.88rem;color:#E8B4BC}
+.msg.ok{color:var(--ok,#7BC59A)}
+.area{max-width:980px;margin:0 auto;padding:40px var(--pad,20px) 80px}
+.ppl{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:12px}
+.ppl th,.ppl td{padding:10px 8px;border-bottom:1px solid rgba(242,236,225,.1);text-align:left;vertical-align:middle}
+.ppl th{font:500 .66rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fumaca)}
+.ppl select{background:var(--grafite,#1A1714);color:inherit;border:1px solid rgba(242,236,225,.2);border-radius:8px;padding:6px}
+.av{display:grid;gap:8px;margin-top:12px}.av div{padding:12px 14px;border-radius:12px;background:rgba(242,236,225,.04)}
+.av small{color:var(--fumaca)}
+@media (max-width:700px){.ppl .hm{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">AMIZO <i>produções</i></a>
+  <button class="btn btn-ghost" id="sairBtn" hidden style="min-height:38px;padding:0 16px">Sair</button>
+</header>
+
+<div class="wrapE" id="login">
+  <span class="mono">// área da cliente e da equipe</span>
+  <h1>Entrar <em>sem senha, com um código no e-mail.</em></h1>
+
+  <section class="step on" id="sEmail">
+    <div class="card">
+      <div class="field"><label for="email">Seu e-mail</label><input class="in" id="email" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com"></div>
+      <button class="btn btn-gold full" id="bEmail">Receber código</button>
+      <div class="links"><span class="muted">Primeira vez? É por aqui mesmo.</span><button id="bEsqueci">Esqueci o PIN</button></div>
+      <p class="msg" id="mEmail" role="status"></p>
+    </div>
+  </section>
+
+  <section class="step" id="sCodigo">
+    <div class="card">
+      <p>Mandamos um código de 6 números para <b id="emailTxt"></b>. Ele vale por 10 minutos.</p>
+      <div class="field" style="margin-top:14px"><label for="codigo">Código</label><input class="in big-in" id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······"></div>
+      <button class="btn btn-gold full" id="bCodigo">Confirmar</button>
+      <div class="links"><button data-voltar>Trocar e-mail</button><button id="bReenviar">Reenviar código</button></div>
+      <p class="msg" id="mCodigo" role="status"></p>
+    </div>
+  </section>
+
+  <section class="step" id="sCadastro">
+    <div class="card">
+      <p><b>Bem-vinda à Amizo!</b> Só mais dois dados para criar sua conta.</p>
+      <div class="field" style="margin-top:14px"><label for="nome">Seu nome</label><input class="in" id="nome" autocomplete="name"></div>
+      <div class="field"><label for="zap">WhatsApp com DDD</label><input class="in" id="zap" inputmode="tel" autocomplete="tel" placeholder="(62) 99999-9999"></div>
+      <button class="btn btn-gold full" id="bCadastro">Continuar</button>
+      <p class="msg" id="mCadastro" role="status"></p>
+    </div>
+  </section>
+
+  <section class="step" id="sPin">
+    <div class="card">
+      <p><b>Crie um PIN</b> de 4 a 6 números. Ele protege o app no seu celular.</p>
+      <div class="field" style="margin-top:14px"><label for="pin1">PIN</label><input class="in big-in" id="pin1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+      <div class="field"><label for="pin2">Repita o PIN</label><input class="in big-in" id="pin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+      <p class="muted" style="font-size:.82rem">Evite 1234, 0000 e datas fáceis.</p>
+      <button class="btn btn-gold full" id="bPin" style="margin-top:10px">Criar PIN e entrar</button>
+      <p class="msg" id="mPin" role="status"></p>
+    </div>
+  </section>
+
+  <section class="step" id="sTrava">
+    <div class="card">
+      <p>Olá, <b id="travaNome"></b>. Digite o seu PIN para continuar.</p>
+      <div class="field" style="margin-top:14px"><label for="pinT">PIN</label><input class="in big-in" id="pinT" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
+      <button class="btn btn-gold full" id="bTrava">Desbloquear</button>
+      <div class="links"><button id="bTravaSair">Entrar com outro e-mail</button><button id="bTravaEsq">Esqueci o PIN</button></div>
+      <p class="msg" id="mTrava" role="status"></p>
+    </div>
+  </section>
+
+  <section class="step" id="sOff">
+    <div class="card"><div class="note">O login está sendo instalado no servidor da Amizo. Enquanto isso, veja a simulação: <a class="gold" href="orcamento.html">orçamento</a> e <a class="gold" href="portal.html">portal</a>.</div></div>
+  </section>
+</div>
+
+<div class="area" id="area" hidden>
+  <span class="mono" id="aPapel"></span>
+  <h1 style="font:800 clamp(1.8rem,5vw,3rem)/1.05 var(--display);text-transform:uppercase;margin:10px 0 20px">Olá, <em id="aNome" style="color:var(--ouro2);text-transform:none"></em></h1>
+
+  <section class="card" id="aCliente" hidden>
+    <span class="mono gold">// seu ensaio</span>
+    <h2 style="margin:8px 0 10px">Tudo num lugar só</h2>
+    <p class="muted">Aqui vão aparecer a sua reserva, o contrato, o briefing, os pagamentos e as suas fotos.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+      <a class="btn btn-gold" href="orcamento.html">Montar orçamento</a>
+      <a class="btn btn-ghost" href="portal.html">Ver como é o portal</a>
+    </div>
+  </section>
+
+  <section class="card" id="aAvisos" hidden>
+    <span class="mono gold">// avisos</span>
+    <div class="av" id="avisos"><p class="muted">Carregando…</p></div>
+  </section>
+
+  <section class="card" id="aAdmin" hidden>
+    <span class="mono gold">// pessoas</span>
+    <p class="muted" style="font-size:.88rem">Quem já criou conta. Mude o papel ou bloqueie o acesso.</p>
+    <table class="ppl"><thead><tr><th>Nome</th><th class="hm">E-mail</th><th class="hm">WhatsApp</th><th>Papel</th><th>Situação</th></tr></thead><tbody id="ppl"></tbody></table>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/config.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const API = (window.AMIZO || {}).API;
+  const K = "amz_token";
+  let email = "", motivo = "entrar", ticket = "", pessoa = null;
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 2600); }
+  function passo(id){ document.querySelectorAll(".step").forEach(s => s.classList.toggle("on", s.id === id)); const f = $("#"+id+" input"); f && setTimeout(() => f.focus(), 50); }
+  function msg(id, t, ok){ const m = $("#"+id); m.textContent = t || ""; m.classList.toggle("ok", !!ok); }
+
+  async function api(acao, dados = {}){
+    const token = localStorage.getItem(K);
+    const r = await fetch(API, { method: "POST", body: JSON.stringify({ acao, token, ...dados }) }); // text/plain: sem pré-verificação de CORS
+    const j = await r.json();
+    if (j.sair){ localStorage.removeItem(K); }
+    return j;
+  }
+  async function enviar(btn, fn){
+    btn.disabled = true; const t = btn.textContent; btn.textContent = "Aguarde…";
+    try { await fn(); } catch (e) { toast("Sem conexão. Tente de novo."); } finally { btn.disabled = false; btn.textContent = t; }
+  }
+
+  async function pedir(m){
+    email = $("#email").value.trim(); motivo = m;
+    const r = await api("pedirCodigo", { email, motivo });
+    if (!r.ok) return msg("mEmail", r.erro);
+    $("#emailTxt").textContent = email; $("#codigo").value = ""; msg("mCodigo", ""); passo("sCodigo");
+  }
+  $("#bEmail").onclick = e => enviar(e.target, () => pedir("entrar"));
+  $("#bEsqueci").onclick = e => { if (!$("#email").value.trim()) { msg("mEmail", "Digite o seu e-mail e toque em Esqueci o PIN."); return $("#email").focus(); } enviar($("#bEmail"), () => pedir("esqueci")); };
+  $("#email").addEventListener("keydown", e => e.key === "Enter" && $("#bEmail").click());
+  $("#bReenviar").onclick = e => enviar(e.target, async () => { const r = await api("pedirCodigo", { email, motivo }); msg("mCodigo", r.ok ? "Código novo enviado." : r.erro, r.ok); });
+  document.querySelectorAll("[data-voltar]").forEach(b => b.onclick = () => passo("sEmail"));
+
+  async function depoisDoCodigo(r){
+    if (r.etapa === "cadastro"){ ticket = r.ticket; passo("sCadastro"); }
+    else if (r.etapa === "pin"){ ticket = r.ticket; passo("sPin"); }
+    else if (r.etapa === "pronto"){ localStorage.setItem(K, r.token); abrirArea(r.pessoa); }
+  }
+  $("#codigo").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g,"").slice(0,6); if (e.target.value.length === 6) $("#bCodigo").click(); });
+  $("#bCodigo").onclick = e => enviar(e.target, async () => {
+    const r = await api("verificarCodigo", { email, codigo: $("#codigo").value });
+    if (!r.ok) return msg("mCodigo", r.erro);
+    depoisDoCodigo(r);
+  });
+  $("#bCadastro").onclick = e => enviar(e.target, async () => {
+    const r = await api("cadastrar", { ticket, nome: $("#nome").value, whatsapp: $("#zap").value });
+    if (!r.ok) return msg("mCadastro", r.erro);
+    depoisDoCodigo(r);
+  });
+  $("#bPin").onclick = e => enviar(e.target, async () => {
+    if ($("#pin1").value !== $("#pin2").value) return msg("mPin", "Os dois PINs não são iguais.");
+    const r = await api("criarPin", { ticket, pin: $("#pin1").value });
+    if (!r.ok) return msg("mPin", r.erro);
+    toast("PIN criado. Bem-vinda!"); depoisDoCodigo(r);
+  });
+
+  /* trava de PIN (depois de 8 horas) */
+  function travar(p){ $("#area").hidden = true; $("#login").hidden = false; $("#travaNome").textContent = p.nome; $("#pinT").value = ""; msg("mTrava", ""); passo("sTrava"); }
+  $("#pinT").addEventListener("keydown", e => e.key === "Enter" && $("#bTrava").click());
+  $("#bTrava").onclick = e => enviar(e.target, async () => {
+    const r = await api("desbloquear", { pin: $("#pinT").value });
+    if (r.sair){ toast(r.erro); return sairLocal(); }
+    if (!r.ok) return msg("mTrava", r.erro);
+    abrirArea(r.pessoa);
+  });
+  $("#bTravaSair").onclick = () => sairLocal();
+  $("#bTravaEsq").onclick = () => { sairLocal(); $("#email").value = pessoa ? pessoa.email : ""; $("#bEsqueci").click(); };
+
+  function sairLocal(){ localStorage.removeItem(K); pessoa = null; $("#area").hidden = true; $("#login").hidden = false; $("#sairBtn").hidden = true; passo("sEmail"); }
+  $("#sairBtn").onclick = async () => { try { await api("sair"); } catch (e) {} sairLocal(); };
+
+  /* área depois de entrar */
+  const PAPEL = { admin: "administração", equipe: "equipe Amizo", cliente: "cliente" };
+  async function abrirArea(p){
+    pessoa = p; $("#login").hidden = true; $("#area").hidden = false; $("#sairBtn").hidden = false;
+    $("#aNome").textContent = p.nome.split(" ")[0] + ".";
+    $("#aPapel").textContent = "// " + PAPEL[p.papel];
+    $("#aCliente").hidden = p.papel !== "cliente";
+    $("#aAvisos").hidden = p.papel === "cliente";
+    $("#aAdmin").hidden = p.papel !== "admin";
+    if (p.papel !== "cliente"){
+      const r = await api("avisos");
+      $("#avisos").innerHTML = r.ok && r.avisos.length ? r.avisos.map(a => `<div><b>${esc(a.titulo)}</b><br>${esc(a.texto)}<br><small>${new Date(a.criado).toLocaleString("pt-BR")}</small></div>`).join("") : '<p class="muted">Nenhum aviso ainda.</p>';
+    }
+    if (p.papel === "admin") carregarPessoas();
+  }
+  async function carregarPessoas(){
+    const r = await api("pessoas"); if (!r.ok) return;
+    const sel = (campo, val, ops, id) => `<select data-id="${esc(id)}" data-campo="${campo}">${ops.map(o => `<option ${o===val?"selected":""}>${o}</option>`).join("")}</select>`;
+    $("#ppl").innerHTML = r.pessoas.map(x => `<tr><td>${esc(x.nome)}</td><td class="hm">${esc(x.email)}</td><td class="hm">${esc(x.whatsapp)}</td>
+      <td>${sel("papel", x.papel, ["cliente","equipe","admin"], x.id)}</td><td>${sel("situacao", x.situacao, ["ativa","bloqueada"], x.id)}</td></tr>`).join("");
+  }
+  $("#ppl").addEventListener("change", async e => {
+    const s = e.target.closest("select"); if (!s) return;
+    const r = await api("alterarPessoa", { id: s.dataset.id, [s.dataset.campo]: s.value });
+    toast(r.ok ? "Salvo." : r.erro); if (!r.ok) carregarPessoas();
+  });
+
+  /* início */
+  if (!API) return passo("sOff");
+  if (localStorage.getItem(K)){
+    api("eu").then(r => { if (!r.ok) return sairLocal(); r.precisaPin ? (pessoa = r.pessoa, travar(r.pessoa)) : abrirArea(r.pessoa); }).catch(() => toast("Sem conexão."));
+  }
+})();
+</script>
+</body>
+</html>

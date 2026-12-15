@@ -26,7 +26,6 @@
     <a href="portal.html"><b>4</b><span>Portal</span></a>
   </nav>
 </header>
-<span class="flag">Simulação · tabela 2026</span>
 
 <section class="head">
   <span class="mono">// passo 1 de 4 · orçamento na hora</span>
@@ -123,7 +122,7 @@
       <p class="pay" id="payTxt"></p>
     </div>
     <a class="btn btn-gold full" href="reserva.html" id="go">Reservar a data →</a>
-    <p class="fine">Até 8,5 km da nossa base, o deslocamento já está incluído. Aluguel de estúdio não incluso (pago ao estúdio).</p>
+    <p class="fine">O combustível é calculado pela distância até o local, ida e volta. Aluguel de estúdio não incluso (pago ao estúdio).</p>
   </aside>
 </div>
 
@@ -139,7 +138,7 @@ const TIPOS = [
   ["marcas","Marcas & gastronomia","alan-amizo_gastronomia_torre-gastronomia-81c90f.jpg"]
 ];
 const S = { tipo:"posicionamento", entrega:"foto", horas:2, pag:"50", cupom:null, bd:"ind" };
-const brl = v => "R$ " + Math.round(v).toLocaleString("pt-BR");
+const brl = v => "R$ " + (Math.round(v*100)/100).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
 
 $("#tipos").innerHTML = TIPOS.map(([k,n,img]) => `<button class="opt img${k==="boudoir"?" bd":""}" data-v="${k}" aria-pressed="${k===S.tipo}">
   ${img ? `<img src="${T+img}" alt="" loading="lazy">` : '<img alt="" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 4 5%27%3E%3Crect width=%274%27 height=%275%27 fill=%27%237A1F2E%27/%3E%3C/svg%3E">'}${k==="boudoir"?'<span class="lk">Sob sigilo</span>':""}
@@ -166,6 +165,7 @@ $("#aplicar").onclick = () => {
 const BASE = [-16.6795, -49.2395]; // Setor Leste Universitário, Goiânia
 const CIDADES = {"Goiânia":12,"Aparecida de Goiânia":22,"Senador Canedo":25,"Trindade":30,"Goianira":30,"Nerópolis":35,"Hidrolândia":35,"Inhumas":50,"Anápolis":60};
 S.km = 0;
+const CONSUMO = 9, GASOLINA = 6.89; // Onix 2019 automático · preço do litro (atualizar no painel)
 function hav(a,b){const R=6371,t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
 let cepSeq = 0;
 async function buscaCep(){
@@ -187,7 +187,7 @@ async function buscaCep(){
     if (my !== cepSeq) return;
     S.km = km;
     $("#addr").className = "addr ok";
-    $("#addr").innerHTML = `📍 <b>${[end, d.bairro].filter(Boolean).join(" · ")}</b><br>${d.localidade} – ${d.uf}<br><span class="km">≈ ${km} km da nossa base · ${km*2} km ida e volta</span><br><small class="muted">A Alanna confirma o valor final do deslocamento no contrato.</small>`;
+    $("#addr").innerHTML = `📍 <b>${[end, d.bairro].filter(Boolean).join(" · ")}</b><br>${d.localidade} – ${d.uf}<br><span class="km">≈ ${km} km da nossa base · ${km*2} km ida e volta · combustível ≈ ${brl(km*2/CONSUMO*GASOLINA)}</span><br><small class="muted">A Alanna confirma o valor final no contrato.</small>`;
   } catch(e){
     if (my !== cepSeq) return;
     $("#addr").className = "addr"; $("#addr").innerHTML = '<span class="muted">Não achamos esse CEP. Confira os números ou toque em “Não sei o CEP”.</span>';
@@ -210,15 +210,17 @@ function calc(){
   else if (ent==="video"){ sessao = 220*h; nome = `Vídeo curto · ${t[1].toLowerCase()} · ${h} h`; }
   else { sessao = 330*h; nome = `Foto + vídeo · ${t[1].toLowerCase()} · ${h} h · equipe de 2`; }
   const lines = [[nome, sessao]];
-  const extraKm = Math.max(0, S.km - 8.5) * 2, desloc = Math.round(extraKm * 0.80);
-  lines.push([extraKm > 0 ? `Deslocamento (${Math.round(extraKm)} km a mais, ida e volta)` : "Deslocamento (até 8,5 km)", desloc]);
+  // Combustível sempre cobrado: km de ida e volta ÷ consumo do carro × preço do litro
+  const kmIV = S.km * 2, litros = kmIV / CONSUMO, desloc = litros * GASOLINA;
+  if (S.km) lines.push([`Combustível · ${kmIV} km ida e volta<br><small class="muted">${kmIV} km ÷ ${CONSUMO} km/l = ${litros.toLocaleString("pt-BR",{maximumFractionDigits:1})} l × R$ ${GASOLINA.toLocaleString("pt-BR",{minimumFractionDigits:2})}</small>`, desloc]);
+  else lines.push(["Combustível<br><small class=\"muted\">digite o CEP no passo 3</small>", null]);
   if ($("#vExtra").checked) lines.push(["Vídeo extra", 150]);
   let total = lines.reduce((a,[,v]) => a+v, 0);
   const disc = [];
   if (S.cupom){ const d = total*S.cupom.pct/100; disc.push([`Código ${S.cupom.c} (−${S.cupom.pct}%)`, -d]); total -= d; }
   const bonus = [];
   if ($("#first").checked) bonus.push(["Primeiro ensaio: fotos extras", "BÔNUS"]);
-  $("#lines").innerHTML = lines.map(([n,v]) => `<li><span>${n}</span><span>${v ? brl(v) : "incluso"}</span></li>`).join("")
+  $("#lines").innerHTML = lines.map(([n,v]) => `<li><span>${n}</span><span>${v===null ? "a calcular" : brl(v)}</span></li>`).join("")
     + disc.map(([n,v]) => `<li class="disc"><span>${n}</span><span>− ${brl(-v)}</span></li>`).join("")
     + bonus.map(([n,v]) => `<li class="bonus"><span>${n}</span><span>${v}</span></li>`).join("");
   $("#total").textContent = $("#peekTotal").textContent = brl(total);
