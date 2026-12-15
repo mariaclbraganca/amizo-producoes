@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monte seu orçamento — Amizo (prévia)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="telas.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="previa-home.html">AMIZO <i>produções</i></a>
+  <nav class="journey" aria-label="Etapas">
+    <a href="orcamento.html" aria-current="page"><b>1</b><span>Orçamento</span></a>
+    <a href="reserva.html"><b>2</b><span>Reserva</span></a>
+    <a href="ensaio.html"><b>3</b><span>Ensaio</span></a>
+    <a href="portal.html"><b>4</b><span>Portal</span></a>
+  </nav>
+</header>
+<span class="flag">Prévia · valores de exemplo</span>
+
+<section class="head">
+  <span class="mono">// passo 1 de 4 · orçamento na hora</span>
+  <h1>Monte o seu <em>ensaio</em></h1>
+  <p>Escolha do seu jeito. O valor aparece na hora, completo, sem “a partir de”. Nada é cobrado agora.</p>
+</section>
+
+<div class="layout">
+  <main>
+    <section class="card">
+      <h2><span class="n">1</span>Qual ensaio você quer?</h2>
+      <p class="sub">Toque para escolher.</p>
+      <div class="opts" id="tipos"></div>
+      <div id="bdBox" hidden>
+        <div class="note rose">Boudoir é conduzido <b>somente pela Alanna</b>. Maiores de 18 anos, sigilo total. Nada é publicado, a não ser que você autorize.</div>
+        <div class="field"><span class="lbl">Formato</span>
+          <div class="opts" id="bdFmt">
+            <button class="opt" data-v="ind" aria-pressed="true"><b>Individual</b><small>Só você e a Alanna</small></button>
+            <button class="opt" data-v="mm" aria-pressed="false"><b>Casal de mulheres</b><small>Equipe só com a Alanna</small></button>
+            <button class="opt" data-v="h" aria-pressed="false"><b>Casal com homem</b><small>Vocês escolhem a equipe</small></button>
+          </div>
+        </div>
+        <div id="alanQ" hidden>
+          <label class="chk"><input type="checkbox" id="alanSim"><span><b>Quero o Alan participando</b><small>Se não marcar, o Alan só monta a luz e sai antes de começar.</small></span></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">2</span>Foto, vídeo ou os dois?</h2>
+      <p class="sub">No foto + vídeo, o Alan fotografa enquanto a Alanna filma e dirige.</p>
+      <div class="opts" id="entrega">
+        <button class="opt" data-v="foto" aria-pressed="true"><b>Foto</b><small>Fotos editadas em alta</small></button>
+        <button class="opt" data-v="video" aria-pressed="false"><b>Vídeo</b><small>Reels editado, 2 versões</small></button>
+        <button class="opt" data-v="ambos" aria-pressed="false"><b>Foto + vídeo</b><small>A dupla completa</small></button>
+      </div>
+      <div class="field" id="musicaBox" hidden>
+        <label for="musica">Estilo de música do vídeo</label>
+        <select class="in" id="musica"><option>Deixo com vocês</option><option>Pop</option><option>Funk / trap</option><option>Eletrônica</option><option>MPB / acústico</option><option>Rock</option></select>
+        <div class="note">Você recebe <b>duas versões</b>: sem música e com música em alta da biblioteca gratuita da Meta (Instagram e Facebook). Para outra rede, é só trocar a música.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">3</span>Onde e por quanto tempo?</h2>
+      <div class="grid2">
+        <div class="field"><label for="local">Local do ensaio</label>
+          <select class="in" id="local">
+            <option value="10">Goiânia · região central</option>
+            <option value="18">Goiânia · outros bairros</option>
+            <option value="22">Aparecida de Goiânia</option>
+            <option value="25">Senador Canedo</option>
+            <option value="30">Trindade</option>
+            <option value="60">Outra cidade (até 60 km)</option>
+          </select>
+        </div>
+        <div class="field"><span class="lbl">Duração</span>
+          <div class="stepper"><button id="hMenos" aria-label="Menos tempo">−</button><output id="horas">2 h</output><button id="hMais" aria-label="Mais tempo">+</button></div>
+        </div>
+      </div>
+      <div class="note" id="fotosInfo"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">4</span>Quer algum extra?</h2>
+      <label class="chk"><input type="checkbox" id="make"><span><b>Maquiagem com a Alanna</b><small>Com os seus produtos, antes do horário do ensaio. Ganha o vídeo de make-off feito pelo Alan. Se preferir, indicamos uma maquiadora parceira.</small></span><span class="price">+ R$ 120</span></label>
+      <label class="chk"><input type="checkbox" id="express"><span><b>Entrega expressa</b><small>Suas fotos em até 3 dias úteis.</small></span><span class="price">+ R$ 150</span></label>
+      <label class="chk"><input type="checkbox" id="first"><span><b>É meu primeiro ensaio com a Amizo</b><small>Bônus: se fizermos mais fotos que o combinado, as extras são suas, sem custo.</small></span><span class="price">bônus</span></label>
+    </section>
+
+    <section class="card" id="pubCard">
+      <h2><span class="n">5</span>Podemos mostrar o seu ensaio?</h2>
+      <p class="sub">Você escolhe agora e isso já vem marcado no contrato.</p>
+      <div id="pubNormal">
+        <label class="chk"><input type="checkbox" id="pSite" checked><span><b>Site e portfólio da Amizo</b></span></label>
+        <label class="chk"><input type="checkbox" id="pRedes" checked><span><b>Redes sociais da Amizo</b><small>Instagram, TikTok, Facebook e YouTube</small></span></label>
+        <label class="chk"><input type="checkbox" id="pCollab"><span><b>Post em collab comigo</b><small>O post aparece no seu perfil e no nosso.</small></span></label>
+        <div class="field" id="collabBox" hidden><label for="arroba">Seu @ do Instagram</label><input class="in" id="arroba" placeholder="@seuperfil"></div>
+        <div class="note">Marcou a <b>@amizoproducoes</b> quando postar? Você ganha <b>5% no próximo ensaio</b>, válido por 6 meses.</div>
+      </div>
+      <div id="pubBd" hidden>
+        <div class="note rose">No boudoir, <b>nada é publicado por padrão</b>. Se um dia quiser mostrar alguma foto, você escolhe qual, e pode pedir para retirar quando quiser.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">6</span>Como prefere pagar?</h2>
+      <div class="opts" id="pag">
+        <button class="opt" data-v="50" aria-pressed="true"><b>50% + 50%</b><small>Metade reserva a data. O restante antes da entrega.</small></button>
+        <button class="opt" data-v="100" aria-pressed="false"><b>À vista · 5% off</b><small>Tudo no Pix na assinatura do contrato.</small></button>
+      </div>
+      <div class="field"><label for="cupom">Código de parceira (opcional)</label>
+        <div class="row"><input class="in" id="cupom" placeholder="Ex.: PARCEIRA10" style="flex:1;text-transform:uppercase"><button class="btn btn-ghost" id="aplicar">Aplicar</button></div>
+        <small class="muted" id="cupomMsg">Na prévia, teste com <b>PARCEIRA10</b>.</small>
+      </div>
+    </section>
+  </main>
+
+  <aside class="summary" id="sum">
+    <div class="peek"><div><span class="mono">Seu valor</span><br><b id="peekTotal">R$ 0</b></div><button class="btn btn-ghost" id="ver" style="min-height:40px;padding:0 16px">Ver detalhes</button></div>
+    <div class="detail">
+      <span class="mono">// resumo</span>
+      <h3 id="sTitle">Retrato</h3>
+      <span class="muted" id="sSub"></span>
+      <ul class="lines" id="lines"></ul>
+      <div class="total"><span>Total</span><b id="total">R$ 0</b></div>
+      <p class="pay" id="payTxt"></p>
+    </div>
+    <a class="btn btn-gold full" href="reserva.html" id="go">Reservar a data →</a>
+    <p class="fine">Deslocamento calculado pela distância, ida e volta.</p>
+  </aside>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), T = "../../site/img/thumb/";
+const TIPOS = [
+  ["retrato","Retrato com atitude",350,"alan-amizo_retrato_noir-ensaio-autoral-7c698e.jpg"],
+  ["posicionamento","Posicionamento profissional",545,"alan-amizo_retrato_posicionamento-retrato-corporativo-758853.jpg"],
+  ["moda","Moda, looks & make-off",420,"alan-amizo_moda_headly-fashion-week-passarela-362164.jpg"],
+  ["boudoir","Boudoir",480,"alan-amizo_autoral_anubis-luz-538c58.jpg"],
+  ["cena","Espetáculos & arte",380,"alan-amizo_cena_elixir-do-amor-teatro-elenco-0c85de.jpg"],
+  ["marcas","Marcas & gastronomia",400,"alan-amizo_gastronomia_torre-gastronomia-81c90f.jpg"]
+];
+const S = { tipo:"posicionamento", entrega:"foto", horas:2, pag:"50", cupom:null, bd:"ind" };
+const brl = v => "R$ " + Math.round(v).toLocaleString("pt-BR");
+
+$("#tipos").innerHTML = TIPOS.map(([k,n,p,img]) => `<button class="opt img${k==="boudoir"?" bd":""}" data-v="${k}" aria-pressed="${k===S.tipo}">
+  <img src="${T+img}" alt="" loading="lazy">${k==="boudoir"?'<span class="lk">Sob sigilo</span>':""}
+  <span class="t"><b>${n}</b><small>${brl(p)} / hora</small></span></button>`).join("");
+
+function group(sel, key, after){
+  $(sel).addEventListener("click", e => {
+    const b = e.target.closest(".opt"); if (!b) return;
+    [...$(sel).children].forEach(x => x.setAttribute("aria-pressed", x===b));
+    S[key] = b.dataset.v; after && after(); calc();
+  });
+}
+group("#tipos","tipo"); group("#entrega","entrega"); group("#pag","pag"); group("#bdFmt","bd");
+$("#hMenos").onclick = () => { S.horas = Math.max(1, S.horas-1); calc(); };
+$("#hMais").onclick = () => { S.horas = Math.min(6, S.horas+1); calc(); };
+document.querySelectorAll("input,select").forEach(el => el.addEventListener("change", calc));
+$("#aplicar").onclick = () => {
+  const c = $("#cupom").value.trim().toUpperCase();
+  if (c === "PARCEIRA10"){ S.cupom = {c, pct:10}; $("#cupomMsg").innerHTML = "✓ Código de parceira aplicado: <b>10% de desconto</b>."; }
+  else { S.cupom = null; $("#cupomMsg").textContent = c ? "Código não encontrado ou vencido." : "Digite um código."; }
+  calc();
+};
+$("#ver").onclick = () => { $("#sum").classList.toggle("open"); $("#ver").textContent = $("#sum").classList.contains("open") ? "Fechar" : "Ver detalhes"; };
+
+function calc(){
+  const t = TIPOS.find(x => x[0]===S.tipo), bd = S.tipo==="boudoir";
+  const mult = {foto:1, video:1.15, ambos:1.7}[S.entrega];
+  const sessao = t[2] * S.horas * mult;
+  const km = +$("#local").value, desloc = Math.max(10, km*2*0.52); // ida e volta: consumo do carro × preço do litro
+  const lines = [[`Ensaio ${t[1].toLowerCase()} · ${S.horas} h · ${ {foto:"foto",video:"vídeo",ambos:"foto + vídeo"}[S.entrega] }`, sessao]];
+  lines.push([`Deslocamento (${km*2} km, ida e volta)`, desloc]);
+  if ($("#make").checked) lines.push(["Maquiagem com a Alanna", 120]);
+  if ($("#express").checked) lines.push(["Entrega expressa", 150]);
+  let total = lines.reduce((a,[,v]) => a+v, 0);
+  const disc = [];
+  if (S.cupom){ const d = total*S.cupom.pct/100; disc.push([`Código ${S.cupom.c} (−${S.cupom.pct}%)`, -d]); total -= d; }
+  if (S.pag==="100"){ const d = total*.05; disc.push(["Pagamento à vista (−5%)", -d]); total -= d; }
+  const bonus = [];
+  if ($("#first").checked) bonus.push(["Primeiro ensaio: fotos extras", "BÔNUS"]);
+  if ($("#make").checked && S.entrega!=="video") bonus.push(["Vídeo de make-off", "BÔNUS"]);
+  $("#lines").innerHTML = lines.map(([n,v]) => `<li><span>${n}</span><span>${brl(v)}</span></li>`).join("")
+    + disc.map(([n,v]) => `<li class="disc"><span>${n}</span><span>− ${brl(-v)}</span></li>`).join("")
+    + bonus.map(([n,v]) => `<li class="bonus"><span>${n}</span><span>${v}</span></li>`).join("");
+  $("#total").textContent = $("#peekTotal").textContent = brl(total);
+  $("#payTxt").innerHTML = S.pag==="50"
+    ? `Agora: <b>${brl(total/2)}</b> no Pix para reservar a data e a captação.<br>Antes da entrega: <b>${brl(total/2)}</b>.`
+    : `Tudo no Pix na assinatura: <b>${brl(total)}</b>.`;
+  $("#sTitle").textContent = t[1];
+  $("#sSub").textContent = bd ? "Somente com a Alanna · sigilo total" : (S.entrega==="ambos" ? "Alan nas fotos · Alanna no vídeo e na direção" : "Direção da Alanna");
+  const fmin = 25*S.horas, fmax = 45*S.horas;
+  $("#fotosInfo").innerHTML = S.entrega==="video" ? `Vídeo de até <b>${S.horas<2?"30 s":"60 s"}</b> editado, em duas versões.` : `Você recebe de <b>${fmin} a ${fmax} fotos editadas</b>. Passou disso? Você pode comprar as extras no portal.`;
+  $("#bdBox").hidden = !bd;
+  $("#alanQ").hidden = !(bd && S.bd==="h");
+  $("#pubNormal").hidden = bd; $("#pubBd").hidden = !bd;
+  $("#musicaBox").hidden = S.entrega==="foto";
+  $("#collabBox").hidden = !$("#pCollab").checked;
+  localStorage.setItem("amz_orc", JSON.stringify({ tipo:t[1], tipoK:S.tipo, horas:S.horas, entrega:S.entrega, total:Math.round(total), pag:S.pag, bd }));
+}
+calc();
+</script>
+</body>
+</html>
