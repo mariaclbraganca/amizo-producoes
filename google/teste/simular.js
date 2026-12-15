@@ -117,7 +117,7 @@ console.log("Planilha antiga se completa sozinha");
   call("precos", {});
   check("aba Perfis recriada", !!ssx.getSheetByName("Perfis"));
   check("linha perfis_equipe recriada", ssx.getSheetByName("Ajustes").d.some((l) => String(l[0]).replace(/^'/, "") === "perfis_equipe"));
-  check("estrutura marcada como atual", props.ESQUEMA === "7"); }
+  check("estrutura marcada como atual", props.ESQUEMA === "8"); }
 
 console.log("Primeiro acesso (cliente)");
 const cli = "Cliente@Exemplo.com ";
@@ -519,6 +519,41 @@ r = call("criarEnsaioManual", { token: tokAdm, cliente_id: cliX.id, tipo: "event
 call("adicionarEntrega", { token: tokAdm, ensaio_id: r.id, nome: "evento.jpg", w: 10, h: 10, full: { base64: jpg2 }, thumb: { base64: prev } });
 check("ensaio sem cobrança: entrega já liberada", call("minhasFotos", { token: tokX }).ensaios.find((e) => e.id === r.id).liberado === true);
 check("tirar foto da entrega", call("removerEntrega", { token: tokAdm, id: fid }).ok && call("minhasFotos", { token: tokX }).ensaios.find((e) => e.id === eM).fotos.length === 1);
+
+console.log("Cliente de antes do site, andamento e bônus");
+ctx.IMPORTACOES = [{ chave: "teste-antiga", pessoa: { nome: "Cliente Antiga", email: "antiga@exemplo.com", whatsapp: "(62) 98888-0000" },
+    ensaio: { tipo: "evento", titulo: "Formatura · 3 eventos", itens: [{ nome: "Culto", entrega: "10 fotos + 1 vídeo", valor: 410 }, { nome: "Jantar", entrega: "10 fotos + 1 vídeo", valor: 410 }, { nome: "Baile", entrega: "10 fotos + 1 vídeo", valor: 430 }],
+      total: 1250, pago: 625, recebedor: "alanna", contaSinal: "alanna", etapa: "edicao", prazo: "2026-12-17", bonus: true } }];
+call("precos", {}); // qualquer chamada roda a importação
+const antiga = call("pessoas", { token: tokAdm }).pessoas.filter((p) => p.email === "antiga@exemplo.com");
+check("cliente antiga cadastrada uma vez", antiga.length === 1 && antiga[0].papel === "cliente" && antiga[0].whatsapp === "62988880000");
+call("precos", {});
+check("importação não duplica", call("pessoas", { token: tokAdm }).pessoas.filter((p) => p.email === "antiga@exemplo.com").length === 1);
+const eA = call("ensaios", { token: tokAdm }).ensaios.find((x) => x.cliente === "Cliente Antiga");
+check("ensaio importado com itens, etapa, prazo e bônus", eA && eA.itens.length === 3 && eA.etapa === "edicao" && eA.prazo === "2026-12-17" && eA.bonus === true && eA.total === 1250 && eA.pago === 625, eA);
+check("financeiro: 625 pago e 625 a receber na conta da Alanna", (() => { const l = call("financeiro", { token: tokAdm }).lancamentos.filter((x) => x.cliente === "Cliente Antiga"); return l.length === 2 && l.every((x) => x.conta === "alanna" && x.valor === 625); })());
+call("pedirCodigo", { email: "antiga@exemplo.com" });
+r = call("verificarCodigo", { email: "antiga@exemplo.com", codigo: ultimoCodigo("antiga@exemplo.com") });
+check("cliente antiga entra no 1º acesso e cria PIN", r.ok && r.etapa === "pin", r);
+const tokAnt = call("criarPin", { ticket: r.ticket, pin: "7264" }).token;
+r = call("meusEnsaios", { token: tokAnt });
+const meuA = r.ensaios[0];
+check("painel da cliente: andamento, prazo, bônus e itens", meuA.etapa === "edicao" && meuA.prazo === "2026-12-17" && meuA.bonus === true && meuA.itens[2].valor === 430 && meuA.titulo === "Formatura · 3 eventos", meuA);
+check("restante no Pix da Alanna", meuA.pix.quem === "alanna" && meuA.parcelas.find((p) => p.parcela === "restante").valor === 625);
+check("cliente não muda a etapa", !call("editarEnsaio", { token: tokAnt, id: eA.id, etapa: "entregue" }).ok);
+pushes.length = 0;
+check("equipe muda a etapa", call("editarEnsaio", { token: tokAlan, id: eA.id, etapa: "entregue" }).ok && call("meusEnsaios", { token: tokAnt }).ensaios[0].etapa === "entregue");
+check("etapa inválida recusada", !call("editarEnsaio", { token: tokAlan, id: eA.id, etapa: "xx" }).ok);
+call("editarEnsaio", { token: tokAlan, id: eA.id, etapa: "edicao" });
+call("adicionarEntrega", { token: tokAlan, ensaio_id: eA.id, nome: "culto-01.jpg", grupo: "Culto", w: 10, h: 10, full: { base64: jpg2 }, thumb: { base64: prev } });
+check("link de vídeo inválido recusado", !call("adicionarVideoEntrega", { token: tokAlan, ensaio_id: eA.id, link: "https://exemplo.com/x" }).ok);
+check("vídeo da entrega por link do Drive", call("adicionarVideoEntrega", { token: tokAlan, ensaio_id: eA.id, nome: "Vídeo do Culto", grupo: "Culto", link: "https://drive.google.com/file/d/abc/view" }).ok);
+r = call("minhasFotos", { token: tokAnt }).ensaios[0];
+check("fotos separadas por evento", r.fotos[0].grupo === "Culto");
+check("link do vídeo só aparece depois de liberar", r.videos.length === 1 && r.videos[0].link === "");
+call("liberarEntrega", { token: tokAdm, ensaio_id: eA.id });
+check("liberado: link do vídeo aparece", call("minhasFotos", { token: tokAnt }).ensaios[0].videos[0].link === "https://drive.google.com/file/d/abc/view");
+check("cliente nova pelo site ganha bônus de primeiro contrato", (() => { const tk = entrarNova("nova.bonus@exemplo.com", "Nova Bônus", "62977770000", "8152").token; const e1 = call("criarEnsaio", { token: tk, ...pedido }); const e2 = call("criarEnsaio", { token: tk, ...pedido }); const l = call("meusEnsaios", { token: tk }).ensaios; return l.find((x) => x.id === e1.ensaio.id).bonus === true && l.find((x) => x.id === e2.ensaio.id).bonus === false; })());
 
 console.log("Parceiros");
 check("lista pública vazia", call("parceiros", {}).parceiros.length === 0);

@@ -29,7 +29,7 @@
  */
 
 // Versão da estrutura da planilha. Ao mudar abas/colunas, aumente: o servidor completa a planilha sozinho (sem apagar nada).
-const ESQUEMA = '7';
+const ESQUEMA = '8';
 
 const CFG = {
   PASTA: 'Amizo Produções — Sistema',
@@ -61,8 +61,8 @@ const ABAS = {
   Precos:      ['chave', 'valor', 'rotulo'],
   Ensaios:     ['id', 'cliente_id', 'cliente', 'email', 'tipo', 'entrega', 'horas', 'data', 'hora', 'cep', 'endereco', 'km',
                 'valor_sessao', 'combustivel', 'extras', 'desconto', 'total', 'pago', 'recebedor', 'situacao', 'criado', 'parceiros',
-                'origem', 'liberado', 'pasta_id'],
-  Entregas:    ['id', 'ensaio_id', 'cliente_id', 'nome', 'full_id', 'thumb_id', 'w', 'h', 'ordem', 'ativo', 'criado', 'por'],
+                'origem', 'liberado', 'pasta_id', 'titulo', 'itens', 'etapa', 'prazo', 'bonus'],
+  Entregas:    ['id', 'ensaio_id', 'cliente_id', 'nome', 'full_id', 'thumb_id', 'w', 'h', 'ordem', 'ativo', 'criado', 'por', 'grupo', 'tipo', 'link'],
   Parceiros:   ['id', 'empresa', 'tipo', 'site', 'responsavel', 'whatsapp', 'instagram', 'cupom', 'desconto_pct', 'oferta',
                 'logo', 'ativo', 'anuncio_home', 'criado', 'atualizado'],
 };
@@ -215,6 +215,8 @@ const ACOES = {
   liberarEntrega:  ['equipe', liberarEntrega],
   entregaGestao:   ['equipe', entregaGestao],
   minhasFotos:     ['pin', minhasFotos],
+  editarEnsaio:    ['equipe', editarEnsaio],
+  adicionarVideoEntrega: ['equipe', adicionarVideoEntrega],
   arquivoFoto:     ['pin', arquivoFoto],
   parceiros:       ['publico', parceirosPublicos],
   parceirosGestao: ['equipe', parceirosGestao],
@@ -231,8 +233,9 @@ const ACOES = {
 
 function atualizarEstrutura() {
   const props = PropertiesService.getScriptProperties();
-  if (!props.getProperty('PLANILHA_ID') || props.getProperty('ESQUEMA') === ESQUEMA) return;
-  instalar(); // cria abas e colunas novas e linhas de Ajustes que faltam; não apaga nada
+  if (!props.getProperty('PLANILHA_ID')) return;
+  if (props.getProperty('ESQUEMA') !== ESQUEMA) instalar(); // cria abas e colunas novas e linhas de Ajustes que faltam; não apaga nada
+  importarPendentes();
 }
 
 function doGet() {
@@ -850,7 +853,8 @@ function criarEnsaio(req, ctx) {
   const e = { id: id, cliente_id: cliente.id, cliente: cliente.nome, email: cliente.email, tipo: c.tipo, entrega: c.entrega, horas: c.horas,
     data: limpo(req.data, 10), hora: limpo(req.hora, 5), cep: String(req.cep || '').replace(/\D/g, '').slice(0, 8), endereco: limpo(req.endereco, 160),
     km: c.km, valor_sessao: c.sessao, combustivel: c.combustivel, extras: c.extras, desconto: c.desconto, total: c.total, pago: 0,
-    recebedor: recebedor, situacao: 'aguardando sinal', criado: new Date().toISOString(),
+    recebedor: recebedor, situacao: 'aguardando sinal', criado: new Date().toISOString(), etapa: 'reserva',
+    bonus: primeiroContrato(cliente.id) ? '1' : '0',
     parceiros: (Array.isArray(req.parceiros) ? req.parceiros : []).map(String).filter(function (id) { return acharPor('Parceiros', 'id', id); }).slice(0, 5).join(',') };
   inserir('Ensaios', e);
   const sinal = r2(c.total * P.sinal_pct / 100), resto = r2(c.total - sinal);
@@ -868,8 +872,8 @@ function meusEnsaios(req, ctx) {
   const lan = linhas('Lançamentos');
   const meus = linhas('Ensaios').filter(function (e) { return e.cliente_id === ctx.pessoa.id; }).reverse();
   return { ok: true, ensaios: meus.map(function (e) {
-    return { id: e.id, tipo: TIPOS[e.tipo], entrega: e.entrega, horas: e.horas, data: e.data, hora: e.hora, total: Number(e.total), pago: Number(e.pago),
-      situacao: e.situacao, pix: contaPix(e.recebedor),
+    return { id: e.id, tipo: TIPOS[e.tipo], titulo: e.titulo, entrega: e.entrega, horas: e.horas, data: e.data, hora: e.hora, total: Number(e.total), pago: Number(e.pago),
+      situacao: e.situacao, pix: contaPix(e.recebedor), etapa: e.etapa || 'reserva', prazo: e.prazo, bonus: e.bonus === '1', itens: lerItens(e.itens),
       parcelas: lan.filter(function (l) { return l.ensaio_id === e.id && l.situacao !== 'anulado'; })
         .map(function (l) { return { id: l.id, parcela: l.parcela, valor: Number(l.valor), situacao: l.situacao }; }) };
   }) };
@@ -941,7 +945,8 @@ function listarEnsaios() {
   const ent = linhas('Entregas').filter(function (x) { return x.ativo === '1'; });
   return { ok: true, ensaios: linhas('Ensaios').reverse().map(function (e) {
     return { id: e.id, cliente: e.cliente, tipo: TIPOS[e.tipo] || e.tipo, data: e.data, hora: e.hora, total: Number(e.total), pago: Number(e.pago), recebedor: e.recebedor, situacao: e.situacao,
-      origem: e.origem || 'site', liberado: e.liberado === '1', fotos: ent.filter(function (x) { return x.ensaio_id === e.id; }).length };
+      origem: e.origem || 'site', liberado: e.liberado === '1', fotos: ent.filter(function (x) { return x.ensaio_id === e.id; }).length,
+      titulo: e.titulo, etapa: e.etapa || 'reserva', prazo: e.prazo, bonus: e.bonus === '1', itens: lerItens(e.itens) };
   }) };
 }
 
@@ -1355,10 +1360,11 @@ function criarEnsaioManual(req, ctx) {
   const conta = ['alanna', 'alan'].indexOf(req.recebedor) >= 0 ? req.recebedor : proximoRecebedor(true);
   const id = 'E' + Utilities.getUuid().slice(0, 6).toUpperCase();
   const quitado = total === 0 || pago >= total - 0.01;
+  const bonus = primeiroContrato(cli.id) ? '1' : '0';
   inserir('Ensaios', { id: id, cliente_id: cli.id, cliente: cli.nome, email: cli.email, tipo: tipo, entrega: 'foto', horas: '', data: limpo(req.data, 10), hora: '',
     cep: '', endereco: '', km: 0, valor_sessao: total, combustivel: 0, extras: 0, desconto: 0, total: total, pago: pago, recebedor: conta,
     situacao: quitado ? 'quitado' : (pago > 0 ? 'reservado' : 'aguardando sinal'), criado: new Date().toISOString(), parceiros: '',
-    origem: 'manual', liberado: '0', pasta_id: '' });
+    origem: 'manual', liberado: '0', pasta_id: '', titulo: limpo(req.titulo, 80), itens: '', etapa: pago > 0 ? 'captacao' : 'reserva', prazo: limpo(req.prazo, 10), bonus: bonus });
   const lanc = function (valor, sit, parc) {
     if (valor > 0) inserir('Lançamentos', { id: 'L' + Utilities.getUuid().slice(0, 8).toUpperCase(), data: sit === 'confirmado' ? (limpo(req.data, 10) || hoje()) : '',
       tipo: 'ganho', situacao: sit, categoria: 'Ensaio', descricao: TIPOS[tipo] + ' · ' + parc + ' (fora do site)', valor: valor, conta: conta, ensaio_id: id,
@@ -1391,7 +1397,8 @@ function adicionarEntrega(req, ctx) {
   const full = guardar((req.full || {}).base64, 'image/jpeg', nome, 20);
   const thumb = guardar((req.thumb || {}).base64, 'image/jpeg', 'previa-' + nome, 2);
   inserir('Entregas', { id: 'G' + Utilities.getUuid().slice(0, 8).toUpperCase(), ensaio_id: e.id, cliente_id: e.cliente_id, nome: nome, full_id: full.getId(),
-    thumb_id: thumb.getId(), w: w, h: h, ordem: linhas('Entregas').length + 1, ativo: '1', criado: new Date().toISOString(), por: quem(ctx) });
+    thumb_id: thumb.getId(), w: w, h: h, ordem: linhas('Entregas').length + 1, ativo: '1', criado: new Date().toISOString(), por: quem(ctx),
+    grupo: limpo(req.grupo, 60), tipo: 'foto', link: '' });
   // ensaio já pago (ou sem cobrança): libera sozinho
   const atual = acharPor('Ensaios', 'id', e.id);
   if (atual.liberado !== '1' && Number(atual.pago) >= Number(atual.total) - 0.01) liberar(atual, quem(ctx), true);
@@ -1434,17 +1441,20 @@ function liberarEntrega(req, ctx) {
 function entregaGestao(req) {
   const e = acharPor('Ensaios', 'id', String(req.ensaio_id || ''));
   if (!e) falha('Ensaio não encontrado.');
-  return { ok: true, liberado: e.liberado === '1', fotos: linhas('Entregas').filter(function (x) { return x.ensaio_id === e.id && x.ativo === '1'; })
-    .map(function (x) { return { id: x.id, nome: x.nome, w: Number(x.w), h: Number(x.h) }; }) };
+  return { ok: true, liberado: e.liberado === '1', grupos: lerItens(e.itens).map(function (i) { return i.nome; }),
+    fotos: linhas('Entregas').filter(function (x) { return x.ensaio_id === e.id && x.ativo === '1'; })
+    .map(function (x) { return { id: x.id, nome: x.nome, w: Number(x.w), h: Number(x.h), grupo: x.grupo, tipo: x.tipo || 'foto' }; }) };
 }
 
 function minhasFotos(req, ctx) {
   const ent = linhas('Entregas').filter(function (x) { return x.ativo === '1'; });
   return { ok: true, ensaios: linhas('Ensaios').filter(function (e) { return e.cliente_id === ctx.pessoa.id; }).reverse().map(function (e) {
     const f = ent.filter(function (x) { return x.ensaio_id === e.id; });
-    return { id: e.id, tipo: TIPOS[e.tipo] || e.tipo, data: e.data, liberado: e.liberado === '1', falta: r2(Math.max(0, Number(e.total) - Number(e.pago))),
-      fotos: f.map(function (x) { return { id: x.id, nome: x.nome, w: Number(x.w), h: Number(x.h) }; }) };
-  }).filter(function (e) { return e.fotos.length; }) };
+    const lib = e.liberado === '1';
+    return { id: e.id, tipo: e.titulo || TIPOS[e.tipo] || e.tipo, data: e.data, liberado: lib, falta: r2(Math.max(0, Number(e.total) - Number(e.pago))),
+      fotos: f.filter(function (x) { return (x.tipo || 'foto') === 'foto'; }).map(function (x) { return { id: x.id, nome: x.nome, w: Number(x.w), h: Number(x.h), grupo: x.grupo }; }),
+      videos: f.filter(function (x) { return x.tipo === 'video'; }).map(function (x) { return { id: x.id, nome: x.nome, grupo: x.grupo, link: lib ? x.link : '' }; }) };
+  }).filter(function (e) { return e.fotos.length || e.videos.length; }) };
 }
 
 function arquivoFoto(req, ctx) {
@@ -1457,4 +1467,73 @@ function arquivoFoto(req, ctx) {
   if (grande && !equipe && (!e || e.liberado !== '1')) falha('As fotos em alta são liberadas depois do pagamento.');
   const blob = DriveApp.getFileById(grande ? x.full_id : x.thumb_id).getBlob();
   return { ok: true, nome: x.nome, tipo: 'image/jpeg', base64: Utilities.base64Encode(blob.getBytes()) };
+}
+
+/* ---------- andamento, itens e bônus de primeiro contrato ---------- */
+
+const ETAPAS = ['reserva', 'captacao', 'edicao', 'entregue'];
+
+function lerItens(t) { try { const a = JSON.parse(t || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+
+// Bônus de primeiro contrato: fotos extras liberadas de graça para cliente nova.
+function primeiroContrato(pessoaId) { return !linhas('Ensaios').some(function (e) { return e.cliente_id === pessoaId; }); }
+
+function editarEnsaio(req, ctx) {
+  const e = acharPor('Ensaios', 'id', String(req.id || ''));
+  if (!e) falha('Ensaio não encontrado.');
+  const mud = {};
+  if (req.etapa !== undefined) mud.etapa = ETAPAS.indexOf(req.etapa) >= 0 ? req.etapa : falha('Etapa inválida.');
+  if (req.prazo !== undefined) mud.prazo = /^(\d{4}-\d{2}-\d{2})?$/.test(String(req.prazo)) ? String(req.prazo) : falha('Prazo inválido.');
+  if (req.bonus !== undefined) mud.bonus = req.bonus ? '1' : '0';
+  if (req.titulo !== undefined) mud.titulo = limpo(req.titulo, 80);
+  atualizar('Ensaios', e._linha, mud);
+  if (mud.etapa && mud.etapa !== e.etapa) {
+    const nomes = { captacao: 'Captação feita', edicao: 'Suas fotos estão em edição', entregue: 'Entrega concluída' };
+    if (nomes[mud.etapa]) avisoCliente(e.cliente_id, nomes[mud.etapa], (e.titulo || TIPOS[e.tipo] || '') + (mud.etapa === 'edicao' && e.prazo ? ' · entrega até ' + e.prazo.split('-').reverse().join('/') : ''));
+  }
+  registrar(quem(ctx), 'editou ensaio', e.id + ' ' + JSON.stringify(mud));
+  return { ok: true };
+}
+
+function adicionarVideoEntrega(req, ctx) {
+  const e = acharPor('Ensaios', 'id', String(req.ensaio_id || ''));
+  if (!e) falha('Ensaio não encontrado.');
+  const link = String(req.link || '').trim();
+  if (!/^https:\/\/(drive\.google\.com|youtu\.be|(www\.)?youtube\.com|we\.tl|wetransfer\.com)\//.test(link)) falha('Cole o link do vídeo (Google Drive, YouTube ou WeTransfer).');
+  inserir('Entregas', { id: 'G' + Utilities.getUuid().slice(0, 8).toUpperCase(), ensaio_id: e.id, cliente_id: e.cliente_id, nome: limpo(req.nome, 80) || 'Vídeo',
+    full_id: '', thumb_id: '', w: 0, h: 0, ordem: linhas('Entregas').length + 1, ativo: '1', criado: new Date().toISOString(), por: quem(ctx),
+    grupo: limpo(req.grupo, 60), tipo: 'video', link: link });
+  registrar(quem(ctx), 'adicionou vídeo da entrega', e.id);
+  return { ok: true };
+}
+
+/* ---------- clientes de antes do site (dados no arquivo local de segredos, nunca no GitHub) ---------- */
+function importarPendentes() {
+  if (typeof IMPORTACOES === 'undefined') return;
+  const props = PropertiesService.getScriptProperties();
+  IMPORTACOES.forEach(function (imp) {
+    if (props.getProperty('IMPORT_' + imp.chave)) return;
+    const p = imp.pessoa, email = emailValido(p.email);
+    let pessoa = acharPor('Pessoas', 'email', email);
+    if (!pessoa) {
+      inserir('Pessoas', { id: 'P' + Utilities.getUuid().slice(0, 8).toUpperCase(), nome: limpo(p.nome, 80), email: email, whatsapp: String(p.whatsapp || '').replace(/\D/g, ''),
+        papel: 'cliente', situacao: 'ativa', pin_hash: '', pin_sal: '', pin_erros: '0', criado: new Date().toISOString(), ultimo_acesso: '' });
+      pessoa = acharPor('Pessoas', 'email', email);
+    }
+    const en = imp.ensaio, id = 'E' + Utilities.getUuid().slice(0, 6).toUpperCase();
+    const bonus = en.bonus !== undefined ? (en.bonus ? '1' : '0') : (primeiroContrato(pessoa.id) ? '1' : '0');
+    inserir('Ensaios', { id: id, cliente_id: pessoa.id, cliente: pessoa.nome, email: pessoa.email, tipo: en.tipo, entrega: en.entrega || 'ambos', horas: '', data: en.data || '',
+      hora: '', cep: '', endereco: '', km: 0, valor_sessao: en.total, combustivel: 0, extras: 0, desconto: 0, total: en.total, pago: en.pago, recebedor: en.recebedor,
+      situacao: en.pago >= en.total ? 'quitado' : (en.pago > 0 ? 'reservado' : 'aguardando sinal'), criado: new Date().toISOString(), parceiros: '',
+      origem: 'manual', liberado: '0', pasta_id: '', titulo: en.titulo || '', itens: JSON.stringify(en.itens || []), etapa: en.etapa || 'reserva', prazo: en.prazo || '', bonus: bonus });
+    const lanc = function (valor, sit, parc, conta) {
+      if (valor > 0) inserir('Lançamentos', { id: 'L' + Utilities.getUuid().slice(0, 8).toUpperCase(), data: sit === 'confirmado' ? (en.dataSinal || hoje()) : '', tipo: 'ganho',
+        situacao: sit, categoria: 'Ensaio', descricao: (en.titulo || TIPOS[en.tipo]) + ' · ' + parc, valor: valor, conta: conta, ensaio_id: id, cliente: pessoa.nome,
+        parcela: parc, comprovante: '', registrado_por: 'importação', criado: new Date().toISOString() });
+    };
+    lanc(en.pago, 'confirmado', 'sinal', en.contaSinal || en.recebedor);
+    lanc(r2(en.total - en.pago), 'previsto', 'restante', en.recebedor);
+    props.setProperty('IMPORT_' + imp.chave, id);
+    registrar('importação', 'cliente de antes do site', pessoa.nome + ' · ' + id);
+  });
 }
