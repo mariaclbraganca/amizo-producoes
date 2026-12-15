@@ -340,4 +340,4 @@ Legenda: 💲 muda o preço · 📋 só briefing · ⚠️ ponto de atenção pa
 
 - **Deslocamento (14/12):** sempre cobrado, sem franquia de km grátis. O sistema calcula o combustível (km ida e volta ÷ consumo do Onix × preço do litro) e mostra no contrato só a linha "Deslocamento" com o valor, sem detalhar km.
 
-> **Atualização 15/12/2026 (decisão da Alanna):** a opção "a Alanna faz a maquiagem com os produtos da cliente" foi **retirada** (sobrecarga). Maquiagem agora: maquiadora parceira (com código de desconto) ou a cliente chega pronta. O vídeo de make-off segue só no ensaio de Moda (gravando a maquiadora). No briefing, pedir que a cliente **mande fotos dos looks antes** do ensaio para personalizar luz, cenário e poses.
+> **Atualização 15/12/2026 (decisão da Alanna):** a opção "a Alanna faz a maquiagem com os produtos da cliente" foi **retirada** (sobrecarga). Maquiagem agora: maquiadora parceira (com código de desconto) ou a cliente chega pronta. Bônus de make-off **retirado** de tudo; desconto de maquiagem só por parceria com maquiadora. No briefing, pedir que a cliente **mande fotos dos looks antes** do ensaio para personalizar luz, cenário e poses.
