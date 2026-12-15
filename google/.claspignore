@@ -1,0 +1,5 @@
+# O clasp envia ao Google só o servidor, o manifesto e os segredos locais
+**/**
+!COLAR_NO_APPS_SCRIPT.gs
+!appsscript.json
+!segredos/Segredos.gs

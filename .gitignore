@@ -36,3 +36,7 @@ PORTIFOLIO 2026/
 
 # Planilhas internas (custos, preços em rascunho) — não publicar
 Planilhas/
+
+# Segredos do servidor Google (chaves Pix): enviados só pelo clasp, nunca ao GitHub
+google/segredos/
+google/.clasp.json

@@ -20,12 +20,12 @@ function Sheet(name) {
     getName: () => name,
     appendRow: (row) => d.push(row.map(cel)),
     getDataRange: () => ({ getValues: () => d.map((r) => r.slice()) }),
-    getRange: (r, c, nr = 1, nc = 1) => ({
+    getRange: (r, c, nr = 1, nc = 1) => typeof r === "string" ? chain : ({
       setValues: (vals) => { for (let i = 0; i < nr; i++) { d[r - 1 + i] = d[r - 1 + i] || []; for (let j = 0; j < nc; j++) d[r - 1 + i][c - 1 + j] = cel(vals[i][j]); } return chain; },
       getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => (d[r - 1 + i] || [])[c - 1 + j] ?? "")),
-      setNumberFormat: () => chain, setFontWeight: () => chain,
+      setNumberFormat: () => chain, setFontWeight: () => chain, setFontSize: () => chain, setValue: () => chain, setFormula: () => chain,
     }),
-    setFrozenRows: () => {}, hideSheet: () => { hidden = true; }, isHidden: () => hidden,
+    setFrozenRows: () => {}, setColumnWidth: () => {}, hideSheet: () => { hidden = true; }, isHidden: () => hidden,
   };
 }
 const files = {};
@@ -33,13 +33,14 @@ function Spreadsheet(name) {
   const id = "ss" + Object.keys(files).length; const sheets = [Sheet("Página1")];
   const ss = { id, name, sheets, getId: () => id, getSheets: () => sheets,
     getSheetByName: (n) => sheets.find((s) => s.name === n) || null,
-    insertSheet: (n) => { const s = Sheet(n); sheets.push(s); return s; },
+    insertSheet: (n, i) => { const s = Sheet(n); i === 0 ? sheets.unshift(s) : sheets.push(s); return s; },
     deleteSheet: (s) => sheets.splice(sheets.indexOf(s), 1) };
   files[id] = ss; return ss;
 }
 function Folder(name) {
   const kids = [];
-  const f = { name, kids, getId: () => "f-" + name, createFolder: (n) => { const k = Folder(n); kids.push(k); return k; },
+  const f = { name, kids, arquivos: [], getId: () => "f-" + name, createFolder: (n) => { const k = Folder(n); kids.push(k); return k; },
+    createFile: (blob) => { f.arquivos.push(blob); return { getUrl: () => "https://drive.google.com/file/d/" + blob.nome, getId: () => blob.nome }; },
     getFoldersByName: (n) => { const a = kids.filter((k) => k.name === n); return { hasNext: () => a.length > 0, next: () => a.shift() }; } };
   return f;
 }
@@ -64,6 +65,9 @@ const G = {
     DigestAlgorithm: { SHA_256: "sha256" }, Charset: { UTF_8: "utf8" },
     computeDigest: (alg, txt) => [...crypto.createHash("sha256").update(txt, "utf8").digest()].map((b) => (b > 127 ? b - 256 : b)),
     getUuid: () => crypto.randomUUID(),
+    formatDate: (d) => new Date(d.getTime() - 3 * 3600e3).toISOString().slice(0, 10),
+    base64Decode: (b) => [...Buffer.from(b, "base64")],
+    newBlob: (bytes, tipo, nome) => ({ bytes, tipo, nome }),
   },
   Date: class extends Date { constructor(...a) { super(...(a.length ? a : [clock])); } static now() { return clock; } },
 };
@@ -74,6 +78,7 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "COLAR_NO_APPS_SCRIPT
 const call = (acao, dados = {}) => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ acao, ...dados }) } }).text);
 const ultimoCodigo = (email) => { const m = mails.filter((x) => x.to === email).pop(); return m && m.htmlBody.match(/>(\d{6})</)[1]; };
 let ok = 0, falhas = 0;
+const r2 = (v) => Math.round(v * 100) / 100;
 function check(nome, cond, extra) { if (cond) ok++; else { falhas++; console.log("  ✗ " + nome, extra !== undefined ? JSON.stringify(extra) : ""); } }
 const db = (aba) => files[props.PLANILHA_ID].getSheetByName(aba).d;
 function entrarNova(email, nome, zap, pin) {
@@ -198,8 +203,8 @@ const eu = r.pessoas.find((p) => p.email === DONO);
 check("admin não tira o próprio acesso", !call("alterarPessoa", { token: tokAdm, id: eu.id, papel: "cliente" }).ok);
 check("histórico registra", db("Historico").length > 5);
 db("Ajustes")[linhaAj][1] = "alan@amizo.test, eq2@amizo.test";
-const r2 = entrarNova("eq2@amizo.test", "Equipe Dois", "62999992222", "4719"), tokEq2 = r2.token;
-check("lista com vírgula e espaço vira equipe", r2.pessoa.papel === "equipe", r2);
+const rEq2 = entrarNova("eq2@amizo.test", "Equipe Dois", "62999992222", "4719"), tokEq2 = rEq2.token;
+check("lista com vírgula e espaço vira equipe", rEq2.pessoa.papel === "equipe", rEq2);
 const tokCli2 = entrarNova("cli2@exemplo.com", "Cliente Dois", "62999993333", "5291").token;
 check("sair encerra", call("sair", { token: tokEq }).ok && call("eu", { token: tokEq }).sair === true);
 
@@ -238,18 +243,102 @@ check("convidada entra como cliente", r.ok && r.pessoa.papel === "cliente", r);
 check("admin cadastra equipe", call("criarPessoa", { token: tokAdm, nome: "Equipe Convidada", email: "eqc@exemplo.com", papel: "equipe" }).ok
   && call("pessoas", { token: tokAdm }).pessoas.find((p) => p.email === "eqc@exemplo.com").papel === "equipe");
 
-console.log("Pix");
-check("sem chave avisa", /ainda não foi cadastrada/.test(call("pix", { token: tokAdm }).erro || ""));
-const aj = (k, v) => { db("Ajustes").find((l) => l[0] === k)[1] = v; };
-aj("pix_alanna_chave", "chave-teste-alanna"); aj("pix_alanna_titular", "Titular A"); aj("pix_alanna_banco", "Banco A");
-aj("pix_alan_chave", "chave-teste-alan"); aj("pix_alan_titular", "Titular B"); aj("pix_alan_banco", "Banco B");
-r = call("pix", { token: tokCli2 });
-check("cliente recebe só a chave atual", r.ok && r.pix.chave === "chave-teste-alanna" && !r.contas, r);
-aj("pix_recebedor", "alan");
-check("troca de recebedor", call("pix", { token: tokCli2 }).pix.chave === "chave-teste-alan");
+console.log("Preços editáveis");
+r = call("precos", {});
+check("preços públicos", r.ok && r.precos.foto_1h === 220 && r.precos.gasolina_litro === 6.89, r.precos);
+check("cliente não muda preço", !call("salvarPrecos", { token: tokCli2, valores: { foto_1h: "1" } }).ok);
+check("valor inválido recusado", !call("salvarPrecos", { token: tokAdm, valores: { foto_1h: "abc" } }).ok);
+r = call("salvarPrecos", { token: tokAdm, valores: { foto_1h: "250", gasolina_litro: "6,50", cupons: "parceira10=10, estudio15=15" } });
+check("admin muda preços", r.ok && r.precos.foto_1h === 250 && r.precos.gasolina_litro === 6.5 && r.precos.cupons === "PARCEIRA10=10,ESTUDIO15=15", r);
+check("histórico de preço", db("Historico").some((l) => l[2] === "mudou preços"));
+call("salvarPrecos", { token: tokAdm, valores: { foto_1h: "220", gasolina_litro: "6.89" } });
+
+console.log("Ensaio, Pix alternado e comprovante");
+const aj = (k, v) => { const l = db("Ajustes").find((x) => x[0] === k); l[1] = v; };
 r = call("pix", { token: tokAdm });
-check("equipe vê as duas contas", r.ok && r.contas.length === 2, r);
-check("sem login não vê Pix", call("pix", {}).sair === true);
+check("Pix das duas contas vindo dos segredos/ajustes", r.ok && r.contas.length === 2, r);
+aj("pix_alanna_chave", "chave-A"); aj("pix_alan_chave", "chave-B");
+const pedido = { tipo: "posicionamento", entrega: "foto", horas: 2, km: 6, videoExtra: false, data: "2027-01-14", hora: "17:00" };
+r = call("criarEnsaio", { token: tokCli2, ...pedido, total: 1 });
+check("servidor recalcula o preço (ignora total do cliente)", r.ok && r.ensaio.total === 429.19, r.ensaio && r.ensaio.total);
+check("1º ensaio vai para Alanna", r.pix.quem === "alanna" && r.pix.chave === "chave-A", r.pix);
+check("sinal e restante", r.sinal === 214.6 && r.restante === 214.59, [r.sinal, r.restante]);
+const e1 = r.ensaio.id;
+r = call("criarEnsaio", { token: tokCli2, tipo: "evento", horas: 1, km: 0 });
+check("2º ensaio vai para Alan", r.ok && r.pix.quem === "alan", r.pix);
+check("evento respeita mínimo de 2 h", r.ensaio.horas === 2 && r.ensaio.total === 660, r.ensaio);
+check("cupom errado recusado", !call("criarEnsaio", { token: tokCli2, ...pedido, cupom: "NAOEXISTE" }).ok);
+r = call("criarEnsaio", { token: tokCli2, ...pedido, cupom: "estudio15" });
+check("cupom aplica desconto", r.ok && r.ensaio.desconto === 64.38, r.ensaio);
+check("3º volta para Alanna", r.pix.quem === "alanna");
+r = call("meusEnsaios", { token: tokCli2 });
+check("cliente vê os ensaios com Pix certo", r.ok && r.ensaios.length === 3 && r.ensaios.find((x) => x.id === e1).pix.chave === "chave-A", r);
+check("outra cliente não vê", call("meusEnsaios", { token: tokAdm }).ensaios.length === 0);
+const img = Buffer.from("comprovante").toString("base64");
+check("arquivo inválido recusado", !call("enviarComprovante", { token: tokCli2, ensaio_id: e1, parcela: "sinal", arquivo: { tipo: "text/html", base64: img } }).ok);
+check("ensaio de outra pessoa recusado", !call("enviarComprovante", { token: entrarNova("intrusa@exemplo.com", "Intrusa", "62911112222", "6730").token, ensaio_id: e1, parcela: "sinal", arquivo: { tipo: "image/jpeg", base64: img } }).ok);
+r = call("enviarComprovante", { token: tokCli2, ensaio_id: e1, parcela: "sinal", arquivo: { tipo: "image/jpeg", base64: img } });
+check("comprovante enviado", r.ok, r);
+check("arquivo salvo em Comprovantes", root.kids[0].kids.find((k) => k.name === "Comprovantes").arquivos.length === 1);
+check("aviso de Pix para a equipe", mails.some((m) => /Comprovante de Pix/.test(m.subject)));
+r = call("painel", { token: tokAdm });
+check("painel conta Pix para conferir", r.numeros.pix === 1, r.numeros);
+r = call("comprovantes", { token: tokEq2 });
+check("equipe vê comprovantes", r.ok && r.comprovantes.length === 1 && r.comprovantes[0].valor === 214.6, r);
+const comp = r.comprovantes[0].id;
+check("cliente não aprova", !call("decidirComprovante", { token: tokCli2, id: comp, aprovar: true }).ok);
+r = call("decidirComprovante", { token: tokEq2, id: comp, aprovar: true });
+check("equipe aprova", r.ok, r);
+check("não aprova duas vezes", !call("decidirComprovante", { token: tokAdm, id: comp, aprovar: true }).ok);
+r = call("meusEnsaios", { token: tokCli2 });
+const en1 = r.ensaios.find((x) => x.id === e1);
+check("ensaio reservado após o sinal", en1.situacao === "reservado" && en1.pago === 214.6, en1);
+check("cliente recebe e-mail de confirmação", mails.some((m) => m.to === "cli2@exemplo.com" && /confirmado/.test(m.subject)));
+call("enviarComprovante", { token: tokCli2, ensaio_id: e1, parcela: "restante", arquivo: { tipo: "application/pdf", base64: img } });
+const comp2 = call("comprovantes", { token: tokAdm }).comprovantes[0].id;
+r = call("decidirComprovante", { token: tokAdm, id: comp2, aprovar: false, motivo: "valor diferente" });
+check("recusa volta para previsto", r.ok && call("meusEnsaios", { token: tokCli2 }).ensaios.find((x) => x.id === e1).parcelas.find((p) => p.parcela === "restante").situacao === "previsto");
+check("cliente avisada da recusa", mails.some((m) => m.to === "cli2@exemplo.com" && /não confirmado/.test(m.subject) && /valor diferente/.test(m.htmlBody)));
+call("enviarComprovante", { token: tokCli2, ensaio_id: e1, parcela: "restante", arquivo: { tipo: "image/png", base64: img } });
+call("decidirComprovante", { token: tokAdm, id: call("comprovantes", { token: tokAdm }).comprovantes[0].id, aprovar: true });
+check("quitado com as duas parcelas", call("meusEnsaios", { token: tokCli2 }).ensaios.find((x) => x.id === e1).situacao === "quitado");
+r = call("enviarComprovante", { token: tokCli2, ensaio_id: e1, parcela: "extra", valor: 50, arquivo: { tipo: "image/jpeg", base64: img } });
+check("Pix de fotos extras", r.ok && call("comprovantes", { token: tokAdm }).comprovantes[0].valor === 50);
+
+console.log("Financeiro");
+check("cliente não vê financeiro", !call("financeiro", { token: tokCli2 }).ok);
+check("lançar investimento", call("lancar", { token: tokAdm, tipo: "investimento", valor: "1.200,00".replace(".", ""), descricao: "Lente 50mm", categoria: "Equipamento", conta: "amizo" }).ok);
+check("lançar despesa", call("lancar", { token: tokAdm, tipo: "despesa", valor: 80, descricao: "Gasolina", conta: "amizo" }).ok);
+check("lançar ganho previsto", call("lancar", { token: tokAdm, tipo: "ganho", situacao: "previsto", valor: 500, descricao: "Evento da escola", conta: "alan" }).ok);
+check("equipe não lança", !call("lancar", { token: tokEq2, tipo: "despesa", valor: 10, descricao: "x y" }).ok);
+check("valor inválido", !call("lancar", { token: tokAdm, tipo: "despesa", valor: "abc", descricao: "x y" }).ok);
+r = call("financeiro", { token: tokEq2 });
+check("ganhos do mês", r.ok && r.mesAtual.ganhos === 429.19, r.mesAtual);
+check("investimentos e despesas", r.mesAtual.investimentos === 1200 && r.mesAtual.despesas === 80, r.mesAtual);
+check("projeção = o que falta pagar", r.projecao === r2(660 + 364.81 + 500 + 50), r.projecao);
+check("MEI por conta", r.mei.find((m) => m.conta === "alanna").total === 429.19 && r.mei.find((m) => m.conta === "alan").total === 0, r.mei);
+const fin = files[props.FINANCEIRO_ID];
+check("planilha do financeiro alimentada", fin.getSheetByName("Lançamentos").d.length >= 8 && typeof fin.getSheetByName("Lançamentos").d[1][6] === "number");
+check("planilha tem Resumo", !!fin.getSheetByName("Resumo"));
+const inv = r.lancamentos.find((l) => l.descricao === "Lente 50mm");
+check("anular lançamento", call("anularLancamento", { token: tokAdm, id: inv.id }).ok && call("financeiro", { token: tokAdm }).mesAtual.investimentos === 0);
+check("anulado continua na planilha", fin.getSheetByName("Lançamentos").d.some((l) => l[5] === "Lente 50mm" && l[3] === "anulado"));
+
+console.log("Teto do MEI");
+check("teto inválido", !call("salvarMei", { token: tokAdm, teto: "0", pct: 80 }).ok);
+check("muda teto", call("salvarMei", { token: tokAdm, teto: "500", pct: 80 }).ok);
+call("lancar", { token: tokAdm, tipo: "ganho", valor: 20, descricao: "Ajuste", conta: "alanna" });
+check("alerta do MEI no app", call("avisos", { token: tokAdm }).avisos.some((a) => a.tipo === "mei" && /Alanna/.test(a.titulo)), call("avisos", { token: tokAdm }).avisos.slice(0, 3));
+check("alerta por e-mail", mails.some((m) => /MEI/.test(m.subject)));
+const nAlertas = call("avisos", { token: tokAdm }).avisos.filter((a) => a.tipo === "mei").length;
+call("lancar", { token: tokAdm, tipo: "ganho", valor: 1, descricao: "Outro", conta: "alanna" });
+check("não repete o alerta", call("avisos", { token: tokAdm }).avisos.filter((a) => a.tipo === "mei").length === nAlertas);
+aj("ultimo_recebedor", "alanna"); // a vez seria do Alan, mas ele tem mais faturamento comprometido
+r = call("criarEnsaio", { token: tokCli2, ...pedido });
+check("perto do teto: Pix vai para quem tem folga", r.ok && r.pix.quem === "alanna", r.pix);
+call("salvarMei", { token: tokAdm, teto: "81000", pct: 80 });
+aj("ultimo_recebedor", "alanna");
+check("longe do teto: alterna normal", call("criarEnsaio", { token: tokCli2, ...pedido }).pix.quem === "alan");
 
 console.log(`\n${ok} certos, ${falhas} errados`);
 process.exit(falhas ? 1 : 0);

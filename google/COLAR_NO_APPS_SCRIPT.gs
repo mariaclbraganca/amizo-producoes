@@ -28,6 +28,7 @@
 const CFG = {
   PASTA: 'Amizo Produções — Sistema',
   PLANILHA: 'Amizo — Banco de dados',
+  FINANCEIRO: 'Amizo — Financeiro',
   SUBPASTAS: ['Clientes', 'Comprovantes', 'Contratos', 'Portfólio', 'Backups'],
   CODIGO_MIN: 10,        // validade do código, em minutos
   CODIGO_TENTATIVAS: 5,  // erros permitidos por código
@@ -46,15 +47,43 @@ const ABAS = {
   sys_codigos: ['email', 'hash', 'expira', 'tentativas', 'envios', 'janela', 'motivo'],
   sys_tickets: ['ticket_hash', 'email', 'motivo', 'expira'],
   sys_sessoes: ['token_hash', 'pessoa_id', 'criada', 'expira', 'pin_ok_ate', 'ativa'],
-  sys_avisos:  ['id', 'para', 'tipo', 'titulo', 'texto', 'criado', 'lido'],
+  sys_avisos:  ['id', 'para', 'tipo', 'titulo', 'texto', 'criado', 'lido', 'ref'],
+  Precos:      ['chave', 'valor', 'rotulo'],
+  Ensaios:     ['id', 'cliente_id', 'cliente', 'email', 'tipo', 'entrega', 'horas', 'data', 'hora', 'cep', 'endereco', 'km',
+                'valor_sessao', 'combustivel', 'extras', 'desconto', 'total', 'pago', 'recebedor', 'situacao', 'criado'],
 };
+
+// Planilha separada do financeiro (alimentada pelo app; a aba Resumo tem fórmulas para ver no Google Planilhas)
+const ABAS_FIN = {
+  'Lançamentos': ['id', 'data', 'tipo', 'situacao', 'categoria', 'descricao', 'valor', 'conta', 'ensaio_id', 'cliente', 'parcela',
+                  'comprovante', 'registrado_por', 'criado'],
+};
+const NUMEROS = { 'Lançamentos': ['valor'] }; // gravados como número, para as fórmulas somarem
+
+const PRECOS_INICIAIS = [
+  ['foto_1h', '220', 'Ensaio de fotos · 1 hora'],
+  ['foto_2h', '420', 'Ensaio de fotos · 2 horas'],
+  ['foto_hora_extra', '220', 'Fotos · cada hora depois de 2'],
+  ['video_hora', '220', 'Vídeo curto · por hora'],
+  ['ambos_hora', '330', 'Foto + vídeo · por hora (equipe de 2)'],
+  ['evento_hora', '330', 'Evento · por hora (equipe de 2)'],
+  ['evento_min_horas', '2', 'Evento · mínimo de horas'],
+  ['video_extra', '150', 'Vídeo extra'],
+  ['fotos_por_hora', '20', 'Fotos tratadas por hora'],
+  ['consumo_km_l', '9', 'Consumo do carro (km por litro)'],
+  ['gasolina_litro', '6.89', 'Preço do litro da gasolina'],
+  ['sinal_pct', '50', 'Sinal para reservar (%)'],
+  ['cupons', 'PARCEIRA10=10', 'Códigos de desconto: CODIGO=porcentagem, separados por vírgula'],
+];
 
 const AJUSTES_INICIAIS = [
   ['admins', '', 'E-mails com acesso total ao painel, separados por vírgula. A conta dona do script já é admin.'],
   ['equipe', '', 'E-mails da equipe (veem o painel, sem mexer em ajustes), separados por vírgula.'],
   ['email_avisos', '', 'Para onde vão os avisos por e-mail. Em branco = a conta dona do script.'],
   ['site_url', 'https://amizo-producoes.pages.dev/', 'Endereço do site, usado nos e-mails.'],
-  ['pix_recebedor', 'alanna', 'Quem recebe os Pix dos clientes agora: alanna ou alan (controle do teto do MEI).'],
+  ['ultimo_recebedor', 'alan', 'Quem recebeu o último ensaio. O próximo vai para a outra pessoa (alternância).'],
+  ['teto_mei', '81000', 'Teto anual de faturamento de cada MEI (R$). Mude quando o limite subir.'],
+  ['alerta_mei_pct', '80', 'Avisar quando um MEI chegar a esta porcentagem do teto.'],
   ['pix_alanna_chave', '', 'Chave Pix aleatória da Alanna. Fica só aqui, nunca no GitHub.'],
   ['pix_alanna_titular', '', 'Nome do titular da conta, como aparece no banco.'],
   ['pix_alanna_banco', '', 'Banco da conta.'],
@@ -97,10 +126,37 @@ function instalar() {
 
   const aj = ss.getSheetByName('Ajustes');
   const tem = aj.getDataRange().getValues().map(function (l) { return l[0]; });
-  AJUSTES_INICIAIS.forEach(function (l) { if (tem.indexOf(l[0]) < 0) aj.appendRow(l); });
+  AJUSTES_INICIAIS.forEach(function (l) {
+    if (tem.indexOf(l[0]) >= 0) return;
+    const seg = (typeof SEGREDOS !== 'undefined' && SEGREDOS[l[0]]) || l[1]; // chaves Pix vêm do arquivo local de segredos
+    aj.appendRow([l[0], seg ? "'" + seg : '', l[2]]);
+  });
+  const pr = ss.getSheetByName('Precos');
+  const temP = pr.getDataRange().getValues().map(function (l) { return l[0]; });
+  PRECOS_INICIAIS.forEach(function (l) { if (temP.indexOf(l[0]) < 0) pr.appendRow(["'" + l[0], "'" + l[1], l[2]]); });
+
+  // planilha do financeiro
+  let fin = props.getProperty('FINANCEIRO_ID') ? SpreadsheetApp.openById(props.getProperty('FINANCEIRO_ID')) : null;
+  if (!fin) {
+    fin = SpreadsheetApp.create(CFG.FINANCEIRO);
+    DriveApp.getFileById(fin.getId()).moveTo(pasta);
+    props.setProperty('FINANCEIRO_ID', fin.getId());
+  }
+  const cabL = ABAS_FIN['Lançamentos'];
+  let lan = fin.getSheetByName('Lançamentos');
+  if (!lan) lan = fin.insertSheet('Lançamentos');
+  lan.getRange(1, 1, 1000, cabL.length).setNumberFormat('@');
+  lan.getRange(1, 7, 1000, 1).setNumberFormat('#,##0.00');
+  lan.getRange(1, 1, 1, cabL.length).setValues([cabL]).setFontWeight('bold');
+  lan.setFrozenRows(1);
+  let res = fin.getSheetByName('Resumo');
+  if (!res) res = fin.insertSheet('Resumo', 0);
+  montarResumo(res);
+  const pad2 = fin.getSheetByName('Página1') || fin.getSheetByName('Sheet1');
+  if (pad2 && fin.getSheets().length > 1) fin.deleteSheet(pad2);
 
   registrar('instalação', 'instalar', 'pasta e planilha prontas');
-  return 'Pronto: pasta "' + CFG.PASTA + '" e planilha "' + CFG.PLANILHA + '" criadas no seu Drive.';
+  return 'Pronto: pasta "' + CFG.PASTA + '", planilha "' + CFG.PLANILHA + '" e planilha "' + CFG.FINANCEIRO + '" criadas no seu Drive.';
 }
 
 /* =========================== API =========================== */
@@ -120,6 +176,18 @@ const ACOES = {
   painel:          ['equipe', painel],
   pix:             ['pin', dadosPix],
   avisos:          ['equipe', listarAvisos],
+  precos:          ['publico', verPrecos],
+  salvarPrecos:    ['admin', salvarPrecos],
+  criarEnsaio:     ['pin', criarEnsaio],
+  meusEnsaios:     ['pin', meusEnsaios],
+  enviarComprovante: ['pin', enviarComprovante],
+  comprovantes:    ['equipe', listarComprovantes],
+  decidirComprovante: ['equipe', decidirComprovante],
+  financeiro:      ['equipe', resumoFinanceiro],
+  lancar:          ['admin', lancar],
+  anularLancamento: ['admin', anularLancamento],
+  salvarMei:       ['admin', salvarMei],
+  ensaios:         ['equipe', listarEnsaios],
 };
 
 function doGet() {
@@ -320,23 +388,26 @@ function listarAvisos(req, ctx) {
   return { ok: true, avisos: meus.slice(-50).reverse().map(function (a) { return { tipo: a.tipo, titulo: a.titulo, texto: a.texto, criado: a.criado }; }) };
 }
 
+function contaPix(q) {
+  return { quem: q, chave: ajuste('pix_' + q + '_chave'), titular: ajuste('pix_' + q + '_titular'), banco: ajuste('pix_' + q + '_banco') };
+}
+
 function dadosPix(req, ctx) {
-  // A cliente recebe só a chave de quem está recebendo agora; a equipe vê as duas.
-  const um = function (q) { return { quem: q, chave: ajuste('pix_' + q + '_chave'), titular: ajuste('pix_' + q + '_titular'), banco: ajuste('pix_' + q + '_banco') }; };
-  const atual = ajuste('pix_recebedor') === 'alan' ? 'alan' : 'alanna';
-  if (!um(atual).chave) falha('A chave Pix ainda não foi cadastrada na planilha.');
-  return ctx.pessoa.papel === 'cliente' ? { ok: true, pix: um(atual) } : { ok: true, pix: um(atual), contas: [um('alanna'), um('alan')] };
+  // Equipe: as duas contas e quem recebe o próximo ensaio. Cliente: use meusEnsaios (cada ensaio tem o seu recebedor).
+  if (ctx.pessoa.papel === 'cliente') falha('Abra o seu ensaio para ver o Pix.');
+  return { ok: true, contas: [contaPix('alanna'), contaPix('alan')], proximo: proximoRecebedor(false) };
 }
 
 function painel(req, ctx) {
   const ps = linhas('Pessoas'), av = linhas('sys_avisos').filter(function (a) { return a.para === 'equipe'; });
   const conta = function (f) { return ps.filter(f).length; };
+  const aConferir = linhas('Lançamentos').filter(function (l) { return l.situacao === 'a conferir'; }).length;
   return { ok: true,
     numeros: {
       clientes: conta(function (p) { return p.papel === 'cliente' && p.situacao === 'ativa'; }),
       equipe: conta(function (p) { return p.papel !== 'cliente' && p.situacao === 'ativa'; }),
       aguardando: conta(function (p) { return p.situacao === 'aguardando'; }),
-      pix: av.filter(function (a) { return a.tipo === 'pix' && a.lido !== '1'; }).length,
+      pix: aConferir,
     },
     podeGerenciar: ctx.pessoa.papel === 'admin' };
 }
@@ -415,9 +486,9 @@ function limpo(v, max) {
 
 /* =========================== AVISOS =========================== */
 
-function aviso(para, titulo, texto, tipo) {
+function aviso(para, titulo, texto, tipo, ref) {
   // tipo: cadastro | acesso | seguranca | pix (comprovante para conferir) | orcamento | reserva ...
-  inserir('sys_avisos', { id: 'A' + agora(), para: para, tipo: tipo || 'geral', titulo: titulo, texto: texto, criado: new Date().toISOString(), lido: '0' });
+  inserir('sys_avisos', { id: 'A' + agora() + Math.floor(Math.random() * 1000), para: para, tipo: tipo || 'geral', titulo: titulo, texto: texto, criado: new Date().toISOString(), lido: '0', ref: ref || '' });
   if (para === 'equipe') {
     const destino = ajuste('email_avisos') || Session.getEffectiveUser().getEmail();
     if (destino) MailApp.sendEmail({ to: destino, subject: '[Amizo] ' + titulo, htmlBody: '<p>' + escapar(texto) + '</p><p><a href="' + ajuste('site_url') + 'entrar.html">Abrir o painel</a></p>', name: 'App Amizo' });
@@ -437,7 +508,18 @@ function planilha() {
   return SpreadsheetApp.openById(id);
 }
 
-function aba(nome) { return planilha().getSheetByName(nome); }
+function financeiroSS() {
+  const id = PropertiesService.getScriptProperties().getProperty('FINANCEIRO_ID');
+  if (!id) falha('O financeiro ainda não foi instalado. Rode a função instalar.');
+  return SpreadsheetApp.openById(id);
+}
+
+function aba(nome) { return (ABAS_FIN[nome] ? financeiroSS() : planilha()).getSheetByName(nome); }
+function cabecalho(nome) { return ABAS[nome] || ABAS_FIN[nome]; }
+function celula(nome, k, v) {
+  if ((NUMEROS[nome] || []).indexOf(k) >= 0 && v !== '' && v !== null && v !== undefined && !isNaN(Number(v))) return Number(v);
+  return seguro(v);
+}
 
 function linhas(nome) {
   const v = aba(nome).getDataRange().getValues();
@@ -465,19 +547,25 @@ function seguro(v) {
 }
 
 function inserir(nome, obj) {
-  aba(nome).appendRow(ABAS[nome].map(function (k) { return seguro(obj[k]); }));
+  aba(nome).appendRow(cabecalho(nome).map(function (k) { return celula(nome, k, obj[k]); }));
 }
 
 function atualizar(nome, linha, mud) {
-  const sh = aba(nome), cab = ABAS[nome];
+  const sh = aba(nome), cab = cabecalho(nome);
   const atual = sh.getRange(linha, 1, 1, cab.length).getValues()[0];
-  const nova = cab.map(function (k, j) { return seguro(k in mud ? mud[k] : atual[j]); });
+  const nova = cab.map(function (k, j) { return celula(nome, k, k in mud ? mud[k] : atual[j]); });
   sh.getRange(linha, 1, 1, cab.length).setValues([nova]);
 }
 
 function ajuste(chave) {
   const a = acharPor('Ajustes', 'chave', chave);
   return a ? a.valor : '';
+}
+
+function setAjuste(chave, valor, explicacao) {
+  const a = acharPor('Ajustes', 'chave', chave);
+  if (a) atualizar('Ajustes', a._linha, { valor: valor });
+  else aba('Ajustes').appendRow([seguro(chave), seguro(valor), explicacao || '']);
 }
 
 function registrar(quem, acao, detalhe) {
@@ -498,3 +586,293 @@ function hashPin(pin, sal) {
 }
 
 function agora() { return Date.now(); }
+
+/* =========================== PREÇOS (editáveis no painel) =========================== */
+
+function precosMapa() {
+  const m = {};
+  linhas('Precos').forEach(function (l) { m[l.chave] = l.chave === 'cupons' ? l.valor : Number(String(l.valor).replace(',', '.')); });
+  return m;
+}
+
+function verPrecos() {
+  return { ok: true, precos: precosMapa(), rotulos: linhas('Precos').map(function (l) { return { chave: l.chave, valor: l.valor, rotulo: l.rotulo }; }) };
+}
+
+function salvarPrecos(req, ctx) {
+  const v = req.valores || {}, mud = [];
+  linhas('Precos').forEach(function (l) {
+    if (!(l.chave in v)) return;
+    let novo = String(v[l.chave]).trim();
+    if (l.chave === 'cupons') {
+      novo = novo.toUpperCase().replace(/\s+/g, '');
+      if (novo && !/^([A-Z0-9]+=\d{1,2})(,[A-Z0-9]+=\d{1,2})*$/.test(novo)) falha('Cupons no formato CODIGO=10, separados por vírgula.');
+    } else {
+      novo = novo.replace(',', '.');
+      if (!/^\d+(\.\d{1,2})?$/.test(novo)) falha('Valor inválido em "' + l.rotulo + '".');
+    }
+    if (novo !== l.valor) { atualizar('Precos', l._linha, { valor: novo }); mud.push(l.chave + ': ' + l.valor + ' → ' + novo); }
+  });
+  if (mud.length) registrar(ctx.pessoa.email, 'mudou preços', mud.join('; '));
+  return { ok: true, mudou: mud.length, precos: precosMapa() };
+}
+
+const TIPOS = { retrato: 'Retrato com atitude', posicionamento: 'Posicionamento profissional', moda: 'Moda & looks', evento: 'Eventos',
+                boudoir: 'Boudoir', cena: 'Espetáculos & arte', marcas: 'Marcas & gastronomia' };
+
+function calcularOrcamento(P, d) {
+  const tipo = TIPOS[d.tipo] ? d.tipo : falha('Escolha o tipo de ensaio.');
+  const ev = tipo === 'evento';
+  const entrega = ev ? 'foto' : (['foto', 'video', 'ambos'].indexOf(d.entrega) >= 0 ? d.entrega : falha('Escolha foto, vídeo ou os dois.'));
+  let h = Math.round(Number(d.horas) || 0);
+  if (h < 1 || h > 12) falha('Duração inválida.');
+  if (ev) h = Math.max(h, P.evento_min_horas);
+  let sessao;
+  if (ev) sessao = P.evento_hora * h;
+  else if (entrega === 'foto') sessao = h === 1 ? P.foto_1h : P.foto_2h + P.foto_hora_extra * (h - 2);
+  else if (entrega === 'video') sessao = P.video_hora * h;
+  else sessao = P.ambos_hora * h;
+  const km = Math.max(0, Math.min(1000, Number(d.km) || 0));
+  const combustivel = r2(km * 2 / P.consumo_km_l * P.gasolina_litro);
+  const extras = d.videoExtra ? P.video_extra : 0;
+  let total = sessao + combustivel + extras, desconto = 0;
+  const cupom = String(d.cupom || '').trim().toUpperCase();
+  if (cupom) {
+    const achado = String(P.cupons || '').split(',').map(function (x) { return x.split('='); }).filter(function (x) { return x[0] === cupom; })[0];
+    if (!achado) falha('Código de desconto não encontrado.');
+    desconto = r2(total * Number(achado[1]) / 100); total -= desconto;
+  }
+  return { tipo: tipo, entrega: entrega, horas: h, km: km, sessao: r2(sessao), combustivel: combustivel, extras: extras, desconto: desconto, total: r2(total) };
+}
+function r2(v) { return Math.round(v * 100) / 100; }
+
+/* =========================== ENSAIOS E PIX (alternância entre os MEIs) =========================== */
+
+function criarEnsaio(req, ctx) {
+  const P = precosMapa(), c = calcularOrcamento(P, req);
+  const cliente = ctx.pessoa;
+  const recebedor = proximoRecebedor(true);
+  const id = 'E' + Utilities.getUuid().slice(0, 6).toUpperCase();
+  const e = { id: id, cliente_id: cliente.id, cliente: cliente.nome, email: cliente.email, tipo: c.tipo, entrega: c.entrega, horas: c.horas,
+    data: limpo(req.data, 10), hora: limpo(req.hora, 5), cep: String(req.cep || '').replace(/\D/g, '').slice(0, 8), endereco: limpo(req.endereco, 160),
+    km: c.km, valor_sessao: c.sessao, combustivel: c.combustivel, extras: c.extras, desconto: c.desconto, total: c.total, pago: 0,
+    recebedor: recebedor, situacao: 'aguardando sinal', criado: new Date().toISOString() };
+  inserir('Ensaios', e);
+  const sinal = r2(c.total * P.sinal_pct / 100), resto = r2(c.total - sinal);
+  [['sinal', sinal], ['restante', resto]].forEach(function (pp) {
+    if (pp[1] > 0) inserir('Lançamentos', { id: 'L' + Utilities.getUuid().slice(0, 8).toUpperCase(), data: '', tipo: 'ganho', situacao: 'previsto',
+      categoria: 'Ensaio', descricao: TIPOS[c.tipo] + ' · ' + pp[0], valor: pp[1], conta: recebedor, ensaio_id: id, cliente: cliente.nome,
+      parcela: pp[0], comprovante: '', registrado_por: 'app', criado: new Date().toISOString() });
+  });
+  registrar(cliente.email, 'criou ensaio', id + ' · R$ ' + c.total);
+  aviso('equipe', 'Novo orçamento fechado', cliente.nome + ' · ' + TIPOS[c.tipo] + ' · R$ ' + c.total.toFixed(2) + ' · Pix para ' + recebedor + '.', 'orcamento', id);
+  return { ok: true, ensaio: e, sinal: sinal, restante: resto, pix: contaPix(recebedor) };
+}
+
+function meusEnsaios(req, ctx) {
+  const lan = linhas('Lançamentos');
+  const meus = linhas('Ensaios').filter(function (e) { return e.cliente_id === ctx.pessoa.id; }).reverse();
+  return { ok: true, ensaios: meus.map(function (e) {
+    return { id: e.id, tipo: TIPOS[e.tipo], entrega: e.entrega, horas: e.horas, data: e.data, hora: e.hora, total: Number(e.total), pago: Number(e.pago),
+      situacao: e.situacao, pix: contaPix(e.recebedor),
+      parcelas: lan.filter(function (l) { return l.ensaio_id === e.id && l.situacao !== 'anulado'; })
+        .map(function (l) { return { id: l.id, parcela: l.parcela, valor: Number(l.valor), situacao: l.situacao }; }) };
+  }) };
+}
+
+function enviarComprovante(req, ctx) {
+  const e = acharPor('Ensaios', 'id', String(req.ensaio_id || ''));
+  if (!e || (e.cliente_id !== ctx.pessoa.id && ctx.pessoa.papel === 'cliente')) falha('Ensaio não encontrado.');
+  const parcela = ['sinal', 'restante', 'extra'].indexOf(req.parcela) >= 0 ? req.parcela : falha('Escolha o que está pagando.');
+  const arq = req.arquivo || {};
+  if (!/^(image\/(jpeg|png|webp|heic)|application\/pdf)$/.test(arq.tipo || '')) falha('Envie uma foto ou PDF do comprovante.');
+  const bytes = Utilities.base64Decode(String(arq.base64 || ''));
+  if (!bytes.length || bytes.length > 8 * 1024 * 1024) falha('O arquivo precisa ter até 8 MB.');
+  const nome = e.id + '_' + parcela + '_' + new Date().toISOString().slice(0, 10) + (arq.tipo === 'application/pdf' ? '.pdf' : '.jpg');
+  const f = subpasta('Comprovantes').createFile(Utilities.newBlob(bytes, arq.tipo, nome));
+
+  let l = linhas('Lançamentos').filter(function (x) { return x.ensaio_id === e.id && x.parcela === parcela && x.situacao === 'previsto'; })[0];
+  if (l) atualizar('Lançamentos', l._linha, { situacao: 'a conferir', comprovante: f.getUrl() });
+  else {
+    const valor = r2(Number(req.valor) || 0);
+    if (valor <= 0) falha('Informe o valor pago.');
+    l = { id: 'L' + Utilities.getUuid().slice(0, 8).toUpperCase(), data: '', tipo: 'ganho', situacao: 'a conferir', categoria: parcela === 'extra' ? 'Fotos extras' : 'Ensaio',
+      descricao: TIPOS[e.tipo] + ' · ' + parcela, valor: valor, conta: e.recebedor, ensaio_id: e.id, cliente: e.cliente, parcela: parcela,
+      comprovante: f.getUrl(), registrado_por: ctx.pessoa.email, criado: new Date().toISOString() };
+    inserir('Lançamentos', l);
+  }
+  const lan = acharPor('Lançamentos', 'id', l.id);
+  aviso('equipe', 'Comprovante de Pix para conferir', e.cliente + ' enviou o ' + parcela + ' de R$ ' + Number(lan.valor).toFixed(2) + ' (Pix de ' + e.recebedor + ').', 'pix', l.id);
+  return { ok: true, lancamento: l.id };
+}
+
+function listarComprovantes() {
+  return { ok: true, comprovantes: linhas('Lançamentos').filter(function (l) { return l.situacao === 'a conferir'; }).map(function (l) {
+    return { id: l.id, cliente: l.cliente, parcela: l.parcela, valor: Number(l.valor), conta: l.conta, ensaio_id: l.ensaio_id, comprovante: l.comprovante, criado: l.criado };
+  }) };
+}
+
+function decidirComprovante(req, ctx) {
+  const l = acharPor('Lançamentos', 'id', String(req.id || ''));
+  if (!l || l.situacao !== 'a conferir') falha('Este comprovante já foi conferido.');
+  const e = acharPor('Ensaios', 'id', l.ensaio_id);
+  if (req.aprovar) {
+    atualizar('Lançamentos', l._linha, { situacao: 'confirmado', data: hoje() });
+    if (e) {
+      const pago = r2(Number(e.pago) + Number(l.valor));
+      const sit = pago >= Number(e.total) - 0.01 ? 'quitado' : (l.parcela === 'sinal' ? 'reservado' : e.situacao);
+      atualizar('Ensaios', e._linha, { pago: pago, situacao: sit });
+      MailApp.sendEmail({ to: e.email, subject: 'Pagamento confirmado · Amizo Produções', name: 'Amizo Produções',
+        htmlBody: '<p>Olá, ' + escapar(e.cliente.split(' ')[0]) + '!</p><p>Confirmamos o seu Pix de <b>R$ ' + Number(l.valor).toFixed(2) + '</b> (' + l.parcela + ').' +
+          (sit === 'reservado' ? ' Sua data está reservada.' : '') + (sit === 'quitado' ? ' Tudo pago: suas fotos serão liberadas no portal.' : '') + '</p>' +
+          '<p><a href="' + ajuste('site_url') + 'entrar.html">Abrir o meu portal</a></p>' });
+    }
+    checarMei(l.conta);
+  } else {
+    const motivo = limpo(req.motivo, 200) || 'não conseguimos confirmar o Pix';
+    atualizar('Lançamentos', l._linha, { situacao: l.parcela === 'extra' ? 'recusado' : 'previsto', comprovante: '', descricao: l.descricao + ' · recusado: ' + motivo });
+    if (e) MailApp.sendEmail({ to: e.email, subject: 'Comprovante não confirmado · Amizo Produções', name: 'Amizo Produções',
+      htmlBody: '<p>Olá, ' + escapar(e.cliente.split(' ')[0]) + '. Não conseguimos confirmar o seu comprovante: ' + escapar(motivo) + '.</p><p>Envie de novo pelo portal ou fale com a gente no WhatsApp.</p>' });
+  }
+  linhas('sys_avisos').forEach(function (a) { if (a.ref === l.id && a.lido !== '1') atualizar('sys_avisos', a._linha, { lido: '1' }); });
+  registrar(ctx.pessoa.email, req.aprovar ? 'aprovou Pix' : 'recusou Pix', l.id + ' · R$ ' + l.valor);
+  return { ok: true };
+}
+
+function listarEnsaios() {
+  return { ok: true, ensaios: linhas('Ensaios').reverse().map(function (e) {
+    return { id: e.id, cliente: e.cliente, tipo: TIPOS[e.tipo], data: e.data, hora: e.hora, total: Number(e.total), pago: Number(e.pago), recebedor: e.recebedor, situacao: e.situacao };
+  }) };
+}
+
+function proximoRecebedor(gravar) {
+  const ultimo = ajuste('ultimo_recebedor') === 'alanna' ? 'alanna' : 'alan';
+  let vez = ultimo === 'alanna' ? 'alan' : 'alanna';
+  const outro = vez === 'alanna' ? 'alan' : 'alanna';
+  const lim = limiteMei(), comp = function (c) { return totalAno(c, true); };
+  if (comp(vez) >= lim && comp(outro) < comp(vez)) vez = outro; // perto do teto: manda para quem tem folga
+  if (gravar) setAjuste('ultimo_recebedor', vez);
+  return vez;
+}
+
+function limiteMei() { return Number(ajuste('teto_mei') || 81000) * Number(ajuste('alerta_mei_pct') || 80) / 100; }
+
+function totalAno(conta, comPendentes) {
+  const ano = hoje().slice(0, 4);
+  return r2(linhas('Lançamentos').reduce(function (s, l) {
+    if (l.tipo !== 'ganho' || l.conta !== conta) return s;
+    const conf = l.situacao === 'confirmado' && l.data.slice(0, 4) === ano;
+    const pend = comPendentes && (l.situacao === 'previsto' || l.situacao === 'a conferir');
+    return conf || pend ? s + Number(l.valor) : s;
+  }, 0));
+}
+
+function checarMei(conta) {
+  if (conta !== 'alanna' && conta !== 'alan') return;
+  const ano = hoje().slice(0, 4), total = totalAno(conta, false), teto = Number(ajuste('teto_mei') || 81000);
+  const nome = conta === 'alanna' ? 'Alanna' : 'Alan';
+  const marcar = function (chave, titulo, texto) {
+    if (ajuste(chave) === '1') return;
+    setAjuste(chave, '1', 'Aviso do MEI já enviado neste ano.');
+    aviso('equipe', titulo, texto, 'mei', conta);
+  };
+  if (total >= teto) marcar('mei_teto_' + conta + '_' + ano, 'Teto do MEI atingido: ' + nome, 'O MEI de ' + nome + ' chegou a R$ ' + total.toFixed(2) + ' (teto R$ ' + teto.toFixed(2) + '). Os próximos Pix vão para a outra conta.');
+  else if (total >= limiteMei()) marcar('mei_alerta_' + conta + '_' + ano, 'MEI de ' + nome + ' perto do teto', 'O MEI de ' + nome + ' está em R$ ' + total.toFixed(2) + ', ' + Math.round(total / teto * 100) + '% do teto de R$ ' + teto.toFixed(2) + '.');
+}
+
+/* =========================== FINANCEIRO =========================== */
+
+function resumoFinanceiro(req) {
+  const ano = String(req.ano || hoje().slice(0, 4)), mes = String(req.mes || hoje().slice(5, 7)).padStart(2, '0');
+  const lan = linhas('Lançamentos').filter(function (l) { return l.situacao !== 'anulado'; });
+  const soma = function (f) { return r2(lan.filter(f).reduce(function (s, l) { return s + Number(l.valor); }, 0)); };
+  const noMes = function (l) { return l.data.slice(0, 7) === ano + '-' + mes; };
+  const teto = Number(ajuste('teto_mei') || 81000);
+  const mei = ['alanna', 'alan'].map(function (c) { const t = totalAno(c, false); return { conta: c, total: t, pct: Math.round(t / teto * 1000) / 10 }; });
+  return { ok: true, ano: ano, mes: mes,
+    mesAtual: {
+      ganhos: soma(function (l) { return l.tipo === 'ganho' && l.situacao === 'confirmado' && noMes(l); }),
+      investimentos: soma(function (l) { return l.tipo === 'investimento' && l.situacao === 'confirmado' && noMes(l); }),
+      despesas: soma(function (l) { return l.tipo === 'despesa' && l.situacao === 'confirmado' && noMes(l); }),
+    },
+    ganhosAno: soma(function (l) { return l.tipo === 'ganho' && l.situacao === 'confirmado' && l.data.slice(0, 4) === ano; }),
+    projecao: soma(function (l) { return l.tipo === 'ganho' && (l.situacao === 'previsto' || l.situacao === 'a conferir'); }),
+    aConferir: lan.filter(function (l) { return l.situacao === 'a conferir'; }).length,
+    mei: mei, teto: teto, alertaPct: Number(ajuste('alerta_mei_pct') || 80), proximo: proximoRecebedor(false),
+    lancamentos: lan.slice(-150).reverse().map(function (l) {
+      return { id: l.id, data: l.data, tipo: l.tipo, situacao: l.situacao, categoria: l.categoria, descricao: l.descricao, valor: Number(l.valor), conta: l.conta, cliente: l.cliente, comprovante: l.comprovante };
+    }) };
+}
+
+function lancar(req, ctx) {
+  const tipo = ['ganho', 'investimento', 'despesa'].indexOf(req.tipo) >= 0 ? req.tipo : falha('Escolha ganho, investimento ou despesa.');
+  const situacao = req.situacao === 'previsto' ? 'previsto' : 'confirmado';
+  const valor = r2(Number(String(req.valor || '').replace(',', '.')));
+  if (!(valor > 0)) falha('Valor inválido.');
+  const conta = ['alanna', 'alan', 'amizo'].indexOf(req.conta) >= 0 ? req.conta : 'amizo';
+  const data = /^\d{4}-\d{2}-\d{2}$/.test(String(req.data || '')) ? req.data : hoje();
+  const descricao = limpo(req.descricao, 160);
+  if (descricao.length < 2) falha('Descreva o lançamento.');
+  const id = 'L' + Utilities.getUuid().slice(0, 8).toUpperCase();
+  inserir('Lançamentos', { id: id, data: situacao === 'confirmado' ? data : '', tipo: tipo, situacao: situacao, categoria: limpo(req.categoria, 60) || tipo,
+    descricao: descricao, valor: valor, conta: conta, ensaio_id: '', cliente: limpo(req.cliente, 80), parcela: '', comprovante: '',
+    registrado_por: ctx.pessoa.email, criado: new Date().toISOString() });
+  registrar(ctx.pessoa.email, 'lançou ' + tipo, id + ' · R$ ' + valor);
+  if (tipo === 'ganho' && situacao === 'confirmado') checarMei(conta);
+  return { ok: true, id: id };
+}
+
+function anularLancamento(req, ctx) {
+  const l = acharPor('Lançamentos', 'id', String(req.id || ''));
+  if (!l) falha('Lançamento não encontrado.');
+  atualizar('Lançamentos', l._linha, { situacao: 'anulado' }); // nada é apagado: fica no histórico
+  registrar(ctx.pessoa.email, 'anulou lançamento', l.id + ' · ' + l.descricao + ' · R$ ' + l.valor);
+  return { ok: true };
+}
+
+function salvarMei(req, ctx) {
+  const teto = Number(String(req.teto || '').replace(',', '.')), pct = Number(req.pct);
+  if (!(teto > 0)) falha('Teto inválido.');
+  if (!(pct >= 1 && pct <= 100)) falha('Porcentagem de 1 a 100.');
+  setAjuste('teto_mei', String(teto)); setAjuste('alerta_mei_pct', String(pct));
+  try { financeiroSS().getSheetByName('Resumo').getRange('B12').setValue(teto); } catch (e) {}
+  registrar(ctx.pessoa.email, 'mudou teto do MEI', teto + ' · alerta ' + pct + '%');
+  return { ok: true };
+}
+
+function montarResumo(sh) {
+  const L = "'Lançamentos'!";
+  const mes = '(LEFT(' + L + 'B2:B,4)=TO_TEXT(YEAR(TODAY())))*(MID(' + L + 'B2:B,6,2)=TEXT(MONTH(TODAY()),"00"))';
+  const ano = '(LEFT(' + L + 'B2:B,4)=TO_TEXT(YEAR(TODAY())))';
+  const tipo = function (t) { return '(' + L + 'C2:C="' + t + '")'; };
+  const conf = '(' + L + 'D2:D="confirmado")';
+  const soma = function (f) { return '=SUMPRODUCT(' + f + '*' + L + 'G2:G)'; };
+  const linhasR = [
+    ['Resumo financeiro · Amizo Produções', '', 'Alimentado pelo app. Não edite os lançamentos à mão: use o painel.'],
+    ['', '', ''],
+    ['Ganhos do mês', soma(tipo('ganho') + '*' + conf + '*' + mes), ''],
+    ['Investimentos do mês', soma(tipo('investimento') + '*' + conf + '*' + mes), ''],
+    ['Despesas do mês', soma(tipo('despesa') + '*' + conf + '*' + mes), ''],
+    ['Saldo do mês', '=B3-B4-B5', ''],
+    ['', '', ''],
+    ['Ganhos no ano', soma(tipo('ganho') + '*' + conf + '*' + ano), ''],
+    ['Investimentos no ano', soma(tipo('investimento') + '*' + conf + '*' + ano), ''],
+    ['A receber (projeção)', soma(tipo('ganho') + '*((' + L + 'D2:D="previsto")+(' + L + 'D2:D="a conferir"))'), 'O que as clientes ainda não pagaram'],
+    ['', '', ''],
+    ['Teto do MEI (cada um)', Number(ajuste('teto_mei') || 81000), 'Muda pelo painel'],
+    ['MEI Alanna no ano', soma(tipo('ganho') + '*' + conf + '*' + ano + '*(' + L + 'H2:H="alanna")'), '=IFERROR(B13/B12,0)'],
+    ['MEI Alan no ano', soma(tipo('ganho') + '*' + conf + '*' + ano + '*(' + L + 'H2:H="alan")'), '=IFERROR(B14/B12,0)'],
+  ];
+  sh.getRange(1, 1, linhasR.length, 3).setValues(linhasR);
+  sh.getRange(1, 1).setFontWeight('bold').setFontSize(14);
+  sh.getRange(3, 2, 12, 1).setNumberFormat('"R$" #,##0.00');
+  sh.getRange(13, 3, 2, 1).setNumberFormat('0%');
+  sh.setColumnWidth(1, 220); sh.setColumnWidth(2, 140); sh.setColumnWidth(3, 320);
+}
+
+function subpasta(nome) {
+  const it = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty('PASTA_ID')).getFoldersByName(nome);
+  return it.hasNext() ? it.next() : falha('Pasta ' + nome + ' não encontrada. Rode instalar.');
+}
+
+function hoje() { return Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'yyyy-MM-dd'); }

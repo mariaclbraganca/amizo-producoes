@@ -58,11 +58,11 @@
       <h2><span class="n">2</span>Foto, vídeo ou os dois?</h2>
       <p class="sub" id="entSub">No foto + vídeo, a equipe é de 2 pessoas.</p>
       <div class="opts" id="entrega">
-        <button class="opt" data-v="foto" aria-pressed="true"><b>Foto</b><small>R$ 220 / hora · 20 fotos tratadas</small></button>
-        <button class="opt" data-v="video" aria-pressed="false"><b>Vídeo curto</b><small>R$ 220 / hora · Reels de 15 a 30 s</small></button>
-        <button class="opt" data-v="ambos" aria-pressed="false"><b>Foto + vídeo</b><small>R$ 330 / hora · equipe de 2</small></button>
+        <button class="opt" data-v="foto" aria-pressed="true"><b>Foto</b><small data-p="foto">R$ 220 / hora · 20 fotos tratadas</small></button>
+        <button class="opt" data-v="video" aria-pressed="false"><b>Vídeo curto</b><small data-p="video">R$ 220 / hora · Reels de 15 a 30 s</small></button>
+        <button class="opt" data-v="ambos" aria-pressed="false"><b>Foto + vídeo</b><small data-p="ambos">R$ 330 / hora · equipe de 2</small></button>
       </div>
-      <div class="note" id="evNote" hidden>Cobertura de evento: <b>mínimo de 2 horas, R$ 330 por hora</b>, equipe de 2 pessoas. A Alanna dirige e o Alan fotografa. Quer vídeo também? Marque o vídeo extra no passo 4.</div>
+      <div class="note" id="evNote" hidden>Cobertura de evento: <b data-p="evento">mínimo de 2 horas, R$ 330 por hora</b>, equipe de 2 pessoas. A Alanna dirige e o Alan fotografa. Quer vídeo também? Marque o vídeo extra no passo 4.</div>
     </section>
 
     <section class="card">
@@ -82,7 +82,7 @@
 
     <section class="card">
       <h2><span class="n">4</span>Quer algum extra?</h2>
-      <label class="chk"><input type="checkbox" id="vExtra"><span><b>Vídeo extra</b><small>Mais um vídeo curto com outro trecho.</small></span><span class="price">+ R$ 150</span></label>
+      <label class="chk"><input type="checkbox" id="vExtra"><span><b>Vídeo extra</b><small>Mais um vídeo curto com outro trecho.</small></span><span class="price" data-p="vextra">+ R$ 150</span></label>
       <label class="chk"><input type="checkbox" id="first"><span><b>É meu primeiro ensaio com a Amizo</b><small>Bônus: se fizermos mais fotos que o combinado, as extras são suas, sem custo.</small></span><span class="price">bônus</span></label>
     </section>
 
@@ -106,7 +106,7 @@
       <div class="note"><b>50% na contratação</b>, para reservar a data, e <b>50% na entrega</b>. Entrega por link online em até <b>5 dias úteis</b>. Os vídeos vão sem música, para você escolher a sua no Instagram.</div>
       <div class="field"><label for="cupom">Código de parceira (opcional)</label>
         <div class="row"><input class="in" id="cupom" placeholder="Ex.: PARCEIRA10" style="flex:1;text-transform:uppercase"><button class="btn btn-ghost" id="aplicar">Aplicar</button></div>
-        <small class="muted" id="cupomMsg">Para testar, use <b>PARCEIRA10</b>.</small>
+        <small class="muted" id="cupomMsg">Tem código de parceira? Digite e toque em Aplicar.</small>
       </div>
     </section>
   </main>
@@ -126,8 +126,20 @@
   </aside>
 </div>
 
+<script src="js/config.js"></script>
 <script>
 const $ = s => document.querySelector(s), T = "img/thumb/";
+const API = (window.AMIZO || {}).API;
+let P = { foto_1h:220, foto_2h:420, foto_hora_extra:220, video_hora:220, ambos_hora:330, evento_hora:330, evento_min_horas:2,
+          video_extra:150, fotos_por_hora:20, consumo_km_l:9, gasolina_litro:6.89, sinal_pct:50, cupons:"PARCEIRA10=10" };
+function rotulos(){
+  const b = v => "R$ " + v;
+  document.querySelector('[data-p="foto"]').textContent = `${b(P.foto_1h)} / hora · ${P.fotos_por_hora} fotos tratadas`;
+  document.querySelector('[data-p="video"]').textContent = `${b(P.video_hora)} / hora · Reels de 15 a 30 s`;
+  document.querySelector('[data-p="ambos"]').textContent = `${b(P.ambos_hora)} / hora · equipe de 2`;
+  document.querySelector('[data-p="evento"]').textContent = `mínimo de ${P.evento_min_horas} horas, ${b(P.evento_hora)} por hora`;
+  document.querySelector('[data-p="vextra"]').textContent = `+ ${b(P.video_extra)}`;
+}
 const TIPOS = [
   ["retrato","Retrato com atitude","amizo_moda_editorial-02.jpg"],
   ["posicionamento","Posicionamento profissional","amizo_posicionamento_posicionamento-03.jpg"],
@@ -142,7 +154,7 @@ const brl = v => "R$ " + (Math.round(v*100)/100).toLocaleString("pt-BR",{minimum
 
 $("#tipos").innerHTML = TIPOS.map(([k,n,img]) => `<button class="opt img${k==="boudoir"?" bd":""}" data-v="${k}" aria-pressed="${k===S.tipo}">
   ${img ? `<img src="${T+img}" alt="" loading="lazy">` : '<img alt="" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 4 5%27%3E%3Crect width=%274%27 height=%275%27 fill=%27%237A1F2E%27/%3E%3C/svg%3E">'}${k==="boudoir"?'<span class="lk">Sob sigilo</span>':""}
-  <span class="t"><b>${n}</b><small>${k==="evento" ? "R$ 330 / hora · mín. 2 h" : "a partir de R$ 220 / hora"}</small></span></button>`).join("");
+  <span class="t"><b>${n}</b><small>${k==="evento" ? `R$ ${P.evento_hora} / hora · mín. ${P.evento_min_horas} h` : `a partir de R$ ${Math.min(P.foto_1h,P.video_hora)} / hora`}</small></span></button>`).join("");
 
 function group(sel, key, after){
   $(sel).addEventListener("click", e => {
@@ -157,7 +169,8 @@ $("#hMais").onclick = () => { S.horas = Math.min(8, S.horas+1); calc(); };
 document.querySelectorAll("input,select").forEach(el => el.addEventListener("change", calc));
 $("#aplicar").onclick = () => {
   const c = $("#cupom").value.trim().toUpperCase();
-  if (c === "PARCEIRA10"){ S.cupom = {c, pct:10}; $("#cupomMsg").innerHTML = "✓ Código de parceira aplicado: <b>10% de desconto</b>."; }
+  const achado = String(P.cupons||"").split(",").map(x => x.split("=")).find(x => x[0] === c);
+  if (achado){ S.cupom = {c, pct:+achado[1]}; $("#cupomMsg").innerHTML = `✓ Código aplicado: <b>${achado[1]}% de desconto</b>.`; }
   else { S.cupom = null; $("#cupomMsg").textContent = c ? "Código não encontrado ou vencido." : "Digite um código."; }
   calc();
 };
@@ -165,7 +178,7 @@ $("#aplicar").onclick = () => {
 const BASE = [-16.6795, -49.2395]; // Setor Leste Universitário, Goiânia
 const CIDADES = {"Goiânia":12,"Aparecida de Goiânia":22,"Senador Canedo":25,"Trindade":30,"Goianira":30,"Nerópolis":35,"Hidrolândia":35,"Inhumas":50,"Anápolis":60};
 S.km = 0;
-const CONSUMO = 9, GASOLINA = 6.89; // Onix 2019 automático · preço do litro (atualizar no painel)
+
 function hav(a,b){const R=6371,t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
 let cepSeq = 0;
 async function buscaCep(){
@@ -187,7 +200,7 @@ async function buscaCep(){
     if (my !== cepSeq) return;
     S.km = km;
     $("#addr").className = "addr ok";
-    $("#addr").innerHTML = `📍 <b>${[end, d.bairro].filter(Boolean).join(" · ")}</b><br>${d.localidade} – ${d.uf}<br><span class="km">≈ ${km} km da nossa base · ${km*2} km ida e volta · combustível ≈ ${brl(km*2/CONSUMO*GASOLINA)}</span><br><small class="muted">A Alanna confirma o valor final no contrato.</small>`;
+    $("#addr").innerHTML = `📍 <b>${[end, d.bairro].filter(Boolean).join(" · ")}</b><br>${d.localidade} – ${d.uf}<br><span class="km">≈ ${km} km da nossa base · ${km*2} km ida e volta · combustível ≈ ${brl(km*2/P.consumo_km_l*P.gasolina_litro)}</span><br><small class="muted">A Alanna confirma o valor final no contrato.</small>`;
   } catch(e){
     if (my !== cepSeq) return;
     $("#addr").className = "addr"; $("#addr").innerHTML = '<span class="muted">Não achamos esse CEP. Confira os números ou toque em “Não sei o CEP”.</span>';
@@ -200,21 +213,21 @@ $("#ver").onclick = () => { $("#sum").classList.toggle("open"); $("#ver").textCo
 
 function calc(){
   const t = TIPOS.find(x => x[0]===S.tipo), bd = S.tipo==="boudoir", ev = S.tipo==="evento";
-  if (ev && S.horas < 2) S.horas = 2;
+  if (ev && S.horas < P.evento_min_horas) S.horas = P.evento_min_horas;
   $("#horas").textContent = S.horas + " h";
   const ent = ev ? "foto" : S.entrega, h = S.horas;
-  // Tabela 2026: foto 1 h R$ 220, 2 h R$ 420, hora extra R$ 220 · vídeo R$ 220/h · foto+vídeo R$ 330/h · evento R$ 330/h (mín. 2 h)
+  // Valores da tabela de preços do painel (P); os padrões abaixo valem se o servidor não responder
   let sessao, nome;
-  if (ev){ sessao = 330*h; nome = `Cobertura de evento · ${h} h · equipe de 2`; }
-  else if (ent==="foto"){ sessao = h===1 ? 220 : 420 + 220*(h-2); nome = `Ensaio ${t[1].toLowerCase()} · ${h} h · foto`; }
-  else if (ent==="video"){ sessao = 220*h; nome = `Vídeo curto · ${t[1].toLowerCase()} · ${h} h`; }
-  else { sessao = 330*h; nome = `Foto + vídeo · ${t[1].toLowerCase()} · ${h} h · equipe de 2`; }
+  if (ev){ sessao = P.evento_hora*h; nome = `Cobertura de evento · ${h} h · equipe de 2`; }
+  else if (ent==="foto"){ sessao = h===1 ? P.foto_1h : P.foto_2h + P.foto_hora_extra*(h-2); nome = `Ensaio ${t[1].toLowerCase()} · ${h} h · foto`; }
+  else if (ent==="video"){ sessao = P.video_hora*h; nome = `Vídeo curto · ${t[1].toLowerCase()} · ${h} h`; }
+  else { sessao = P.ambos_hora*h; nome = `Foto + vídeo · ${t[1].toLowerCase()} · ${h} h · equipe de 2`; }
   const lines = [[nome, sessao]];
   // Combustível sempre cobrado: km de ida e volta ÷ consumo do carro × preço do litro
-  const kmIV = S.km * 2, litros = kmIV / CONSUMO, desloc = litros * GASOLINA;
-  if (S.km) lines.push([`Combustível · ${kmIV} km ida e volta<br><small class="muted">${kmIV} km ÷ ${CONSUMO} km/l = ${litros.toLocaleString("pt-BR",{maximumFractionDigits:1})} l × R$ ${GASOLINA.toLocaleString("pt-BR",{minimumFractionDigits:2})}</small>`, desloc]);
+  const kmIV = S.km * 2, litros = kmIV / P.consumo_km_l, desloc = litros * P.gasolina_litro;
+  if (S.km) lines.push([`Combustível · ${kmIV} km ida e volta<br><small class="muted">${kmIV} km ÷ ${P.consumo_km_l} km/l = ${litros.toLocaleString("pt-BR",{maximumFractionDigits:1})} l × R$ ${P.gasolina_litro.toLocaleString("pt-BR",{minimumFractionDigits:2})}</small>`, desloc]);
   else lines.push(["Combustível<br><small class=\"muted\">digite o CEP no passo 3</small>", null]);
-  if ($("#vExtra").checked) lines.push(["Vídeo extra", 150]);
+  if ($("#vExtra").checked) lines.push(["Vídeo extra", P.video_extra]);
   let total = lines.reduce((a,[,v]) => a+v, 0);
   const disc = [];
   if (S.cupom){ const d = total*S.cupom.pct/100; disc.push([`Código ${S.cupom.c} (−${S.cupom.pct}%)`, -d]); total -= d; }
@@ -224,11 +237,11 @@ function calc(){
     + disc.map(([n,v]) => `<li class="disc"><span>${n}</span><span>− ${brl(-v)}</span></li>`).join("")
     + bonus.map(([n,v]) => `<li class="bonus"><span>${n}</span><span>${v}</span></li>`).join("");
   $("#total").textContent = $("#peekTotal").textContent = brl(total);
-  $("#payTxt").innerHTML = `Na contratação: <b>${brl(total/2)}</b> no Pix para reservar a data.<br>Na entrega: <b>${brl(total/2)}</b>.`;
+  $("#payTxt").innerHTML = `Na contratação: <b>${brl(total*P.sinal_pct/100)}</b> no Pix para reservar a data.<br>Na entrega: <b>${brl(total*(100-P.sinal_pct)/100)}</b>.`;
   $("#sTitle").textContent = t[1];
   $("#sSub").textContent = bd ? "Somente com a Alanna · sigilo total" : ev ? "Alanna na direção · Alan na fotografia" : (ent==="ambos" ? "Equipe de 2: foto e vídeo juntos" : "Direção da Alanna");
   $("#fotosInfo").innerHTML = ev ? `Fotos tratadas do evento, entregues por link em até 5 dias úteis.`
-    : ent==="foto" ? `Você recebe <b>${20*h} fotos tratadas</b>. Passou disso? Você pode comprar as extras no portal.`
+    : ent==="foto" ? `Você recebe <b>${P.fotos_por_hora*h} fotos tratadas</b>. Passou disso? Você pode comprar as extras no portal.`
     : ent==="video" ? `Você recebe <b>${h} vídeo${h>1?"s":""} de 15 a 30 s</b>, vertical, para Reels e Stories.`
     : `Você recebe <b>no mínimo ${10*h} fotos boas</b> e <b>${h} vídeo${h>1?"s":""} curto${h>1?"s":""}</b> (B-roll).`;
   $("#entrega").closest(".card").querySelector("#entrega").hidden = ev; $("#entSub").hidden = ev; $("#evNote").hidden = !ev;
@@ -238,7 +251,29 @@ function calc(){
   $("#collabBox").hidden = !$("#pCollab").checked;
   localStorage.setItem("amz_orc", JSON.stringify({ tipo:t[1], tipoK:S.tipo, horas:h, entrega:ent, total:Math.round(total), pag:"50", bd }));
 }
-calc();
+rotulos(); calc();
+if (API) fetch(API, { method:"POST", body: JSON.stringify({ acao:"precos" }) }).then(r => r.json()).then(j => {
+  if (!j.ok) return; P = Object.assign(P, j.precos); rotulos();
+  document.querySelectorAll("#tipos .opt small").forEach((el,i) => { el.textContent = TIPOS[i][0]==="evento" ? `R$ ${P.evento_hora} / hora · mín. ${P.evento_min_horas} h` : `a partir de R$ ${Math.min(P.foto_1h,P.video_hora)} / hora`; });
+  calc();
+}).catch(() => {});
+
+// Reservar: com o sistema no ar, cria o ensaio (o servidor recalcula o valor) e leva para a reserva com o Pix certo
+$("#go").addEventListener("click", async e => {
+  if (!API) return; // sem servidor: segue a simulação
+  e.preventDefault();
+  const token = localStorage.getItem("amz_token");
+  if (!token){ localStorage.setItem("amz_voltar", "orcamento.html"); location.href = "entrar.html"; return; }
+  const o = JSON.parse(localStorage.getItem("amz_orc") || "{}");
+  const btn = $("#go"); btn.textContent = "Reservando…";
+  try {
+    const r = await (await fetch(API, { method:"POST", body: JSON.stringify({ acao:"criarEnsaio", token, tipo:o.tipoK, entrega:o.entrega, horas:o.horas, km:S.km,
+      cep:$("#cep").value, endereco:$("#addr").innerText.split("\n")[0].replace("📍","").trim(), videoExtra:$("#vExtra").checked, cupom:S.cupom ? S.cupom.c : "" }) })).json();
+    if (r.precisaPin || r.sair){ localStorage.setItem("amz_voltar", "orcamento.html"); location.href = "entrar.html"; return; }
+    if (!r.ok){ alert(r.erro); btn.textContent = "Reservar a data →"; return; }
+    location.href = "entrar.html?ensaio=" + encodeURIComponent(r.ensaio.id);
+  } catch(err){ alert("Sem conexão. Tente de novo."); btn.textContent = "Reservar a data →"; }
+});
 </script>
 </body>
 </html>
