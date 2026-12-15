@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monte seu orçamento — Amizo Produções</title>
+<meta name="theme-color" content="#070605"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="telas.css">
+<style>
+.cepRow{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px}
+.mini{display:inline-block;margin-top:6px;font-size:.78rem;color:var(--fumaca);text-decoration:underline}
+.addr{margin:14px 0 4px;padding:14px 16px;border-radius:14px;border:1px dashed rgba(242,236,225,.18);font-size:.9rem;line-height:1.5}
+.addr.ok{border-style:solid;border-color:rgba(123,197,154,.45)}
+.addr b{color:var(--marfim)}.addr .km{color:var(--ouro2);font-weight:700}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">AMIZO <i>produções</i></a>
+  <nav class="journey" aria-label="Etapas">
+    <a href="orcamento.html" aria-current="page"><b>1</b><span>Orçamento</span></a>
+    <a href="reserva.html"><b>2</b><span>Reserva</span></a>
+    <a href="ensaio.html"><b>3</b><span>Ensaio</span></a>
+    <a href="portal.html"><b>4</b><span>Portal</span></a>
+  </nav>
+</header>
+<span class="flag">Simulação · tabela 2026</span>
+
+<section class="head">
+  <span class="mono">// passo 1 de 4 · orçamento na hora</span>
+  <h1>Monte o seu <em>ensaio</em></h1>
+  <p>Escolha do seu jeito. O valor aparece na hora, completo, sem “a partir de”. Nada é cobrado agora: é uma simulação.</p>
+</section>
+
+<div class="layout">
+  <main>
+    <section class="card">
+      <h2><span class="n">1</span>Qual ensaio você quer?</h2>
+      <p class="sub">Toque para escolher.</p>
+      <div class="opts" id="tipos"></div>
+      <div id="bdBox" hidden>
+        <div class="note rose">Boudoir é conduzido <b>somente pela Alanna</b>. Maiores de 18 anos, sigilo total. Nada é publicado, a não ser que você autorize.</div>
+        <div class="field"><span class="lbl">Formato</span>
+          <div class="opts" id="bdFmt">
+            <button class="opt" data-v="ind" aria-pressed="true"><b>Individual</b><small>Só você e a Alanna</small></button>
+            <button class="opt" data-v="mm" aria-pressed="false"><b>Casal de mulheres</b><small>Equipe só com a Alanna</small></button>
+            <button class="opt" data-v="h" aria-pressed="false"><b>Casal com homem</b><small>Vocês escolhem a equipe</small></button>
+          </div>
+        </div>
+        <div id="alanQ" hidden>
+          <label class="chk"><input type="checkbox" id="alanSim"><span><b>Quero o Alan participando</b><small>Se não marcar, o Alan só monta a luz e sai antes de começar.</small></span></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">2</span>Foto, vídeo ou os dois?</h2>
+      <p class="sub" id="entSub">No foto + vídeo, a equipe é de 2 pessoas.</p>
+      <div class="opts" id="entrega">
+        <button class="opt" data-v="foto" aria-pressed="true"><b>Foto</b><small>R$ 220 / hora · 20 fotos tratadas</small></button>
+        <button class="opt" data-v="video" aria-pressed="false"><b>Vídeo curto</b><small>R$ 220 / hora · Reels de 15 a 30 s</small></button>
+        <button class="opt" data-v="ambos" aria-pressed="false"><b>Foto + vídeo</b><small>R$ 330 / hora · equipe de 2</small></button>
+      </div>
+      <div class="note" id="evNote" hidden>Cobertura de evento: <b>mínimo de 2 horas, R$ 330 por hora</b>, equipe de 2 pessoas. A Alanna dirige e o Alan fotografa. Quer vídeo também? Marque o vídeo extra no passo 4.</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">3</span>Onde e por quanto tempo?</h2>
+      <div class="grid2">
+        <div class="field"><label for="cep">CEP do local do ensaio</label>
+          <div class="cepRow"><input class="in" id="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"><input class="in" id="num" inputmode="numeric" placeholder="Nº" aria-label="Número"></div>
+          <a class="mini" href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei o CEP</a>
+        </div>
+        <div class="field"><span class="lbl">Duração</span>
+          <div class="stepper"><button id="hMenos" aria-label="Menos tempo">−</button><output id="horas">2 h</output><button id="hMais" aria-label="Mais tempo">+</button></div>
+        </div>
+      </div>
+      <div class="addr" id="addr" aria-live="polite"><span class="muted">Digite o CEP para calcular o deslocamento.</span></div>
+      <div class="note" id="fotosInfo"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">4</span>Quer algum extra?</h2>
+      <label class="chk"><input type="checkbox" id="vExtra"><span><b>Vídeo extra</b><small>Mais um vídeo curto com outro trecho.</small></span><span class="price">+ R$ 150</span></label>
+      <label class="chk"><input type="checkbox" id="first"><span><b>É meu primeiro ensaio com a Amizo</b><small>Bônus: se fizermos mais fotos que o combinado, as extras são suas, sem custo.</small></span><span class="price">bônus</span></label>
+    </section>
+
+    <section class="card" id="pubCard">
+      <h2><span class="n">5</span>Podemos mostrar o seu ensaio?</h2>
+      <p class="sub">Você escolhe agora e isso já vem marcado no contrato.</p>
+      <div id="pubNormal">
+        <label class="chk"><input type="checkbox" id="pSite" checked><span><b>Site e portfólio da Amizo</b></span></label>
+        <label class="chk"><input type="checkbox" id="pRedes" checked><span><b>Redes sociais da Amizo</b><small>Instagram, TikTok, Facebook e YouTube</small></span></label>
+        <label class="chk"><input type="checkbox" id="pCollab"><span><b>Post em collab comigo</b><small>O post aparece no seu perfil e no nosso.</small></span></label>
+        <div class="field" id="collabBox" hidden><label for="arroba">Seu @ do Instagram</label><input class="in" id="arroba" placeholder="@seuperfil"></div>
+        <div class="note">Marcou a <b>@amizoproducoes</b> quando postar? Você ganha <b>5% no próximo ensaio</b>, válido por 6 meses.</div>
+      </div>
+      <div id="pubBd" hidden>
+        <div class="note rose">No boudoir, <b>nada é publicado por padrão</b>. Se um dia quiser mostrar alguma foto, você escolhe qual, e pode pedir para retirar quando quiser.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">6</span>Pagamento</h2>
+      <div class="note"><b>50% na contratação</b>, para reservar a data, e <b>50% na entrega</b>. Entrega por link online em até <b>5 dias úteis</b>. Os vídeos vão sem música, para você escolher a sua no Instagram.</div>
+      <div class="field"><label for="cupom">Código de parceira (opcional)</label>
+        <div class="row"><input class="in" id="cupom" placeholder="Ex.: PARCEIRA10" style="flex:1;text-transform:uppercase"><button class="btn btn-ghost" id="aplicar">Aplicar</button></div>
+        <small class="muted" id="cupomMsg">Para testar, use <b>PARCEIRA10</b>.</small>
+      </div>
+    </section>
+  </main>
+
+  <aside class="summary" id="sum">
+    <div class="peek"><div><span class="mono">Seu valor</span><br><b id="peekTotal">R$ 0</b></div><button class="btn btn-ghost" id="ver" style="min-height:40px;padding:0 16px">Ver detalhes</button></div>
+    <div class="detail">
+      <span class="mono">// resumo</span>
+      <h3 id="sTitle">Retrato</h3>
+      <span class="muted" id="sSub"></span>
+      <ul class="lines" id="lines"></ul>
+      <div class="total"><span>Total</span><b id="total">R$ 0</b></div>
+      <p class="pay" id="payTxt"></p>
+    </div>
+    <a class="btn btn-gold full" href="reserva.html" id="go">Reservar a data →</a>
+    <p class="fine">Até 8,5 km da nossa base, o deslocamento já está incluído. Aluguel de estúdio não incluso (pago ao estúdio).</p>
+  </aside>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), T = "img/thumb/";
+const TIPOS = [
+  ["retrato","Retrato com atitude","amizo_moda_editorial-02.jpg"],
+  ["posicionamento","Posicionamento profissional","amizo_posicionamento_posicionamento-03.jpg"],
+  ["moda","Moda & looks","amizo_moda_pre-evento-01.jpg"],
+  ["evento","Eventos","amizo_eventos_casamento-01.jpg"],
+  ["boudoir","Boudoir",""],
+  ["cena","Espetáculos & arte","amizo_cena_elixir-01.jpg"],
+  ["marcas","Marcas & gastronomia","alan-amizo_gastronomia_torre-gastronomia-81c90f.jpg"]
+];
+const S = { tipo:"posicionamento", entrega:"foto", horas:2, pag:"50", cupom:null, bd:"ind" };
+const brl = v => "R$ " + Math.round(v).toLocaleString("pt-BR");
+
+$("#tipos").innerHTML = TIPOS.map(([k,n,img]) => `<button class="opt img${k==="boudoir"?" bd":""}" data-v="${k}" aria-pressed="${k===S.tipo}">
+  ${img ? `<img src="${T+img}" alt="" loading="lazy">` : '<img alt="" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 4 5%27%3E%3Crect width=%274%27 height=%275%27 fill=%27%237A1F2E%27/%3E%3C/svg%3E">'}${k==="boudoir"?'<span class="lk">Sob sigilo</span>':""}
+  <span class="t"><b>${n}</b><small>${k==="evento" ? "R$ 330 / hora · mín. 2 h" : "a partir de R$ 220 / hora"}</small></span></button>`).join("");
+
+function group(sel, key, after){
+  $(sel).addEventListener("click", e => {
+    const b = e.target.closest(".opt"); if (!b) return;
+    [...$(sel).children].forEach(x => x.setAttribute("aria-pressed", x===b));
+    S[key] = b.dataset.v; after && after(); calc();
+  });
+}
+group("#tipos","tipo"); group("#entrega","entrega"); group("#bdFmt","bd");
+$("#hMenos").onclick = () => { S.horas = Math.max(1, S.horas-1); calc(); };
+$("#hMais").onclick = () => { S.horas = Math.min(8, S.horas+1); calc(); };
+document.querySelectorAll("input,select").forEach(el => el.addEventListener("change", calc));
+$("#aplicar").onclick = () => {
+  const c = $("#cupom").value.trim().toUpperCase();
+  if (c === "PARCEIRA10"){ S.cupom = {c, pct:10}; $("#cupomMsg").innerHTML = "✓ Código de parceira aplicado: <b>10% de desconto</b>."; }
+  else { S.cupom = null; $("#cupomMsg").textContent = c ? "Código não encontrado ou vencido." : "Digite um código."; }
+  calc();
+};
+// Endereço pelo CEP (ViaCEP) + distância aproximada até a base (prévia: linha reta × 1,3; no sistema real, rota calculada pelo servidor)
+const BASE = [-16.6795, -49.2395]; // Setor Leste Universitário, Goiânia
+const CIDADES = {"Goiânia":12,"Aparecida de Goiânia":22,"Senador Canedo":25,"Trindade":30,"Goianira":30,"Nerópolis":35,"Hidrolândia":35,"Inhumas":50,"Anápolis":60};
+S.km = 0;
+function hav(a,b){const R=6371,t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+let cepSeq = 0;
+async function buscaCep(){
+  const cep = $("#cep").value.replace(/\D/g,""); if (cep.length !== 8) return;
+  const my = ++cepSeq; $("#addr").className = "addr"; $("#addr").innerHTML = '<span class="muted">Buscando endereço…</span>';
+  try {
+    const d = await (await fetch(`https://viacep.com.br/ws/${cep}/json/`)).json();
+    if (my !== cepSeq) return;
+    if (d.erro) throw 0;
+    const end = [d.logradouro, $("#num").value].filter(Boolean).join(", ");
+    let km = null;
+    try {
+      const q = new URLSearchParams({format:"json",limit:"1",country:"Brasil",state:d.uf,city:d.localidade});
+      if (end) q.set("street", end);
+      const g = await (await fetch("https://nominatim.openstreetmap.org/search?"+q)).json();
+      if (g[0]) km = Math.max(3, Math.round(hav(BASE,[+g[0].lat,+g[0].lon])*1.3));
+    } catch(e){}
+    if (km === null) km = CIDADES[d.localidade] ?? 60;
+    if (my !== cepSeq) return;
+    S.km = km;
+    $("#addr").className = "addr ok";
+    $("#addr").innerHTML = `📍 <b>${[end, d.bairro].filter(Boolean).join(" · ")}</b><br>${d.localidade} – ${d.uf}<br><span class="km">≈ ${km} km da nossa base · ${km*2} km ida e volta</span><br><small class="muted">A Alanna confirma o valor final do deslocamento no contrato.</small>`;
+  } catch(e){
+    if (my !== cepSeq) return;
+    $("#addr").className = "addr"; $("#addr").innerHTML = '<span class="muted">Não achamos esse CEP. Confira os números ou toque em “Não sei o CEP”.</span>';
+  }
+  calc();
+}
+$("#cep").addEventListener("input", e => { let v = e.target.value.replace(/\D/g,"").slice(0,8); e.target.value = v.length>5 ? v.slice(0,5)+"-"+v.slice(5) : v; if (v.length===8) buscaCep(); });
+$("#num").addEventListener("change", buscaCep);
+$("#ver").onclick = () => { $("#sum").classList.toggle("open"); $("#ver").textContent = $("#sum").classList.contains("open") ? "Fechar" : "Ver detalhes"; };
+
+function calc(){
+  const t = TIPOS.find(x => x[0]===S.tipo), bd = S.tipo==="boudoir", ev = S.tipo==="evento";
+  if (ev && S.horas < 2) S.horas = 2;
+  $("#horas").textContent = S.horas + " h";
+  const ent = ev ? "foto" : S.entrega, h = S.horas;
+  // Tabela 2026: foto 1 h R$ 220, 2 h R$ 420, hora extra R$ 220 · vídeo R$ 220/h · foto+vídeo R$ 330/h · evento R$ 330/h (mín. 2 h)
+  let sessao, nome;
+  if (ev){ sessao = 330*h; nome = `Cobertura de evento · ${h} h · equipe de 2`; }
+  else if (ent==="foto"){ sessao = h===1 ? 220 : 420 + 220*(h-2); nome = `Ensaio ${t[1].toLowerCase()} · ${h} h · foto`; }
+  else if (ent==="video"){ sessao = 220*h; nome = `Vídeo curto · ${t[1].toLowerCase()} · ${h} h`; }
+  else { sessao = 330*h; nome = `Foto + vídeo · ${t[1].toLowerCase()} · ${h} h · equipe de 2`; }
+  const lines = [[nome, sessao]];
+  const extraKm = Math.max(0, S.km - 8.5) * 2, desloc = Math.round(extraKm * 0.80);
+  lines.push([extraKm > 0 ? `Deslocamento (${Math.round(extraKm)} km a mais, ida e volta)` : "Deslocamento (até 8,5 km)", desloc]);
+  if ($("#vExtra").checked) lines.push(["Vídeo extra", 150]);
+  let total = lines.reduce((a,[,v]) => a+v, 0);
+  const disc = [];
+  if (S.cupom){ const d = total*S.cupom.pct/100; disc.push([`Código ${S.cupom.c} (−${S.cupom.pct}%)`, -d]); total -= d; }
+  const bonus = [];
+  if ($("#first").checked) bonus.push(["Primeiro ensaio: fotos extras", "BÔNUS"]);
+  $("#lines").innerHTML = lines.map(([n,v]) => `<li><span>${n}</span><span>${v ? brl(v) : "incluso"}</span></li>`).join("")
+    + disc.map(([n,v]) => `<li class="disc"><span>${n}</span><span>− ${brl(-v)}</span></li>`).join("")
+    + bonus.map(([n,v]) => `<li class="bonus"><span>${n}</span><span>${v}</span></li>`).join("");
+  $("#total").textContent = $("#peekTotal").textContent = brl(total);
+  $("#payTxt").innerHTML = `Na contratação: <b>${brl(total/2)}</b> no Pix para reservar a data.<br>Na entrega: <b>${brl(total/2)}</b>.`;
+  $("#sTitle").textContent = t[1];
+  $("#sSub").textContent = bd ? "Somente com a Alanna · sigilo total" : ev ? "Alanna na direção · Alan na fotografia" : (ent==="ambos" ? "Equipe de 2: foto e vídeo juntos" : "Direção da Alanna");
+  $("#fotosInfo").innerHTML = ev ? `Fotos tratadas do evento, entregues por link em até 5 dias úteis.`
+    : ent==="foto" ? `Você recebe <b>${20*h} fotos tratadas</b>. Passou disso? Você pode comprar as extras no portal.`
+    : ent==="video" ? `Você recebe <b>${h} vídeo${h>1?"s":""} de 15 a 30 s</b>, vertical, para Reels e Stories.`
+    : `Você recebe <b>no mínimo ${10*h} fotos boas</b> e <b>${h} vídeo${h>1?"s":""} curto${h>1?"s":""}</b> (B-roll).`;
+  $("#entrega").closest(".card").querySelector("#entrega").hidden = ev; $("#entSub").hidden = ev; $("#evNote").hidden = !ev;
+  $("#bdBox").hidden = !bd;
+  $("#alanQ").hidden = !(bd && S.bd==="h");
+  $("#pubNormal").hidden = bd; $("#pubBd").hidden = !bd;
+  $("#collabBox").hidden = !$("#pCollab").checked;
+  localStorage.setItem("amz_orc", JSON.stringify({ tipo:t[1], tipoK:S.tipo, horas:h, entrega:ent, total:Math.round(total), pag:"50", bd }));
+}
+calc();
+</script>
+</body>
+</html>

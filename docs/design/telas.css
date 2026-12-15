@@ -181,3 +181,5 @@ select.in option{background:var(--carvao)}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:600px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.opt.img .t{padding:10px 12px 12px}}
+
+[hidden]{display:none!important}

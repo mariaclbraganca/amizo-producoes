@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seu portal — Amizo Produções</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="telas.css">
+<style>
+.status{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media (max-width:980px){.status{grid-template-columns:1fr}}
+.paybox{border-color:rgba(212,175,100,.4);background:linear-gradient(180deg,rgba(212,175,100,.1),var(--cartao))}
+.paybox .v{font:800 2.2rem/1 var(--display);margin:8px 0}
+.tabs{display:flex;gap:6px;margin:30px 0 14px;flex-wrap:wrap}
+.tabs button{min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--linha);font:500 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.tabs button[aria-selected="true"]{background:var(--marfim);color:var(--noir)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.ph{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:var(--grafite)}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;transition:filter .6s,transform .8s var(--ease)}
+.ph:hover img{transform:scale(1.04)}
+.locked .ph img{filter:blur(14px) brightness(.6)}
+.ph .wm{position:absolute;inset:0;display:none;place-items:center;font:600 .7rem var(--mono);letter-spacing:.3em;color:rgba(255,255,255,.55);text-transform:uppercase}
+.locked .ph .wm{display:grid}
+.ph .acts{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.ph .acts button{width:36px;height:36px;border-radius:50%;background:rgba(7,6,5,.6);backdrop-filter:blur(6px);font-size:.95rem}
+.ph .acts button[aria-pressed="true"]{color:#ff6b81}
+.locked .ph .acts{display:none}
+.ph .pick{position:absolute;inset:auto 8px 8px 8px;display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(7,6,5,.7);backdrop-filter:blur(6px);font-size:.8rem}
+.ph .pick input{width:20px;height:20px;accent-color:var(--ouro)}
+.ph.sel{outline:2px solid var(--ouro);outline-offset:-2px}
+.lockmsg{display:none;margin-bottom:14px}
+.locked .lockmsg{display:flex}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.vid{position:relative;aspect-ratio:9/16;max-height:420px;border-radius:16px;overflow:hidden}
+.vid img{width:100%;height:100%;object-fit:cover;filter:brightness(.6)}
+.vid .play{position:absolute;inset:0;display:grid;place-items:center;font-size:2.4rem}
+.vid .lb{position:absolute;left:12px;right:12px;bottom:12px}
+.vid .lb b{display:block;font:700 1rem var(--display)}
+.cupom{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.cupom code{font:600 1.3rem var(--mono);color:var(--ouro);border:1.5px dashed var(--ouro);padding:10px 16px;border-radius:12px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;align-items:center;justify-content:space-between;gap:14px;padding:14px var(--pad) calc(14px + env(safe-area-inset-bottom));background:rgba(16,14,12,.92);backdrop-filter:blur(12px);border-top:1px solid rgba(212,175,100,.35)}
+.bar.show{display:flex}
+body.has-bar{padding-bottom:96px}
+.bar .bi{display:flex;flex-direction:column;gap:2px}
+.ck{list-style:none;margin:14px 0;padding:0;border-top:1px solid rgba(242,236,225,.1)}
+.ck li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(242,236,225,.1);font-size:.92rem}
+.ck li.t{font-weight:800;border:0;font-size:1.05rem}
+.ck li.t span:last-child{color:var(--ouro2)}
+.modal .x{position:absolute;top:14px;right:16px;font-size:1.4rem;color:var(--fumaca);background:none;border:0;cursor:pointer}
+.modal .box{position:relative;max-height:90vh;overflow:auto}
+.bar b{font:800 1.3rem var(--display)}
+.demo{position:fixed;right:12px;bottom:12px;z-index:60;padding:9px 14px;border-radius:999px;background:var(--ouro);color:#120E08;font:600 .75rem var(--sans);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+@media (max-width:980px){.demo{bottom:auto;top:70px}}
+@media (min-width:981px){body.has-bar .demo,body.has-bar .flag{bottom:92px}}
+</style>
+<meta name="theme-color" content="#070605"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icon-192.png">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">AMIZO <i>produções</i></a>
+  <nav class="journey" aria-label="Etapas">
+    <a href="orcamento.html"><b>1</b><span>Orçamento</span></a>
+    <a href="reserva.html"><b>2</b><span>Reserva</span></a>
+    <a href="ensaio.html"><b>3</b><span>Ensaio</span></a>
+    <a href="portal.html" aria-current="page"><b>4</b><span>Portal</span></a>
+  </nav>
+</header>
+<span class="flag">Simulação · dados de exemplo</span>
+<button class="demo" id="demo">Simular: Alanna liberou ▶</button>
+
+<section class="head">
+  <span class="mono">// passo 4 de 4 · seu portal</span>
+  <h1><span id="ola">Mariana,</span> <em>suas fotos chegaram.</em></h1>
+  <p>Posicionamento profissional · ensaio de 14/01/2027</p>
+</section>
+
+<div class="single" id="root">
+  <div class="status">
+    <section class="card">
+      <span class="mono gold">// andamento</span>
+      <ol class="track" id="track" style="margin-top:16px">
+        <li class="done"><b>Reserva</b>sinal pago</li>
+        <li class="done"><b>Ensaio</b>14/01</li>
+        <li class="done"><b>Edição</b>pronta</li>
+        <li class="now" id="tPay"><b>Pagamento</b>restante</li>
+        <li id="tEnt"><b>Entrega</b>download</li>
+      </ol>
+    </section>
+    <section class="card paybox" id="payBox">
+      <span class="mono gold">Falta pagar · 50%</span>
+      <div class="v">R$ 575</div>
+      <p class="muted" style="font-size:.86rem">Pague no Pix e envie o comprovante. A Alanna confere e libera suas fotos na hora.</p>
+      <div class="row" style="margin-top:14px">
+        <button class="btn btn-ghost" id="copiar" style="min-height:44px">Copiar Pix</button>
+        <label class="btn btn-gold" style="min-height:44px">Enviar comprovante<input type="file" hidden id="file" accept="image/*,application/pdf"></label>
+      </div>
+      <p class="muted" id="payMsg" style="font-size:.8rem;margin-top:10px"></p>
+    </section>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="fotos">Fotos · 48</button>
+    <button role="tab" aria-selected="false" data-t="videos">Vídeos · 2</button>
+    <button role="tab" aria-selected="false" data-t="extras">Fotos extras · 12</button>
+  </div>
+
+  <section id="fotos" class="locked">
+    <div class="note lockmsg">As fotos aparecem em prévia com marca d’água. Assim que o pagamento for confirmado, elas ficam liberadas em alta resolução.</div>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <span class="muted" style="font-size:.85rem">Disponível até <b style="color:var(--marfim)">15/02/2027</b> (30 dias). Depois disso, guardamos as editadas por 90 dias.</span>
+      <button class="btn btn-gold" id="dlAll" disabled>Baixar todas (.zip)</button>
+    </div>
+    <div class="gal" id="gal"></div>
+  </section>
+
+  <section id="videos" hidden>
+    <div class="vids">
+      <div class="vid"><img src="img/thumb/amizo_posicionamento_posicionamento-01.jpg" alt=""><span class="play">▶</span><div class="lb"><span class="pill wait">sem música</span><b>Reels · versão limpa</b></div></div>
+      <div class="vid"><img src="img/thumb/amizo_posicionamento_posicionamento-04.jpg" alt=""><span class="play">▶</span><div class="lb"><span class="pill ok">com música Meta</span><b>Reels · pronto para postar</b></div></div>
+    </div>
+    <div class="note">A versão com música usa a biblioteca gratuita da Meta: pode postar no Instagram e no Facebook. Para TikTok ou YouTube, use a versão sem música e escolha a sua.</div>
+  </section>
+
+  <section id="extras" hidden>
+    <div class="note">Fizemos mais fotos do que o combinado. Escolha as que você quer levar: <b>R$ 25 cada</b>, ou <b>todas as 12 por R$ 240</b>.</div>
+    <div class="gal" id="galX" style="margin-top:14px"></div>
+  </section>
+
+  <section class="card" style="margin-top:30px">
+    <span class="mono gold">// ganhe 5% no próximo ensaio</span>
+    <h2 style="margin:8px 0 6px">Postou? Marca a gente.</h2>
+    <p class="muted" style="font-size:.9rem;margin-bottom:16px">Marque <b>@amizoproducoes</b> na foto ou no reels. O sistema detecta a marcação e o cupom aparece aqui, válido por 6 meses.</p>
+    <div class="cupom" id="cupom"><span class="pill wait">aguardando sua marcação</span></div>
+  </section>
+
+  <section class="card">
+    <span class="mono gold">// precisa de mais?</span>
+    <label class="chk"><input type="checkbox" class="up" data-v="150"><span><b>Entrega expressa das extras</b><small>Em até 3 dias úteis.</small></span><span class="price">R$ 150</span></label>
+    <label class="chk"><input type="checkbox" class="up" data-v="250"><span><b>Vídeo extra</b><small>Mais um reels com outro trecho do ensaio.</small></span><span class="price">R$ 250</span></label>
+  </section>
+
+  <section class="card">
+    <span class="mono gold">// conta pra gente</span>
+    <h2 style="margin:8px 0 12px">Como foi se ver assim?</h2>
+    <textarea class="in" style="width:100%" placeholder="Seu depoimento pode aparecer no site, só se você autorizar."></textarea>
+    <button class="btn btn-ghost" style="margin-top:12px" id="dep">Enviar depoimento</button>
+  </section>
+</div>
+
+<div class="bar" id="bar"><span class="bi"><span class="muted" id="barN">0 fotos</span><b id="barT">R$ 0</b></span><span style="display:flex;gap:8px"><button class="btn btn-ghost" id="limpar">Limpar</button><button class="btn btn-gold" id="buy">Pagar no Pix →</button></span></div>
+
+<div class="modal" id="ck" role="dialog" aria-modal="true" aria-labelledby="ckT">
+  <div class="box">
+    <button class="x" id="ckX" aria-label="Fechar">×</button>
+    <span class="mono gold">// sua compra</span>
+    <h3 id="ckT">Fotos extras</h3>
+    <ul class="ck" id="ckL"></ul>
+    <button class="btn btn-ghost full" id="ckPix">Copiar Pix copia e cola</button>
+    <p class="muted" style="font-size:.8rem;margin:8px 0 14px">Chave aleatória · em nome do MEI responsável</p>
+    <label class="btn btn-gold full" style="cursor:pointer">Enviar comprovante<input type="file" id="ckF" accept="image/*,.pdf" hidden></label>
+    <div id="ckOk" hidden style="margin-top:14px"><span class="pill wait">⏳ comprovante enviado · aguardando a Alanna conferir</span><p class="muted" style="font-size:.85rem;margin-top:10px">Assim que ela confirmar, as fotos escolhidas entram na aba <b>Fotos</b>, em alta e sem marca d'água.</p></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s), T = "img/thumb/";
+const R = JSON.parse(localStorage.getItem("amz_res") || "null");
+if (R && R.nome) $("#ola").textContent = R.nome + ",";
+const base = ["posicionamento_posicionamento-01", "posicionamento_posicionamento-02", "posicionamento_posicionamento-03", "posicionamento_posicionamento-04", "posicionamento_posicionamento-05", "posicionamento_posicionamento-06", "posicionamento_posicionamento-07", "posicionamento_posicionamento-08"];
+const ph = (f,i,extra) => `<figure class="ph"><img src="${T}amizo_${f}.jpg" alt="Foto ${i+1}" loading="lazy"><span class="wm">© amizo · prévia</span>
+  ${extra ? `<label class="pick"><span>Extra ${i+1} · R$ 25</span><input type="checkbox" data-x></label>` : `<div class="acts"><button aria-label="Favoritar" aria-pressed="false" data-fav>♥</button><button aria-label="Baixar" data-dl>⤓</button></div>`}</figure>`;
+$("#gal").innerHTML = Array.from({length:12}, (_,i) => ph(base[i%base.length], i)).join("");
+$("#galX").innerHTML = Array.from({length:12}, (_,i) => ph(base[(i+3)%base.length], i, true)).join("");
+
+document.querySelector(".tabs").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x===b));
+  ["fotos","videos","extras"].forEach(id => $("#"+id).hidden = id !== b.dataset.t);
+  updBar();
+};
+$("#gal").onclick = e => {
+  const f = e.target.closest("[data-fav]"); if (f) f.setAttribute("aria-pressed", f.getAttribute("aria-pressed")!=="true");
+  if (e.target.closest("[data-dl]")) toast("Baixando foto em alta (exemplo)");
+};
+$("#galX").addEventListener("change", e => { e.target.closest(".ph").classList.toggle("sel", e.target.checked); updBar(); });
+document.querySelectorAll(".up").forEach(c => c.onchange = updBar);
+function updBar(){
+  const n = document.querySelectorAll("[data-x]:checked").length;
+  const ups = [...document.querySelectorAll(".up:checked")].reduce((a,c) => a + +c.dataset.v, 0);
+  const fx = n===12 ? 240 : n*25, tot = fx + ups;
+  $("#bar").classList.toggle("show", tot > 0); document.body.classList.toggle("has-bar", tot > 0);
+  $("#barN").textContent = `${n} foto${n===1?"":"s"} extra${n===1?"":"s"}${ups?" + adicionais":""}${n===12?" · pacote completo":""}`;
+  $("#barT").textContent = "R$ " + tot.toLocaleString("pt-BR");
+}
+const brl = v => "R$ " + v.toLocaleString("pt-BR");
+$("#buy").onclick = () => {
+  const xs = [...document.querySelectorAll("[data-x]:checked")].map(c => c.closest("label").querySelector("span").textContent.split(" ·")[0]);
+  const n = xs.length, fx = n===12 ? 240 : n*25;
+  let h = n ? `<li><span>${n===12 ? "Pacote completo · 12 fotos" : n+" foto"+(n>1?"s":"")+" extra"+(n>1?"s":"")+"<br><small class='muted'>"+xs.join(", ")+"</small>"}</span><span>${brl(fx)}</span></li>` : "";
+  document.querySelectorAll(".up:checked").forEach(c => h += `<li><span>${c.closest("label").querySelector("b").textContent}</span><span>${brl(+c.dataset.v)}</span></li>`);
+  h += `<li class="t"><span>Total</span><span>${$("#barT").textContent}</span></li>`;
+  $("#ckL").innerHTML = h; $("#ckOk").hidden = true; $("#ck").classList.add("open");
+};
+$("#ckX").onclick = () => $("#ck").classList.remove("open");
+$("#ck").onclick = e => { if (e.target.id === "ck") $("#ck").classList.remove("open"); };
+$("#ckPix").onclick = () => toast("Pix copia e cola copiado (exemplo)");
+$("#ckF").onchange = () => { if ($("#ckF").files[0]) $("#ckOk").hidden = false; };
+$("#limpar").onclick = () => { document.querySelectorAll("[data-x]:checked,.up:checked").forEach(c => { c.checked = false; c.closest(".ph")?.classList.remove("sel"); }); updBar(); };
+$("#copiar").onclick = () => toast("Pix copia e cola copiado (exemplo)");
+$("#file").onchange = () => {
+  if (!$("#file").files[0]) return;
+  $("#payMsg").innerHTML = "✓ Comprovante enviado. <b>Aguardando a Alanna conferir</b>; você recebe um aviso no WhatsApp.";
+  $("#tPay").innerHTML = "<b>Pagamento</b>em conferência";
+};
+function liberar(){
+  $("#fotos").classList.remove("locked"); $("#dlAll").disabled = false;
+  $("#tPay").className = "done"; $("#tPay").innerHTML = "<b>Pagamento</b>confirmado";
+  $("#tEnt").className = "now"; $("#tEnt").innerHTML = "<b>Entrega</b>liberada";
+  $("#payBox").innerHTML = '<span class="pill ok">✓ pago</span><div class="v" style="margin-top:12px">Liberado!</div><p class="muted" style="font-size:.86rem">Suas 48 fotos estão em alta resolução, sem marca d’água.</p>';
+  $("#cupom").innerHTML = '<code>VOLTA5</code><span><b>Marcação detectada ✓</b><br><span class="muted" style="font-size:.85rem">5% de desconto no próximo ensaio · válido até 15/07/2027</span></span>';
+  $("#demo").remove(); toast("A Alanna liberou suas fotos ✨");
+}
+$("#demo").onclick = liberar;
+$("#dlAll").onclick = () => toast("Baixando 48 fotos (.zip) — exemplo");
+$("#dep").onclick = () => toast("Obrigada! ♥");
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2400); }
+</script>
+</body>
+</html>

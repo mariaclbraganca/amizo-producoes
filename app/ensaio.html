@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Viva o ensaio — Amizo Produções</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="telas.css">
+<style>
+.count{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}
+.count div{min-width:96px;padding:14px 18px;border:1px solid rgba(212,175,100,.35);border-radius:16px;background:rgba(212,175,100,.06)}
+.count b{display:block;font:800 2.2rem/1 var(--display)}
+.count span{font:500 .62rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ouro)}
+.prog{height:6px;border-radius:9px;background:rgba(242,236,225,.08);overflow:hidden;margin:10px 0 4px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ouro),var(--ouro2));transition:width .6s var(--ease)}
+details.task{border:1px solid var(--linha);border-radius:var(--r);background:var(--cartao);margin-bottom:12px;overflow:hidden}
+details.task summary{list-style:none;display:flex;align-items:center;gap:14px;padding:20px 22px;cursor:pointer}
+details.task summary::-webkit-details-marker{display:none}
+details.task summary .st{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--linha);font-size:.8rem}
+details.task.ok summary .st{background:var(--ok);border-color:var(--ok);color:#0B2416}
+details.task summary b{font:700 1.08rem var(--display)}
+details.task summary small{display:block;color:var(--fumaca);font-size:.82rem}
+details.task summary .ar{margin-left:auto;transition:transform .3s}
+details.task[open] summary .ar{transform:rotate(180deg)}
+details.task .bd{padding:0 22px 22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--linha);font-size:.86rem}
+.chips button[aria-pressed="true"]{background:var(--marfim);color:var(--noir)}
+.refs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.refs figure{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden}
+.refs img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.refs figcaption{position:absolute;left:6px;bottom:6px;right:6px}
+.refs figcaption .pill{background:rgba(7,6,5,.8);backdrop-filter:blur(4px)}
+.refs .add{display:grid;place-items:center;aspect-ratio:3/4;border:1.5px dashed rgba(212,175,100,.45);border-radius:12px;color:var(--ouro);font-size:1.6rem}
+@media (max-width:560px){.refs{grid-template-columns:repeat(2,1fr)}}
+.day{list-style:none;position:relative;margin-top:6px}
+.day li{position:relative;display:grid;grid-template-columns:70px 1fr;gap:14px;padding:0 0 22px}
+.day li::before{content:"";position:absolute;left:84px;top:8px;bottom:-8px;width:1px;background:var(--linha)}
+.day li:last-child::before{display:none}
+.day time{font:500 .8rem var(--mono);color:var(--ouro);padding-top:2px}
+.day li div{position:relative;padding-left:22px}
+.day li div::before{content:"";position:absolute;left:-5px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--ouro)}
+.day b{font:700 1rem var(--display)}
+.day p{font-size:.88rem;color:rgba(242,236,225,.68)}
+.team{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.team article{display:flex;gap:14px;align-items:center;padding:16px;border:1px solid var(--linha);border-radius:16px}
+.team .av{flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;border:1px solid var(--ouro);background:var(--grafite);display:grid;place-items:center;font:500 .55rem var(--mono);color:var(--fumaca)}
+.team .av img{width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
+.team b{font:700 1rem var(--display)}
+.team small{display:block;color:var(--fumaca);font-size:.8rem}
+@media (max-width:600px){.team{grid-template-columns:1fr}}
+ul.tips{list-style:none;display:grid;gap:8px}
+</style>
+<meta name="theme-color" content="#070605"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icon-192.png">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">AMIZO <i>produções</i></a>
+  <nav class="journey" aria-label="Etapas">
+    <a href="orcamento.html"><b>1</b><span>Orçamento</span></a>
+    <a href="reserva.html"><b>2</b><span>Reserva</span></a>
+    <a href="ensaio.html" aria-current="page"><b>3</b><span>Ensaio</span></a>
+    <a href="portal.html"><b>4</b><span>Portal</span></a>
+  </nav>
+</header>
+<span class="flag">Simulação · dados de exemplo</span>
+
+<section class="head">
+  <span class="mono">// passo 3 de 4 · seu ensaio</span>
+  <h1><span id="ola">Oi, Mariana.</span> <em>Bora se preparar?</em></h1>
+  <p id="quando">Posicionamento profissional · 14/01/2027 às 17:00 · Goiânia</p>
+  <div class="count"><div><b id="cD">30</b><span>dias</span></div><div><b>4</b><span>passos</span></div><div><b id="cP">0/4</b><span>prontos</span></div></div>
+</section>
+
+<div class="layout">
+  <main>
+    <div class="prog"><i id="bar"></i></div>
+    <p class="muted" style="font-size:.85rem;margin-bottom:16px">Quanto mais a gente souber antes, mais o ensaio fica com a sua cara.</p>
+
+    <details class="task" open data-k="0">
+      <summary><span class="st">1</span><span><b>Briefing</b><small>O que você quer mostrar ao mundo</small></span><span class="ar">⌄</span></summary>
+      <div class="bd">
+        <div class="field"><span class="lbl">Para que você vai usar as fotos?</span>
+          <div class="chips" data-multi><button>Instagram</button><button>LinkedIn</button><button>Site</button><button>Divulgação de evento</button><button>Para mim</button></div>
+        </div>
+        <div class="field"><label for="w3">3 palavras que você quer transmitir</label><input class="in" id="w3" placeholder="Ex.: confiante, leve, autêntica"></div>
+        <div class="field"><span class="lbl">Referências</span>
+          <div class="refs">
+            <figure><img src="img/thumb/amizo_posicionamento_posicionamento-05.jpg" alt=""><figcaption><span class="pill ok">✓ aprovada</span></figcaption></figure>
+            <figure><img src="img/thumb/amizo_moda_editorial-02.jpg" alt=""><figcaption><span class="pill wait">em análise</span></figcaption></figure>
+            <label class="add" title="Adicionar referência">＋<input type="file" hidden accept="image/*"></label>
+          </div>
+          <div class="note">A <b>Alanna aprova cada referência</b> antes do ensaio. Assim, o que você imaginou é o que vai acontecer.</div>
+        </div>
+        <div class="field"><label for="musica">Estilo de música do vídeo</label>
+          <select class="in" id="musica"><option>Deixo com vocês</option><option>Pop</option><option>Funk / trap</option><option>Eletrônica</option><option>MPB / acústico</option></select>
+        </div>
+        <button class="btn btn-gold" data-done style="margin-top:18px">Salvar briefing</button>
+      </div>
+    </details>
+
+    <details class="task" data-k="1">
+      <summary><span class="st">2</span><span><b>Looks</b><small>Mande as fotos antes do ensaio</small></span><span class="ar">⌄</span></summary>
+      <div class="bd">
+        <div class="field"><span class="lbl">Quantos looks?</span><div class="chips"><button>1</button><button aria-pressed="true">2</button><button>3</button></div></div>
+        <div class="field"><span class="lbl">Fotos dos seus looks</span>
+          <label class="drop" id="lDrop"><input type="file" accept="image/*" multiple hidden id="lFile"><span class="ic" id="lIc">⇪</span><b id="lT">Mande fotos dos looks</b><small id="lS">Assim a gente personaliza luz, cenário e poses para eles.</small></label>
+        </div>
+        <div class="field"><label for="looks">Quer explicar algo? <span class="muted">(opcional)</span></label><textarea class="in" id="looks" placeholder="Ex.: o vestido vinho é para a foto principal"></textarea></div>
+        <div class="note">Dica da Alanna: cores lisas e peças que você ama vestir. Se você se sente poderosa nelas, a câmera mostra.</div>
+        <button class="btn btn-gold" data-done style="margin-top:18px">Confirmar looks</button>
+      </div>
+    </details>
+
+    <details class="task" data-k="2">
+      <summary><span class="st">3</span><span><b>Maquiagem</b><small>Quem faz e quando</small></span><span class="ar">⌄</span></summary>
+      <div class="bd">
+        <label class="chk"><input type="radio" name="mk" checked><span><b>Maquiadora parceira</b><small>A gente indica, e você ganha desconto com o código da Amizo.</small></span></label>
+        <label class="chk"><input type="radio" name="mk"><span><b>Vou chegar pronta</b></span></label>
+        <button class="btn btn-gold" data-done style="margin-top:18px">Confirmar maquiagem</button>
+      </div>
+    </details>
+
+    <details class="task" data-k="3">
+      <summary><span class="st">4</span><span><b>Preparação</b><small>Checklist da véspera</small></span><span class="ar">⌄</span></summary>
+      <div class="bd">
+        <ul class="tips">
+          <li><label class="chk"><input type="checkbox"><span><b>Durma bem na véspera</b><small>O descanso aparece no rosto.</small></span></label></li>
+          <li><label class="chk"><input type="checkbox"><span><b>Leve os looks passados, no cabide</b></span></label></li>
+          <li><label class="chk"><input type="checkbox"><span><b>Água, um lanche e seus acessórios</b></span></label></li>
+          <li><label class="chk"><input type="checkbox"><span><b>Uma playlist que te deixe no clima</b><small>A gente toca durante o ensaio.</small></span></label></li>
+        </ul>
+        <button class="btn btn-gold" data-done style="margin-top:18px">Tudo pronto</button>
+      </div>
+    </details>
+  </main>
+
+  <aside>
+    <section class="card">
+      <span class="mono gold">// o dia</span>
+      <h2 style="margin:8px 0 18px">Como vai ser</h2>
+      <ol class="day">
+        <li><time>16:15</time><div><b>Chegada</b><p>Café, música, conversa e os últimos ajustes.</p></div></li>
+        <li><time>17:00</time><div><b>Primeiro look</b><p>A Alanna dirige cada pose. Você não precisa saber posar.</p></div></li>
+        <li><time>17:40</time><div><b>Luz dourada</b><p>O momento mais bonito do dia.</p></div></li>
+        <li><time>18:10</time><div><b>Segundo look</b><p>Troca rápida e mais uma sequência.</p></div></li>
+        <li><time>19:00</time><div><b>Fim</b><p>As fotos chegam no seu portal.</p></div></li>
+      </ol>
+    </section>
+    <section class="card">
+      <span class="mono gold">// quem estará com você</span>
+      <div class="team" style="margin-top:14px">
+        <article><div class="av">FOTO</div><div><b>Alanna</b><small>Direção e vídeo</small></div></article>
+        <article><div class="av"><img src="img/alan.jpg" alt=""></div><div><b>Alan</b><small>Fotografia e luz</small></div></article>
+      </div>
+      <div class="note rose">Você pode pedir uma pausa a qualquer momento. Nada acontece sem o seu sim.</div>
+    </section>
+    <a class="btn btn-wa full" href="#" onclick="return false">Falar com a Alanna</a>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const R = JSON.parse(localStorage.getItem("amz_res") || "null");
+const O = JSON.parse(localStorage.getItem("amz_orc") || "null");
+if (R){ $("#ola").textContent = `Oi, ${R.nome || "Mariana"}.`; }
+if (O || R) $("#quando").textContent = `${O ? O.tipo : "Posicionamento profissional"} · ${R ? R.data : "14/01/2027"} às ${R ? R.hora : "17:00"} · Goiânia`;
+if (R){ const [d,m,y] = R.data.split("/").map(Number); const diff = Math.ceil((new Date(y,m-1,d) - new Date(2026,11,15)) / 864e5); $("#cD").textContent = Math.max(0,diff); }
+if (O && O.bd){
+  document.querySelector(".team").innerHTML = '<article><div class="av">FOTO</div><div><b>Alanna</b><small>Somente ela, do começo ao fim</small></div></article>';
+}
+document.querySelectorAll(".chips").forEach(c => c.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (c.hasAttribute("data-multi")) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")!=="true");
+  else [...c.children].forEach(x => x.setAttribute("aria-pressed", x===b));
+}));
+const tasks = [...document.querySelectorAll("details.task")];
+document.querySelectorAll("[data-done]").forEach(b => b.onclick = () => {
+  const t = b.closest("details"); t.classList.add("ok"); t.querySelector(".st").textContent = "✓"; t.open = false;
+  const next = tasks.find(x => !x.classList.contains("ok")); if (next) next.open = true;
+  const n = tasks.filter(x => x.classList.contains("ok")).length;
+  $("#bar").style.width = n/tasks.length*100 + "%"; $("#cP").textContent = `${n}/4`;
+  toast(n===4 ? "Tudo pronto! A Alanna já recebeu seu briefing." : "Salvo ✓");
+});
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2200); }
+$("#lFile").onchange = () => { const n = $("#lFile").files.length; if (!n) return; $("#lDrop").classList.add("done"); $("#lIc").textContent = "✓"; $("#lT").textContent = n + (n>1 ? " fotos enviadas" : " foto enviada"); $("#lS").textContent = "A Alanna vai olhar e te dar um retorno. Toque para trocar."; };
+</script>
+</body>
+</html>
