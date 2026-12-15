@@ -359,6 +359,11 @@ footer.site{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;p
   .hero h1 .ln>span{transform:none}
 }
 /* vídeos */
+.vid iframe,.vplay,.vlink{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000;position:relative;overflow:hidden}
+.vid.v iframe,.vid.v .vplay,.vid.v .vlink{aspect-ratio:9/16}
+.vplay img,.vlink img{width:100%;height:100%;object-fit:cover;opacity:.85}
+.vplay span{position:absolute;inset:0;display:grid;place-items:center;font-size:2.4rem;color:#F2ECE1;text-shadow:0 2px 20px #000}
+.vlink span{position:absolute;left:12px;bottom:12px;padding:8px 14px;border-radius:999px;background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF);color:#fff;font-weight:600;font-size:.85rem}
 .videos{padding:clamp(60px,9vw,120px) var(--pad) 20px}
 .vgrid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:14px;align-items:start;margin-top:28px}
 .vid{margin:0;background:var(--carvao);border:1px solid var(--linha);border-radius:16px;overflow:hidden}
@@ -532,7 +537,7 @@ footer.site{flex-wrap:wrap;gap:12px;align-items:center}
 <!-- 5b. VÍDEOS -->
 <section class="videos" id="videos">
   <div class="sec-head rv"><span class="mono">// vídeo</span><h2>Em <em>movimento</em></h2></div>
-  <div class="vgrid">
+  <div class="vgrid" id="vgrid">
     <figure class="vid rv"><video controls preload="none" playsinline poster="video/alan-amizo_filme_cognikids-video-de-apresentacao-de-produto-98694b.jpg"><source src="video/alan-amizo_filme_cognikids-video-de-apresentacao-de-produto-98694b.mp4" type="video/mp4"></video><figcaption><b>CogniKids</b><span>Vídeo de apresentação de produto</span></figcaption></figure>
     <figure class="vid v rv"><video controls preload="none" playsinline poster="video/alan-amizo_filme_dra-barbara-de-paula-serie-para-redes-01-bb8b86.jpg"><source src="video/alan-amizo_filme_dra-barbara-de-paula-serie-para-redes-01-bb8b86.mp4" type="video/mp4"></video><figcaption><b>Dra. Bárbara de Paula</b><span>Série para redes · 01</span></figcaption></figure>
     <figure class="vid v rv"><video controls preload="none" playsinline poster="video/alan-amizo_filme_dra-barbara-de-paula-serie-para-redes-02-93edb0.jpg"><source src="video/alan-amizo_filme_dra-barbara-de-paula-serie-para-redes-02-93edb0.mp4" type="video/mp4"></video><figcaption><b>Dra. Bárbara de Paula</b><span>Série para redes · 02</span></figcaption></figure>
@@ -615,33 +620,36 @@ footer.site{flex-wrap:wrap;gap:12px;align-items:center}
   const F = "img/full/", T = "img/thumb/";
 
   /* ---------- HERO: stories ---------- */
-  const heroShots = [
-    ["amizo_moda_pre-evento-01.jpg","Moda · Pré-evento","50% 18%"],
-    ["amizo_moda_editorial-01.jpg","Moda · Editorial","50% 22%"],
-    ["amizo_posicionamento_posicionamento-05.jpg","Posicionamento","50% 20%"],
-    ["alan-amizo_cena_as-aias-performance-de-rua-e2c56b.jpg","Arte · Performance","50% 38%"],
-    ["amizo_moda_hfw-01.jpg","Moda · Passarela","50% 22%"],
-    ["amizo_eventos_casamento-03.jpg","Eventos · Casamento","50% 30%"],
-    ["amizo_cena_elixir-01.jpg","Espetáculo · Ópera","50% 40%"],
-    ["amizo_moda_editorial-02.jpg","Moda · Editorial","50% 22%"],
-    ["amizo_cena_quadrilha-01.jpg","Dança · Quadrilha","50% 40%"]
-  ];
+  const FOCO = {"amizo_moda_pre-evento-01":"50% 18%","amizo_moda_editorial-01":"50% 22%","amizo_posicionamento_posicionamento-05":"50% 20%",
+    "alan-amizo_cena_as-aias-performance-de-rua-e2c56b":"50% 38%","amizo_eventos_seminario-01":"50% 30%","amizo_moda_hfw-01":"50% 22%",
+    "amizo_eventos_casamento-03":"50% 30%","amizo_cena_elixir-01":"50% 40%","amizo_moda_editorial-02":"50% 22%","amizo_cena_quadrilha-01":"50% 40%"};
+  // fotos da abertura: vêm do painel (★); esta lista é a reserva se o servidor não responder
+  let heroShots = [
+    ["amizo_moda_pre-evento-01","Moda · Pré-evento"],["amizo_moda_editorial-01","Moda · Editorial"],["amizo_posicionamento_posicionamento-05","Posicionamento"],
+    ["alan-amizo_cena_as-aias-performance-de-rua-e2c56b","Arte · Performance"],["amizo_eventos_seminario-01","Eventos · Dia dos Direitos Humanos"],
+    ["amizo_moda_hfw-01","Moda · Passarela"],["amizo_eventos_casamento-03","Eventos · Casamento"],["amizo_cena_elixir-01","Espetáculo · Ópera"],
+    ["amizo_moda_editorial-02","Moda · Editorial"],["amizo_cena_quadrilha-01","Dança · Quadrilha"]
+  ].map(([id,c]) => [F+id+".jpg", c, FOCO[id] || "50% 25%"]);
   const DUR = 3000; // 3 segundos por foto
   const slides = $("#slides"), bars = $("#bars");
-  heroShots.forEach(([f,c,fp],i) => {
-    const d = document.createElement("div");
-    d.className = "slide"; d.style.setProperty("--fp",fp);
-    d.innerHTML = `<img class="bg" src="${F+f}" alt="" aria-hidden="true"><img class="main" src="${F+f}" alt="${c}">`;
-    const mi = d.querySelector(".main");
-    const mark = () => { if (mi.naturalHeight > mi.naturalWidth) d.classList.add("portrait"); };
-    mi.complete ? mark() : mi.addEventListener("load", mark);
-    slides.appendChild(d);
-    const b = document.createElement("button");
-    b.setAttribute("aria-label",`Ir para foto ${i+1}`);
-    b.innerHTML = "<i><b></b></i>";
-    b.onclick = () => go(i);
-    bars.appendChild(b);
-  });
+  function montarHero(){
+    slides.innerHTML = ""; bars.innerHTML = "";
+    heroShots.forEach(([src,c,fp],i) => {
+      const d = document.createElement("div");
+      d.className = "slide"; d.style.setProperty("--fp",fp);
+      d.innerHTML = `<img class="bg" src="${src}" alt="" aria-hidden="true"><img class="main" src="${src}" alt="${c}">`;
+      const mi = d.querySelector(".main");
+      const mark = () => { if (mi.naturalHeight > mi.naturalWidth) d.classList.add("portrait"); };
+      mi.complete ? mark() : mi.addEventListener("load", mark);
+      slides.appendChild(d);
+      const b = document.createElement("button");
+      b.setAttribute("aria-label",`Ir para foto ${i+1}`);
+      b.innerHTML = "<i><b></b></i>";
+      b.onclick = () => go(i);
+      bars.appendChild(b);
+    });
+  }
+  montarHero();
   let cur = -1, t0 = 0, paused = false, held = false, raf;
   const S = slides.children, B = bars.children;
   function go(i){
@@ -734,19 +742,24 @@ footer.site{flex-wrap:wrap;gap:12px;align-items:center}
   openSvc(0,true);
 
   /* ---------- PORTFÓLIO ---------- */
-  const DATA = [["amizo_posicionamento_posicionamento-01", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-02", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-03", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-04", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-05", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-06", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-07", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-08", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 0], ["amizo_moda_pre-evento-01", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-02", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-03", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-04", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-05", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-06", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-07", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-08", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-09", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_eventos_casamento-01", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-02", "eventos", "Casamento civil", "Cerimônia", 0], ["amizo_eventos_casamento-03", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-04", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-05", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-06", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-07", "eventos", "Casamento civil", "Cerimônia", 0], ["amizo_eventos_casamento-08", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-09", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-10", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_formatura-01", "eventos", "Formatura", "Colação de grau", 1], ["amizo_eventos_formatura-02", "eventos", "Formatura", "Colação de grau", 1], ["amizo_moda_editorial-01", "moda", "Editorial de moda", "Retrato em estúdio", 1], ["amizo_moda_editorial-02", "moda", "Editorial de moda", "Retrato em estúdio", 1], ["amizo_moda_editorial-03", "moda", "Editorial de moda", "Retrato em estúdio", 1], ["amizo_moda_editorial-04", "moda", "Editorial de moda", "Retrato em estúdio", 1], ["amizo_moda_hfw-01", "moda", "Headly Fashion Week", "Passarela", 1], ["amizo_moda_hfw-02", "moda", "Headly Fashion Week", "Passarela", 1], ["amizo_moda_hfw-03", "moda", "Headly Fashion Week", "Passarela", 1], ["amizo_moda_hfw-04", "moda", "Headly Fashion Week", "Passarela", 1], ["amizo_moda_hfw-05", "moda", "Headly Fashion Week", "Passarela", 1], ["amizo_cena_quadrilha-01", "cena", "Quadrilha junina", "Dança", 1], ["amizo_cena_quadrilha-02", "cena", "Quadrilha junina", "Dança", 1], ["amizo_cena_quadrilha-03", "cena", "Quadrilha junina", "Dança", 0], ["amizo_cena_quadrilha-04", "cena", "Quadrilha junina", "Dança", 1], ["amizo_cena_quadrilha-05", "cena", "Quadrilha junina", "Dança", 1], ["amizo_cena_elixir-01", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-02", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-03", "cena", "Elixir do Amor", "Ópera", 0], ["amizo_cena_elixir-04", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-05", "cena", "Elixir do Amor", "Ópera", 0], ["amizo_cena_elixir-06", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-07", "cena", "Elixir do Amor", "Ópera", 0], ["amizo_cena_elixir-08", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-09", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-10", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_eventos_seminario-01", "eventos", "Sementes de Proteção Popular", "Evento institucional", 0], ["amizo_eventos_seminario-02", "eventos", "Sementes de Proteção Popular", "Evento institucional", 1], ["alan-amizo_cena_as-aias-performance-de-rua-e2c56b", "cena", "As Aias", "Performance de rua", 0], ["alan-amizo_gastronomia_smash-gastronomia-979444", "gastronomia", "Smash", "Gastronomia", 1], ["alan-amizo_gastronomia_crispy-gastronomia-ff4d93", "gastronomia", "Crispy", "Gastronomia", 0], ["alan-amizo_gastronomia_torre-gastronomia-81c90f", "gastronomia", "Torre", "Gastronomia", 1], ["alan-amizo_gastronomia_blue-drinks-65b0fc", "gastronomia", "Blue", "Drinks", 1], ["alan-amizo_gastronomia_tinto-produto-1dbe03", "gastronomia", "Tinto", "Produto", 1], ["alan-amizo_gastronomia_tinto-produto-cc0e69", "gastronomia", "Tinto", "Produto", 1]];
-  const CAT = {posicionamento:"Posicionamento",moda:"Moda & looks",eventos:"Eventos",cena:"Espetáculos & arte",gastronomia:"Gastronomia"};
-  const items = DATA.map(([id,c,title,kind,tall]) => ({ f:id+".jpg", cat:CAT[c], title, kind, tall:!!tall }));
-  const cats = ["Todos", ...Object.values(CAT).filter(c => items.some(i => i.cat===c))];
+  // portfólio: vem do painel; esta lista é a reserva se o servidor não responder
+  const DATA = [["amizo_posicionamento_posicionamento-01", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-02", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-03", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-04", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-05", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-06", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-07", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-08", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 0], ["amizo_moda_pre-evento-01", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-02", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-03", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-04", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-05", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-06", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-07", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-08", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-09", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_eventos_casamento-01", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-02", "eventos", "Casamento civil", "Cerimônia", 0], ["amizo_eventos_casamento-03", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-04", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-05", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-06", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-07", "eventos", "Casamento civil", "Cerimônia", 0], ["amizo_eventos_casamento-08", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-09", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-10", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_formatura-01", "eventos", "Formatura", "Colação de grau", 1], ["amizo_eventos_formatura-02", "eventos", "Formatura", "Colação de grau", 1], ["amizo_moda_editorial-01", "moda", "Editorial de moda", "Retrato em estúdio", 1], ["amizo_moda_editorial-02", "moda", "Editorial de moda", "Retrato em estúdio", 1], ["amizo_moda_editorial-03", "moda", "Editorial de moda", "Retrato em estúdio", 1], ["amizo_moda_editorial-04", "moda", "Editorial de moda", "Retrato em estúdio", 1], ["amizo_moda_hfw-01", "moda", "Headly Fashion Week", "Passarela", 1], ["amizo_moda_hfw-02", "moda", "Headly Fashion Week", "Passarela", 1], ["amizo_moda_hfw-03", "moda", "Headly Fashion Week", "Passarela", 1], ["amizo_moda_hfw-04", "moda", "Headly Fashion Week", "Passarela", 1], ["amizo_moda_hfw-05", "moda", "Headly Fashion Week", "Passarela", 1], ["amizo_cena_quadrilha-01", "cena", "Quadrilha junina", "Dança", 1], ["amizo_cena_quadrilha-02", "cena", "Quadrilha junina", "Dança", 1], ["amizo_cena_quadrilha-03", "cena", "Quadrilha junina", "Dança", 0], ["amizo_cena_quadrilha-04", "cena", "Quadrilha junina", "Dança", 1], ["amizo_cena_quadrilha-05", "cena", "Quadrilha junina", "Dança", 1], ["amizo_cena_elixir-01", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-02", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-03", "cena", "Elixir do Amor", "Ópera", 0], ["amizo_cena_elixir-04", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-05", "cena", "Elixir do Amor", "Ópera", 0], ["amizo_cena_elixir-06", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-07", "cena", "Elixir do Amor", "Ópera", 0], ["amizo_cena_elixir-08", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-09", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-10", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_eventos_seminario-01", "eventos", "Dia dos Direitos Humanos", "Homenagens · vereador Fabrício Rosa", 0], ["amizo_eventos_seminario-02", "eventos", "Dia dos Direitos Humanos", "Homenagens · vereador Fabrício Rosa", 1], ["alan-amizo_cena_as-aias-performance-de-rua-e2c56b", "cena", "As Aias", "Performance de rua", 0], ["alan-amizo_gastronomia_smash-gastronomia-979444", "gastronomia", "Smash", "Gastronomia", 1], ["alan-amizo_gastronomia_crispy-gastronomia-ff4d93", "gastronomia", "Crispy", "Gastronomia", 0], ["alan-amizo_gastronomia_torre-gastronomia-81c90f", "gastronomia", "Torre", "Gastronomia", 1], ["alan-amizo_gastronomia_blue-drinks-65b0fc", "gastronomia", "Blue", "Drinks", 1], ["alan-amizo_gastronomia_tinto-produto-1dbe03", "gastronomia", "Tinto", "Produto", 1], ["alan-amizo_gastronomia_tinto-produto-cc0e69", "gastronomia", "Tinto", "Produto", 1], ["amizo_moda_pre-evento-10", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-11", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-12", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_posicionamento_posicionamento-09", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-10", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-11", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-12", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-13", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 1], ["amizo_posicionamento_posicionamento-14", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 0], ["amizo_posicionamento_posicionamento-15", "posicionamento", "Posicionamento profissional", "Retrato corporativo", 0], ["amizo_eventos_casamento-11", "eventos", "Casamento civil", "Cerimônia", 0], ["amizo_eventos_casamento-12", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-13", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-14", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-15", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-16", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-17", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-18", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_casamento-19", "eventos", "Casamento civil", "Cerimônia", 0], ["amizo_eventos_casamento-20", "eventos", "Casamento civil", "Cerimônia", 1], ["amizo_eventos_formatura-03", "eventos", "Formatura", "Colação de grau", 1], ["amizo_moda_hfw-06", "moda", "Headly Fashion Week", "Passarela", 1], ["amizo_cena_quadrilha-06", "cena", "Quadrilha junina", "Dança", 1], ["amizo_cena_quadrilha-07", "cena", "Quadrilha junina", "Dança", 1], ["amizo_cena_quadrilha-08", "cena", "Quadrilha junina", "Dança", 1], ["amizo_cena_quadrilha-09", "cena", "Quadrilha junina", "Dança", 1], ["amizo_cena_elixir-11", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-12", "cena", "Elixir do Amor", "Ópera", 0], ["amizo_cena_elixir-13", "cena", "Elixir do Amor", "Ópera", 0], ["amizo_cena_elixir-14", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-15", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-16", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-17", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-18", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-19", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-20", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-21", "cena", "Elixir do Amor", "Ópera", 0], ["amizo_cena_elixir-22", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-23", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-24", "cena", "Elixir do Amor", "Ópera", 0], ["amizo_cena_elixir-25", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-26", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-27", "cena", "Elixir do Amor", "Ópera", 0], ["amizo_cena_elixir-28", "cena", "Elixir do Amor", "Ópera", 0], ["amizo_cena_elixir-29", "cena", "Elixir do Amor", "Ópera", 0], ["amizo_cena_elixir-30", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-31", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-32", "cena", "Elixir do Amor", "Ópera", 0], ["amizo_cena_elixir-33", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-34", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-35", "cena", "Elixir do Amor", "Ópera", 1], ["amizo_cena_elixir-36", "cena", "Elixir do Amor", "Ópera", 0], ["amizo_cena_aias-01", "cena", "As Aias", "Performance de rua", 0], ["amizo_cena_aias-02", "cena", "As Aias", "Performance de rua", 1], ["amizo_cena_aias-03", "cena", "As Aias", "Performance de rua", 1], ["amizo_eventos_seminario-03", "eventos", "Dia dos Direitos Humanos", "Homenagens · vereador Fabrício Rosa", 0], ["amizo_eventos_seminario-04", "eventos", "Dia dos Direitos Humanos", "Homenagens · vereador Fabrício Rosa", 0], ["amizo_eventos_seminario-05", "eventos", "Dia dos Direitos Humanos", "Homenagens · vereador Fabrício Rosa", 1], ["amizo_moda_pre-evento-13", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-14", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-15", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-16", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-17", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-18", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-19", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-20", "moda", "Pré-evento", "Ensaio do look", 1], ["amizo_moda_pre-evento-21", "moda", "Pré-evento", "Ensaio do look", 1]];
+  let CAT = {posicionamento:"Posicionamento",moda:"Moda & looks",eventos:"Eventos",cena:"Espetáculos & arte",gastronomia:"Gastronomia"};
+  let items = DATA.map(([id,c,title,kind,tall]) => ({ f:F+id+".jpg", t:T+id+".jpg", cat:CAT[c], title, kind, tall:!!tall }));
   let filter = "Todos", shown = 12, view = [];
   const fl = $("#filters");
-  cats.forEach(c => {
-    const b = document.createElement("button");
-    const n = c==="Todos" ? items.length : items.filter(i=>i.cat===c).length;
-    b.innerHTML = `${c}<sup>${n}</sup>`; b.setAttribute("aria-pressed", c===filter);
-    b.onclick = () => { filter = c; shown = 12; [...fl.children].forEach(x=>x.setAttribute("aria-pressed", x===b)); render(); };
-    fl.appendChild(b);
-  });
+  function montarFiltros(){
+    fl.innerHTML = "";
+    if (!["Todos", ...Object.values(CAT)].includes(filter)) filter = "Todos";
+    ["Todos", ...Object.values(CAT).filter(c => items.some(i => i.cat===c))].forEach(c => {
+      const b = document.createElement("button");
+      const n = c==="Todos" ? items.length : items.filter(i=>i.cat===c).length;
+      b.innerHTML = `${c}<sup>${n}</sup>`; b.setAttribute("aria-pressed", c===filter);
+      b.onclick = () => { filter = c; shown = 12; [...fl.children].forEach(x=>x.setAttribute("aria-pressed", x===b)); render(); };
+      fl.appendChild(b);
+    });
+  }
+  montarFiltros();
   const grid = $("#grid");
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} }), {rootMargin:"0px 0px -8% 0px"});
   function render(){
@@ -756,7 +769,7 @@ footer.site{flex-wrap:wrap;gap:12px;align-items:center}
       const a = document.createElement("button");
       a.className = "tile" + (it.tall ? " tall" : (k%7===3 ? " wide" : ""));
       a.setAttribute("aria-label", `Abrir ${it.title}, ${it.cat}`);
-      a.innerHTML = `<img src="${T+it.f}" alt="" loading="lazy"><span class="zoom" aria-hidden="true">⤢</span><span class="cap"><b>${it.title}</b><span>${it.kind}</span></span>`;
+      a.innerHTML = `<img src="${it.t}" alt="" loading="lazy"><span class="zoom" aria-hidden="true">⤢</span><span class="cap"><b>${it.title}</b><span>${it.kind}</span></span>`;
       a.onclick = () => openV(k);
       a.style.transitionDelay = (k%4)*60+"ms";
       grid.appendChild(a); io.observe(a);
@@ -770,7 +783,7 @@ footer.site{flex-wrap:wrap;gap:12px;align-items:center}
   const V = $("#viewer"), vImg = $("#vImg"), strip = $("#strip"); let vi = 0, lastFocus;
   function openV(k){
     lastFocus = document.activeElement; vi = k;
-    strip.innerHTML = view.map((it,j)=>`<button data-j="${j}" aria-label="${it.title}"><img src="${T+it.f}" alt="" loading="lazy"></button>`).join("");
+    strip.innerHTML = view.map((it,j)=>`<button data-j="${j}" aria-label="${it.title}"><img src="${it.t}" alt="" loading="lazy"></button>`).join("");
     strip.onclick = e => { const b = e.target.closest("button"); if (b) setV(+b.dataset.j); };
     V.classList.add("open"); document.body.style.overflow = "hidden"; setV(k); $("#vClose").focus();
   }
@@ -778,13 +791,13 @@ footer.site{flex-wrap:wrap;gap:12px;align-items:center}
   function setV(k, dir=0){
     vi = (k + view.length) % view.length; const it = view[vi];
     vImg.style.opacity = 0;
-    const next = new Image(); next.src = F+it.f;
+    const next = new Image(); next.src = it.f;
     next.onload = () => { vImg.src = next.src; vImg.alt = it.title; vImg.style.transform = ""; vImg.style.opacity = 1; };
     $("#vCount").textContent = `${String(vi+1).padStart(2,"0")} / ${String(view.length).padStart(2,"0")}`;
     $("#vCat").textContent = it.cat; $("#vTitle").textContent = it.title;
     [...strip.children].forEach((b,j)=>b.classList.toggle("on", j===vi));
     strip.children[vi]?.scrollIntoView({block:"nearest",inline:"center",behavior:reduce?"auto":"smooth"});
-    [1,-1].forEach(d => { const p = new Image(); p.src = F+view[(vi+d+view.length)%view.length].f; });
+    [1,-1].forEach(d => { const p = new Image(); p.src = view[(vi+d+view.length)%view.length].f; });
   }
   $("#vClose").onclick = closeV;
   $("#vPrev").onclick = () => setV(vi-1);
@@ -832,8 +845,36 @@ footer.site{flex-wrap:wrap;gap:12px;align-items:center}
     (function f(){ cx+=(tx-cx)*.2; cy+=(ty-cy)*.2; cur$.style.transform=`translate(${cx}px,${cy}px)`; requestAnimationFrame(f); })();
   }
 
-  /* ---------- parceiros cadastrados no painel (anúncios) ---------- */
+  /* ---------- portfólio, abertura e vídeos vindos do painel ---------- */
   const API = (window.AMIZO || {}).API;
+  const escV = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  function videoHTML(v){
+    const cap = `<figcaption><b>${escV(v.title)}</b><span>${escV(v.kind)}</span></figcaption>`, cls = "vid" + (v.vertical ? " v" : "");
+    if (v.origem === "site") return `<figure class="${cls}"><video controls preload="none" playsinline poster="${escV(v.poster)}"><source src="${escV(v.ref)}" type="video/mp4"></video>${cap}</figure>`;
+    if (v.origem === "instagram") return `<figure class="${cls}"><a class="vlink" href="${escV(v.ref)}" target="_blank" rel="noopener">${v.poster ? `<img src="${escV(v.poster)}" alt="">` : ""}<span>▶ Ver no Instagram</span></a>${cap}</figure>`;
+    const src = v.origem === "youtube" ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.ref)}?autoplay=1&rel=0` : `https://drive.google.com/file/d/${encodeURIComponent(v.ref)}/preview`;
+    return `<figure class="${cls}"><button class="vplay" data-src="${escV(src)}" aria-label="Assistir ${escV(v.title)}">${v.poster ? `<img src="${escV(v.poster)}" alt="">` : ""}<span>▶</span></button>${cap}</figure>`;
+  }
+  $("#vgrid").addEventListener("click", e => {
+    const b = e.target.closest(".vplay"); if (!b) return;
+    const f = document.createElement("iframe"); f.src = b.dataset.src; f.allow = "autoplay; fullscreen; picture-in-picture"; f.allowFullscreen = true; f.title = b.getAttribute("aria-label");
+    b.replaceWith(f);
+  });
+  if (API) fetch(API, { method: "POST", body: JSON.stringify({ acao: "portfolio" }) }).then(r => r.json()).then(j => {
+    if (!j.ok) return;
+    if (j.categorias) CAT = j.categorias;
+    if (j.fotos && j.fotos.length){
+      items = j.fotos.map(x => ({ f: x.f, t: x.t, cat: CAT[x.cat] || x.cat, title: x.title, kind: x.kind, tall: x.tall }));
+      shown = Math.max(shown, 12); montarFiltros(); render();
+    }
+    if (j.abertura && j.abertura.length){
+      heroShots = j.abertura.map(x => [x.f, (CAT[x.cat] || x.cat) + " · " + x.title, FOCO[x.id] || "50% 25%"]);
+      montarHero(); cur = -1; go(0);
+    }
+    if (j.videos && j.videos.length) $("#vgrid").innerHTML = j.videos.map(videoHTML).join("");
+  }).catch(() => {});
+
+  /* ---------- parceiros cadastrados no painel (anúncios) ---------- */
   if (API) fetch(API, { method: "POST", body: JSON.stringify({ acao: "parceiros" }) }).then(r => r.json()).then(j => {
     if (!j.ok) return;
     const e = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));

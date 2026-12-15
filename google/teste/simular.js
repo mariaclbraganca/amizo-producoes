@@ -46,7 +46,7 @@ function Folder(name) {
   return f;
 }
 const root = Folder("Meu Drive"); const folders = {};
-const mails = []; const props = {}; let clock = Date.parse("2026-12-15T12:00:00Z");
+const mails = []; const props = {}; const cacheMem = {}; let clock = Date.parse("2026-12-15T12:00:00Z");
 const DONO = "dona@amizo.test";
 
 const G = {
@@ -62,6 +62,7 @@ const G = {
   MailApp: { sendEmail: (m) => mails.push(m) },
   LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
   Session: { getEffectiveUser: () => ({ getEmail: () => DONO }) },
+  CacheService: { getScriptCache: () => ({ get: (k) => cacheMem[k] ?? null, put: (k, v) => { cacheMem[k] = v; }, remove: (k) => { delete cacheMem[k]; } }) },
   ContentService: { MimeType: { JSON: "json" }, createTextOutput: (t) => ({ setMimeType: () => ({ text: t }) }) },
   Utilities: {
     DigestAlgorithm: { SHA_256: "sha256" }, Charset: { UTF_8: "utf8" },
@@ -74,6 +75,7 @@ const G = {
   Date: class extends Date { constructor(...a) { super(...(a.length ? a : [clock])); } static now() { return clock; } },
 };
 const ctx = vm.createContext(G);
+vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "PortfolioInicial.gs"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "COLAR_NO_APPS_SCRIPT.gs"), "utf8"), ctx);
 
 /* ---------- ajudantes ---------- */
@@ -98,7 +100,7 @@ console.log("Instalação");
 check("1ª visita ao link instala sozinho", /Pronto/.test(JSON.parse(ctx.doGet().text).instalado || ""));
 check("2ª visita só responde", JSON.parse(ctx.doGet().text).servico === "Amizo Produções");
 check("instala", /Pronto/.test(ctx.instalar()));
-check("reinstalar não duplica", /Pronto/.test(ctx.instalar()) && root.kids.length === 1 && root.kids[0].kids.length === 6);
+check("reinstalar não duplica", /Pronto/.test(ctx.instalar()) && root.kids.length === 1 && root.kids[0].kids.length === 6 && files[props.PLANILHA_ID].getSheetByName("Portfolio").d.length === 130);
 const ss = files[props.PLANILHA_ID];
 check("abas criadas", ["Pessoas", "Historico", "Ajustes", "sys_codigos", "sys_tickets", "sys_sessoes", "sys_avisos"].every((n) => ss.getSheetByName(n)));
 check("abas sys escondidas", ss.getSheetByName("sys_sessoes").isHidden() && !ss.getSheetByName("Pessoas").isHidden());
@@ -112,7 +114,7 @@ console.log("Planilha antiga se completa sozinha");
   call("precos", {});
   check("aba Perfis recriada", !!ssx.getSheetByName("Perfis"));
   check("linha perfis_equipe recriada", ssx.getSheetByName("Ajustes").d.some((l) => String(l[0]).replace(/^'/, "") === "perfis_equipe"));
-  check("estrutura marcada como atual", props.ESQUEMA === ctx.ESQUEMA || props.ESQUEMA === "4"); }
+  check("estrutura marcada como atual", props.ESQUEMA === "5"); }
 
 console.log("Primeiro acesso (cliente)");
 const cli = "Cliente@Exemplo.com ";
@@ -417,6 +419,41 @@ r = call("verificarCodigo", { email: "cli2@exemplo.com", codigo: ultimoCodigo("c
 check("pelo código entra e desbloqueia", r.ok && r.token);
 check("depois volta a entrar com PIN", call("entrarComPin", { email: "cli2@exemplo.com", pin: "5291" }).ok);
 tokCli2 = call("entrarComPin", { email: "cli2@exemplo.com", pin: "5291" }).token;
+
+console.log("Portfólio pelo painel");
+r = call("portfolio", {});
+check("portfólio inicial com 129 fotos", r.ok && r.fotos.length === 129, r.fotos && r.fotos.length);
+check("abertura na ordem combinada, com o Dia dos Direitos Humanos", r.abertura.length === 10 && r.abertura[4].id === "amizo_eventos_seminario-01" && r.abertura[4].title === "Dia dos Direitos Humanos", r.abertura.map((x) => x.id));
+check("nenhuma das aias com bandeira de partido", !r.fotos.some((x) => /aias-0[4-9]/.test(x.id)) );
+check("4 vídeos iniciais", r.videos.length === 4 && r.videos[1].vertical === true);
+check("cliente não gerencia portfólio", !call("adicionarFoto", { token: tokCli2, categoria: "moda", titulo: "x" }).ok);
+const jpg = Buffer.from("jpeg").toString("base64");
+r = call("adicionarFoto", { token: tokAlan, categoria: "moda", titulo: "Ensaio Júlia", tipo: "Editorial", w: 1333, h: 2000, full: { base64: jpg }, thumb: { base64: jpg }, destaque: true });
+check("equipe adiciona foto pelo painel", r.ok, r);
+const nova = r.id;
+r = call("portfolio", {});
+const nf = r.fotos.find((x) => x.id === nova);
+check("foto nova aparece no site na hora", nf && /drive\.google\.com\/thumbnail\?id=/.test(nf.f) && nf.tall === true);
+check("entra no fim da categoria", r.fotos.filter((x) => x.cat === "moda").pop().id === nova);
+check("foto marcada aparece na abertura", r.abertura.some((x) => x.id === nova));
+check("arquivo público no Drive", root.kids[0].kids.find((k) => k.name === "Portfólio").arquivos.every((a) => a.compartilhado === "ANYONE_WITH_LINK:VIEW"));
+check("sem categoria recusado", !call("adicionarFoto", { token: tokAlan, categoria: "xx", titulo: "a", w: 1, h: 1, full: { base64: jpg }, thumb: { base64: jpg } }).ok);
+check("ocultar foto", call("editarFoto", { token: tokAlan, id: nova, ativo: false }).ok && !call("portfolio", {}).fotos.some((x) => x.id === nova));
+check("oculta continua na gestão", call("portfolioGestao", { token: tokAlan }).fotos.find((x) => x.id === nova).ativo === false);
+call("editarFoto", { token: tokAlan, id: nova, ativo: true });
+const antes = call("portfolio", {}).fotos.map((x) => x.id), k = antes.indexOf(nova);
+call("editarFoto", { token: tokAlan, id: nova, mover: "cima" });
+check("mover para cima troca a ordem", call("portfolio", {}).fotos.map((x) => x.id).indexOf(nova) === k - 1);
+check("tirar da abertura", call("editarFoto", { token: tokAlan, id: nova, destaque: false }).ok && !call("portfolio", {}).abertura.some((x) => x.id === nova));
+check("muda categoria", call("editarFoto", { token: tokAlan, id: nova, categoria: "eventos" }).ok && call("portfolio", {}).fotos.find((x) => x.id === nova).cat === "eventos");
+r = call("adicionarVideo", { token: tokAlan, titulo: "Reels do pré-evento", url: "https://www.youtube.com/shorts/abcdefghijk", vertical: true });
+check("vídeo por link do YouTube", r.ok && call("portfolio", {}).videos.some((v) => v.origem === "youtube" && v.ref === "abcdefghijk"), r);
+check("link do Instagram", call("adicionarVideo", { token: tokAlan, titulo: "Reel", url: "https://www.instagram.com/reel/C1a2b3/" }).ok);
+check("link inválido recusado", !call("adicionarVideo", { token: tokAlan, titulo: "x", url: "https://exemplo.com/v" }).ok);
+r = call("adicionarVideo", { token: tokAlan, titulo: "Bastidores", arquivo: { tipo: "video/mp4", base64: Buffer.from("mp4").toString("base64") }, capa: { base64: jpg } });
+check("vídeo por arquivo vai para o Drive", r.ok && call("portfolio", {}).videos.find((v) => v.id === r.id).origem === "drive");
+check("ocultar vídeo", call("editarVideo", { token: tokAlan, id: r.id, ativo: false }).ok && !call("portfolio", {}).videos.some((v) => v.id === r.id));
+check("histórico: quem adicionou", db("Historico").some((l) => l[1] === "Alan" && l[2] === "adicionou foto"));
 
 console.log("Parceiros");
 check("lista pública vazia", call("parceiros", {}).parceiros.length === 0);

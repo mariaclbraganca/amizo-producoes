@@ -64,6 +64,15 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
 .pixbox{display:grid;gap:6px;padding:12px;border-radius:12px;border:1px dashed rgba(212,175,100,.45)}
 .pixbox code{font:500 .9rem var(--mono);word-break:break-all;color:var(--ouro2)}
 .item.novo{outline:2px solid var(--ouro)}
+.pfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pf{position:relative;border-radius:12px;overflow:hidden;background:#1C1814;border:1px solid rgba(242,236,225,.1)}
+.pf.off{opacity:.45}
+.pf img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.pf .bar2{display:flex;gap:4px;padding:6px;flex-wrap:wrap}
+.pf .bar2 button,.pf .bar2 select{flex:1;min-height:34px;min-width:34px;border-radius:8px;border:1px solid rgba(242,236,225,.15);background:#14100C;color:#F2ECE1;font-size:.8rem}
+.pf .bar2 button[aria-pressed="true"]{background:#D4AF64;color:#14100C}
+.pf .tt{padding:6px 8px 0;font-size:.78rem;color:#BDB4A6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf .star{position:absolute;top:6px;left:6px;padding:2px 8px;border-radius:99px;background:#D4AF64;color:#14100C;font-size:.72rem;font-weight:700}
 .av div.pix{border-left:3px solid var(--ouro)}
 .mods{list-style:none;padding:0;display:grid;gap:10px;margin-top:12px}
 .mods li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 14px;border-radius:12px;background:rgba(242,236,225,.03)}
@@ -210,6 +219,7 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
       <button role="tab" aria-selected="false" data-t="tEns">Ensaios</button>
       <button role="tab" aria-selected="false" data-t="tPrecos">Preços</button>
       <button role="tab" aria-selected="false" data-t="tParc">Parceiros</button>
+      <button role="tab" aria-selected="false" data-t="tPort">Portfólio</button>
       <button role="tab" aria-selected="false" data-t="tAvisos">Avisos</button>
       <button role="tab" aria-selected="false" data-t="tPessoas" id="tabPessoas">Pessoas</button>
       <button role="tab" aria-selected="false" data-t="tMais">Integrações</button>
@@ -314,6 +324,47 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
       <section class="card"><span class="mono gold">// parceiros</span><div class="lista" id="parcLista"></div></section>
     </section>
 
+    <section id="tPort" class="tab" hidden>
+      <section class="card">
+        <span class="mono gold">// adicionar fotos</span>
+        <p class="muted" style="font-size:.88rem;margin:6px 0 14px">Escolha uma ou várias fotos do celular ou do computador. O app reduz o tamanho, coloca a marca © AMIZO PRODUÇÕES e publica no site.</p>
+        <label class="drop" id="pfDrop"><input type="file" id="pfArq" accept="image/*" multiple hidden><span class="ic">⇪</span><b id="pfDropT">Escolher fotos</b><small id="pfDropS">JPG ou PNG, quantas quiser</small></label>
+        <div class="grid2" style="margin-top:14px">
+          <div class="field"><label for="pfCat">Categoria</label><select class="in" id="pfCat"></select></div>
+          <div class="field"><label for="pfTit">Título (nome do ensaio ou evento)</label><input class="in" id="pfTit" placeholder="Ex.: Ensaio Júlia, Casamento Ana e Leo"></div>
+          <div class="field"><label for="pfTipo">Detalhe (opcional)</label><input class="in" id="pfTipo" placeholder="Ex.: Pré-evento, Cerimônia"></div>
+          <div class="field"><span class="lbl">Abertura do site</span><label class="chk"><input type="checkbox" id="pfDest"><span><b>Mostrar na abertura</b><small>As fotos que passam no topo</small></span></label></div>
+        </div>
+        <button class="btn btn-gold" id="bPf">Publicar fotos</button>
+        <p class="msg" id="mPf" role="status"></p>
+      </section>
+
+      <section class="card">
+        <span class="mono gold">// adicionar vídeo</span>
+        <div class="grid2" style="margin-top:12px">
+          <div class="field" style="grid-column:1/-1"><label for="vdUrl">Link do YouTube, do Instagram ou do Google Drive</label><input class="in" id="vdUrl" placeholder="https://…"></div>
+          <div class="field" style="grid-column:1/-1"><label for="vdArq">Ou envie o arquivo (até 25 MB)</label><input class="in" id="vdArq" type="file" accept="video/mp4,video/quicktime,video/webm"></div>
+          <div class="field"><label for="vdTit">Título</label><input class="in" id="vdTit" placeholder="Ex.: Reels do pré-evento"></div>
+          <div class="field"><label for="vdDesc">Descrição</label><input class="in" id="vdDesc" placeholder="Ex.: Série para redes · 01"></div>
+          <div class="field"><span class="lbl">Formato</span><label class="chk"><input type="checkbox" id="vdVert" checked><span><b>Vertical</b><small>Reels e stories</small></span></label></div>
+        </div>
+        <button class="btn btn-gold" id="bVd">Publicar vídeo</button>
+        <p class="msg" id="mVd" role="status"></p>
+      </section>
+
+      <section class="card">
+        <span class="mono gold">// fotos no site</span>
+        <div class="chips" id="pfFiltro" style="margin-top:10px"></div>
+        <label class="chk" style="margin:6px 0 12px"><input type="checkbox" id="pfOcultas"><span><b>Mostrar também as ocultas</b></span></label>
+        <div class="pfgrid" id="pfLista"></div>
+        <button class="btn btn-ghost" id="pfMais" hidden>Ver mais</button>
+      </section>
+      <section class="card">
+        <span class="mono gold">// vídeos no site</span>
+        <div class="lista" id="vdLista"></div>
+      </section>
+    </section>
+
     <section id="tAvisos" class="tab" hidden>
       <div class="chips" id="fAvisos">
         <button data-f="" aria-pressed="true">Todos</button><button data-f="pix" aria-pressed="false">Pix</button>
@@ -352,7 +403,8 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
           <li><b>Parceiros</b><span>estúdios e maquiadoras com cupom, no site e no orçamento</span><i class="pill ok">pronto</i></li>
           <li><b>Reservas e agenda</b><span>datas, horários e contratos</span><i class="pill">em breve</i></li>
           <li><b>Briefings</b><span>perguntas de cada tipo de ensaio e as respostas</span><i class="pill">em breve</i></li>
-          <li><b>Fotos e vídeos</b><span>pôr e tirar do portfólio; entregas no portal</span><i class="pill">em breve</i></li>
+          <li><b>Portfólio e vídeos</b><span>pôr, tirar, ordenar e escolher a abertura</span><i class="pill ok">pronto</i></li>
+          <li><b>Entrega das fotos no portal</b><span>fotos de cada cliente, liberadas após o pagamento</span><i class="pill">em breve</i></li>
           <li><b>Avisos no celular</b><span>notificação no app, além do e-mail</span><i class="pill">em breve</i></li>
         </ul>
       </section>
@@ -551,6 +603,7 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
     if (id === "tEns") carregarEns();
     if (id === "tPrecos") carregarPrecos();
     if (id === "tParc") carregarParc();
+    if (id === "tPort") carregarPort();
   }
   $(".ptabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) aba(b.dataset.t); });
   document.querySelectorAll("[data-ir]").forEach(k => k.onclick = () => {
@@ -699,6 +752,102 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
       oferta: $("#paOferta").value, anuncio_home: $("#paHome").checked, logoArquivo });
     if (!r.ok) return msg("mParc", r.erro);
     toast("Parceiro salvo. Já aparece no site."); formParc(null); carregarParc();
+  });
+
+  /* ---------- portfólio ---------- */
+  let PF = { fotos: [], videos: [], categorias: {} }, pfFiltro = "", pfMostrar = 24;
+  async function carregarPort(){
+    const r = await api("portfolioGestao"); if (!r.ok) return; PF = r;
+    if (!$("#pfCat").options.length) $("#pfCat").innerHTML = Object.entries(r.categorias).map(([k,v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+    $("#pfFiltro").innerHTML = [["","Todas"], ...Object.entries(r.categorias)].map(([k,v]) => `<button data-f="${k}" aria-pressed="${k===pfFiltro}">${esc(v)}</button>`).join("");
+    desenharPort(); desenharVideos();
+  }
+  function desenharPort(){
+    const ocultas = $("#pfOcultas").checked;
+    const l = PF.fotos.filter(x => (!pfFiltro || x.cat === pfFiltro) && (ocultas || x.ativo));
+    const opts = id => Object.entries(PF.categorias).map(([k,v]) => `<option value="${k}" ${k===id?"selected":""}>${esc(v)}</option>`).join("");
+    $("#pfLista").innerHTML = l.slice(0, pfMostrar).map(x => `<div class="pf${x.ativo ? "" : " off"}">${x.destaque ? '<span class="star">★ abertura</span>' : ""}<img src="${esc(x.t)}" alt="" loading="lazy"><p class="tt">${esc(x.title)}</p>
+      <div class="bar2"><button data-a="dest" data-id="${esc(x.id)}" aria-pressed="${!!x.destaque}" title="Mostrar na abertura">★</button><button data-a="cima" data-id="${esc(x.id)}" title="Subir">↑</button><button data-a="baixo" data-id="${esc(x.id)}" title="Descer">↓</button><button data-a="vis" data-id="${esc(x.id)}">${x.ativo ? "Ocultar" : "Mostrar"}</button>
+      <select data-a="cat" data-id="${esc(x.id)}" aria-label="Categoria">${opts(x.cat)}</select></div></div>`).join("") || '<p class="muted">Nenhuma foto aqui.</p>';
+    $("#pfMais").hidden = l.length <= pfMostrar;
+  }
+  function desenharVideos(){
+    $("#vdLista").innerHTML = PF.videos.map(v => `<div class="item"><div><b>${esc(v.title)}</b> ${v.ativo ? "" : '<span class="pill">oculto</span>'}<br><small>${esc(v.kind)} · ${esc(v.origem)}${v.vertical ? " · vertical" : ""}</small></div><div></div>
+      <div class="acts"><button class="btn btn-ghost" data-va="cima" data-id="${esc(v.id)}">↑</button><button class="btn btn-ghost" data-va="baixo" data-id="${esc(v.id)}">↓</button><button class="btn btn-ghost" data-va="vis" data-id="${esc(v.id)}" data-v="${v.ativo ? 0 : 1}">${v.ativo ? "Ocultar" : "Mostrar"}</button></div></div>`).join("") || '<p class="muted">Nenhum vídeo.</p>';
+  }
+  $("#pfFiltro").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; pfFiltro = b.dataset.f; pfMostrar = 24; [...$("#pfFiltro").children].forEach(x => x.setAttribute("aria-pressed", x === b)); desenharPort(); });
+  $("#pfOcultas").onchange = desenharPort;
+  $("#pfMais").onclick = () => { pfMostrar += 24; desenharPort(); };
+  async function acaoFoto(id, dados){ const r = await api("editarFoto", Object.assign({ id }, dados)); if (!r.ok) toast(r.erro); await carregarPort(); }
+  $("#pfLista").addEventListener("click", e => {
+    const b = e.target.closest("button[data-a]"); if (!b) return;
+    const x = PF.fotos.find(f => f.id === b.dataset.id);
+    if (b.dataset.a === "dest") acaoFoto(x.id, { destaque: !x.destaque });
+    if (b.dataset.a === "cima" || b.dataset.a === "baixo") acaoFoto(x.id, { mover: b.dataset.a });
+    if (b.dataset.a === "vis") acaoFoto(x.id, { ativo: !x.ativo });
+  });
+  $("#pfLista").addEventListener("change", e => { const s2 = e.target.closest("select[data-a=cat]"); if (s2) acaoFoto(s2.dataset.id, { categoria: s2.value }); });
+  $("#vdLista").addEventListener("click", async e => {
+    const b = e.target.closest("[data-va]"); if (!b) return;
+    const d = b.dataset.va === "vis" ? { ativo: b.dataset.v === "1" } : { mover: b.dataset.va };
+    const r = await api("editarVideo", Object.assign({ id: b.dataset.id }, d)); if (!r.ok) toast(r.erro); carregarPort();
+  });
+  $("#pfArq").onchange = () => { const n = $("#pfArq").files.length; $("#pfDropT").textContent = n ? n + (n > 1 ? " fotos escolhidas" : " foto escolhida") : "Escolher fotos"; $("#pfDrop").classList.toggle("done", !!n); };
+
+  // reduz a foto e aplica a marca © no próprio aparelho
+  const MARCA = "©  " + [..."AMIZO PRODUÇÕES"].join(" ");
+  async function renderJpeg(bmp, lado, q){
+    const k = Math.min(1, lado / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const g = c.getContext("2d"); g.drawImage(bmp, 0, 0, c.width, c.height);
+    const t = Math.max(12, Math.round(Math.min(c.width, c.height) * 0.022)), m = Math.round(Math.min(c.width, c.height) * 0.035);
+    g.font = `600 ${t}px Bahnschrift, Arial, sans-serif`; g.textAlign = "right"; g.textBaseline = "bottom";
+    g.fillStyle = "rgba(0,0,0,.35)"; g.fillText(MARCA, c.width - m + 1, c.height - m + 1);
+    g.fillStyle = "rgba(255,255,255,.72)"; g.fillText(MARCA, c.width - m, c.height - m);
+    const blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", q));
+    const b64 = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1]); fr.onerror = no; fr.readAsDataURL(blob); });
+    return { base64: b64, w: c.width, h: c.height };
+  }
+  $("#bPf").onclick = e => enviar(e.target, async () => {
+    const fs = [...$("#pfArq").files];
+    if (!fs.length) return msg("mPf", "Escolha as fotos primeiro.");
+    if (!$("#pfTit").value.trim()) return msg("mPf", "Dê um título (nome do ensaio ou evento).");
+    let ok = 0;
+    for (const [i, f] of fs.entries()){
+      msg("mPf", `Enviando ${i + 1} de ${fs.length}…`, true);
+      try {
+        const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
+        const full = await renderJpeg(bmp, 2000, 0.84), thumb = await renderJpeg(bmp, 900, 0.8);
+        const r = await api("adicionarFoto", { categoria: $("#pfCat").value, titulo: $("#pfTit").value, tipo: $("#pfTipo").value, w: full.w, h: full.h,
+          full: { base64: full.base64 }, thumb: { base64: thumb.base64 }, destaque: $("#pfDest").checked });
+        if (r.ok) ok++; else toast(r.erro);
+      } catch (err) { toast("Não consegui ler " + f.name); }
+    }
+    msg("mPf", `${ok} de ${fs.length} foto(s) publicada(s). Já aparecem no site.`, ok > 0);
+    $("#pfArq").value = ""; $("#pfArq").onchange(); carregarPort();
+  });
+  $("#bVd").onclick = e => enviar(e.target, async () => {
+    const url = $("#vdUrl").value.trim(), f = $("#vdArq").files[0];
+    if (!url && !f) return msg("mVd", "Cole um link ou escolha o arquivo do vídeo.");
+    const dados = { titulo: $("#vdTit").value, descricao: $("#vdDesc").value, vertical: $("#vdVert").checked };
+    if (url) dados.url = url;
+    else {
+      if (f.size > 25 * 1024 * 1024) return msg("mVd", "O arquivo tem mais de 25 MB. Publique no YouTube ou no Instagram e cole o link.");
+      msg("mVd", "Preparando o vídeo…", true);
+      const b64 = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1]); fr.onerror = no; fr.readAsDataURL(f); });
+      dados.arquivo = { tipo: f.type || "video/mp4", base64: b64 };
+      try { // capa: um quadro do começo do vídeo
+        const v = document.createElement("video"); v.muted = true; v.src = URL.createObjectURL(f);
+        await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; });
+        v.currentTime = Math.min(1, v.duration / 2 || 0); await new Promise(ok => v.onseeked = ok);
+        dados.capa = await renderJpeg(v.videoWidth ? await createImageBitmap(v) : null, 900, 0.8);
+      } catch (err) {}
+      msg("mVd", "Enviando o vídeo… pode levar um minuto.", true);
+    }
+    const r = await api("adicionarVideo", dados);
+    if (!r.ok) return msg("mVd", r.erro);
+    msg("mVd", "Vídeo publicado. Já aparece no site.", true);
+    ["#vdUrl","#vdTit","#vdDesc"].forEach(i => $(i).value = ""); $("#vdArq").value = ""; carregarPort();
   });
 
   async function carregarPessoas(){

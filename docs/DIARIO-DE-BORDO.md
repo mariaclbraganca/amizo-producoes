@@ -81,6 +81,12 @@ Custo mensal de tudo isso: **zero**. Domínio próprio (.com.br) é opcional, ce
   - depois, basta o e-mail e o PIN;
   - na conta oficial, o app pergunta **"Quem é você?"** e cada pessoa digita o próprio PIN;
   - 5 PINs errados bloqueiam a entrada por PIN, e a pessoa volta a entrar pelo código no e-mail.
+- **Portfólio e vídeos pelo painel** (aba **Portfólio**):
+  - fotos enviadas do celular ou do computador, várias de uma vez, com a marca © aplicada no próprio aparelho, e publicadas no Drive;
+  - categoria, ordem, ocultar e ★ para escolher as fotos da abertura;
+  - vídeos por arquivo (até 25 MB) ou por link do YouTube, do Instagram ou do Drive.
+- **Portfólio completo do 2026**: **122 fotos**. Ficaram de fora as 4 das aias com bandeira de partido e as 2 fotos da Alanna, que são do "Quem dirige". O total no site é de 129 fotos, contando as 6 de gastronomia e a das aias que já estava no site.
+- **Dia dos Direitos Humanos** (homenagens, promovido pelo vereador Fabrício Rosa): era "Sementes de Proteção Popular", ganhou o título certo e entrou na abertura.
 
 ---
 
@@ -115,7 +121,7 @@ Celular / navegador          Cloudflare Pages (ACCA)            Google (conta of
 Pastas do projeto:
 - `app/`: o site e o app publicados.
 - `google/COLAR_NO_APPS_SCRIPT.gs`: o servidor inteiro.
-- `google/teste/simular.js`: simula o Google e roda **180 checagens**.
+- `google/teste/simular.js`: simula o Google e roda **202 checagens**.
 - `google/segredos/`: as chaves Pix, que só vão para o Google e **nunca** para o GitHub.
 - `ferramentas/publicar.py`: publica o site.
 - `ferramentas/atualizar_servidor.sh`: roda os testes e atualiza o servidor, sem mudar o endereço.
@@ -128,6 +134,7 @@ Pastas do projeto:
 | Tarefa | Como |
 |---|---|
 | Mudar preços, combustível ou cupons | Painel › **Preços** › Salvar. O site muda na hora. |
+| Pôr ou tirar fotos e vídeos | Painel › **Portfólio**. ★ coloca a foto na abertura; ↑ ↓ mudam a ordem; Ocultar tira do site sem apagar. |
 | Cadastrar um parceiro | Painel › **Parceiros**. Aparece no site na hora. "Tirar do site" desliga sem apagar. |
 | Aprovar um Pix | Painel › **Pix** › Ver comprovante › conferir no banco › **Aprovar** ou **Recusar** (com o motivo). |
 | Lançar ganho, investimento ou despesa | Painel › **Financeiro** › Novo lançamento. Um lançamento errado é **anulado**, nunca apagado. |
@@ -136,7 +143,7 @@ Pastas do projeto:
 | Entrar | E-mail › PIN (na conta oficial: escolher quem é › PIN). Só o primeiro acesso pede o código no e-mail. |
 | Esqueci o PIN | Tela de entrar › "Esqueci o PIN" › código no e-mail › PIN novo. A equipe recebe um aviso. |
 | Publicar uma mudança no site | (técnico) `python ferramentas/publicar.py` |
-| Atualizar o servidor | (técnico) `sh ferramentas/atualizar_servidor.sh "descrição"`. Só publica se as 180 checagens passarem. |
+| Atualizar o servidor | (técnico) `sh ferramentas/atualizar_servidor.sh "descrição"`. Só publica se as 202 checagens passarem. |
 | Mudar a estrutura da planilha | (técnico) aumentar `ESQUEMA` no servidor: a planilha se completa sozinha, sem apagar nada. |
 
 ---
@@ -168,7 +175,6 @@ Pastas do projeto:
 
 ## 8. Pendências
 
-1. **Portfólio e vídeos pelo painel**: adicionar e tirar fotos e vídeos pelo celular e pelo computador.
 2. **Briefings personalizáveis** por tipo de ensaio.
 3. **Avisos no celular** (notificação do app), além do e-mail.
 4. **Portal da cliente com as fotos de verdade**: entrega, liberação após o pagamento e compra de extras.

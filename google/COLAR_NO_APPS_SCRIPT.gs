@@ -29,7 +29,7 @@
  */
 
 // Versão da estrutura da planilha. Ao mudar abas/colunas, aumente: o servidor completa a planilha sozinho (sem apagar nada).
-const ESQUEMA = '4';
+const ESQUEMA = '5';
 
 const CFG = {
   PASTA: 'Amizo Produções — Sistema',
@@ -54,6 +54,8 @@ const ABAS = {
   sys_tickets: ['ticket_hash', 'email', 'motivo', 'expira'],
   sys_sessoes: ['token_hash', 'pessoa_id', 'criada', 'expira', 'pin_ok_ate', 'ativa', 'perfil_id'],
   Perfis:      ['id', 'nome', 'pin_hash', 'pin_sal', 'pin_erros', 'ativo', 'criado'],
+  Portfolio:   ['id', 'origem', 'categoria', 'titulo', 'tipo', 'full', 'thumb', 'w', 'h', 'ordem', 'ativo', 'destaque', 'criado', 'por'],
+  Videos:      ['id', 'origem', 'ref', 'poster', 'titulo', 'descricao', 'vertical', 'ordem', 'ativo', 'criado', 'por'],
   sys_avisos:  ['id', 'para', 'tipo', 'titulo', 'texto', 'criado', 'lido', 'ref'],
   Precos:      ['chave', 'valor', 'rotulo'],
   Ensaios:     ['id', 'cliente_id', 'cliente', 'email', 'tipo', 'entrega', 'horas', 'data', 'hora', 'cep', 'endereco', 'km',
@@ -166,6 +168,7 @@ function instalar() {
   if (pad2 && fin.getSheets().length > 1) fin.deleteSheet(pad2);
 
   props.setProperty('ESQUEMA', ESQUEMA);
+  semearPortfolio();
   registrar('instalação', 'instalar', 'estrutura ' + ESQUEMA);
   return 'Pronto: pasta "' + CFG.PASTA + '", planilha "' + CFG.PLANILHA + '" e planilha "' + CFG.FINANCEIRO + '" criadas no seu Drive.';
 }
@@ -206,6 +209,12 @@ const ACOES = {
   parceiros:       ['publico', parceirosPublicos],
   parceirosGestao: ['equipe', parceirosGestao],
   salvarParceiro:  ['admin', salvarParceiro],
+  portfolio:       ['publico', portfolioPublico],
+  portfolioGestao: ['equipe', portfolioGestao],
+  adicionarFoto:   ['equipe', adicionarFoto],
+  editarFoto:      ['equipe', editarFoto],
+  adicionarVideo:  ['equipe', adicionarVideo],
+  editarVideo:     ['equipe', editarVideo],
 };
 
 function atualizarEstrutura() {
@@ -1119,4 +1128,145 @@ function salvarParceiro(req, ctx) {
   registrar(quem(ctx), 'cadastrou parceiro', empresa + (cupom ? ' · ' + cupom + ' ' + pct + '%' : ''));
   aviso('equipe', 'Novo parceiro', empresa + ' (' + (TIPOS_PARCEIRO[tipo]) + ') já aparece no site.', 'parceiro', id);
   return { ok: true, id: id };
+}
+
+/* =========================== PORTFÓLIO E VÍDEOS (gerenciados pelo painel) =========================== */
+
+const CATEGORIAS = { posicionamento: 'Posicionamento', moda: 'Moda & looks', eventos: 'Eventos', cena: 'Espetáculos & arte', gastronomia: 'Gastronomia' };
+
+function semearPortfolio() {
+  if (typeof PORTFOLIO_INICIAL === 'undefined' || linhas('Portfolio').length) return;
+  const sh = aba('Portfolio'), cab = ABAS.Portfolio, agoraIso = new Date().toISOString();
+  const ordemHero = typeof ABERTURA_INICIAL !== 'undefined' ? ABERTURA_INICIAL : [];
+  const fotos = PORTFOLIO_INICIAL.map(function (x, i) {
+    const o = { id: x[0], origem: 'site', categoria: x[1], titulo: x[2], tipo: x[3], full: 'img/full/' + x[0] + '.jpg', thumb: 'img/thumb/' + x[0] + '.jpg',
+      w: x[4], h: x[5], ordem: (i + 1) * 10, ativo: '1', destaque: x[6] ? String(ordemHero.indexOf(x[0]) + 1 || 1) : '0', criado: agoraIso, por: 'site' };
+    return cab.map(function (k) { return seguro(o[k]); });
+  });
+  sh.getRange(2, 1, fotos.length, cab.length).setValues(fotos);
+  if (typeof VIDEOS_INICIAIS !== 'undefined' && !linhas('Videos').length) VIDEOS_INICIAIS.forEach(function (v, i) {
+    inserir('Videos', { id: v[0], origem: 'site', ref: 'video/' + v[0] + '.mp4', poster: 'video/' + v[0] + '.jpg', titulo: v[1], descricao: v[2],
+      vertical: v[3] ? '1' : '0', ordem: (i + 1) * 10, ativo: '1', criado: agoraIso, por: 'site' });
+  });
+  limparCachePortfolio();
+}
+
+function fotoPublica(x) {
+  return { id: x.id, f: x.full, t: x.thumb, cat: x.categoria, title: x.titulo, kind: x.tipo, tall: Number(x.h) > Number(x.w), destaque: Number(x.destaque) || 0 };
+}
+function videoPublico(v) {
+  return { id: v.id, origem: v.origem, ref: v.ref, poster: v.poster, title: v.titulo, kind: v.descricao, vertical: v.vertical === '1' };
+}
+const porOrdem = function (a, b) { return Number(a.ordem) - Number(b.ordem); };
+
+function portfolioPublico() {
+  const cache = CacheService.getScriptCache(), salvo = cache.get('portfolio');
+  if (salvo) return JSON.parse(salvo);
+  const fotos = linhas('Portfolio').filter(function (x) { return x.ativo === '1'; }).sort(porOrdem).map(fotoPublica);
+  const res = { ok: true, categorias: CATEGORIAS, fotos: fotos,
+    abertura: fotos.filter(function (x) { return x.destaque; }).sort(function (a, b) { return a.destaque - b.destaque; }),
+    videos: linhas('Videos').filter(function (v) { return v.ativo === '1'; }).sort(porOrdem).map(videoPublico) };
+  try { cache.put('portfolio', JSON.stringify(res), 300); } catch (e) {}
+  return res;
+}
+function limparCachePortfolio() { try { CacheService.getScriptCache().remove('portfolio'); } catch (e) {} }
+
+function portfolioGestao() {
+  return { ok: true, categorias: CATEGORIAS,
+    fotos: linhas('Portfolio').sort(porOrdem).map(function (x) { return Object.assign(fotoPublica(x), { ativo: x.ativo === '1', origem: x.origem, por: x.por }); }),
+    videos: linhas('Videos').sort(porOrdem).map(function (v) { return Object.assign(videoPublico(v), { ativo: v.ativo === '1', por: v.por }); }) };
+}
+
+function arquivoPublico(b64, mime, nome, limiteMB) {
+  const bytes = Utilities.base64Decode(String(b64 || ''));
+  if (!bytes.length) falha('Arquivo vazio.');
+  if (bytes.length > limiteMB * 1024 * 1024) falha('O arquivo precisa ter até ' + limiteMB + ' MB.');
+  const f = subpasta('Portfólio').createFile(Utilities.newBlob(bytes, mime, nome));
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); // aparece no site
+  return f;
+}
+
+function adicionarFoto(req, ctx) {
+  const cat = CATEGORIAS[req.categoria] ? req.categoria : falha('Escolha a categoria.');
+  const titulo = limpo(req.titulo, 80) || falha('Dê um título à foto (ex.: nome do ensaio).');
+  const w = Math.round(Number(req.w)), h = Math.round(Number(req.h));
+  if (!(w > 0 && h > 0)) falha('Foto inválida.');
+  const id = 'F' + Utilities.getUuid().slice(0, 8).toUpperCase();
+  const full = arquivoPublico((req.full || {}).base64, 'image/jpeg', id + '.jpg', 8);
+  const thumb = arquivoPublico((req.thumb || {}).base64, 'image/jpeg', id + '-t.jpg', 3);
+  const mesma = linhas('Portfolio').filter(function (x) { return x.categoria === cat; });
+  const ordem = mesma.length ? Math.max.apply(null, mesma.map(function (x) { return Number(x.ordem); })) + 1 : linhas('Portfolio').length * 10 + 10;
+  inserir('Portfolio', { id: id, origem: 'drive', categoria: cat, titulo: titulo, tipo: limpo(req.tipo, 80), w: w, h: h, ordem: ordem, ativo: '1',
+    full: 'https://drive.google.com/thumbnail?id=' + full.getId() + '&sz=w2000', thumb: 'https://drive.google.com/thumbnail?id=' + thumb.getId() + '&sz=w900',
+    destaque: req.destaque ? String(proximoDestaque()) : '0', criado: new Date().toISOString(), por: quem(ctx) });
+  limparCachePortfolio();
+  registrar(quem(ctx), 'adicionou foto', titulo + ' · ' + cat);
+  return { ok: true, id: id };
+}
+
+function proximoDestaque() {
+  return linhas('Portfolio').reduce(function (m, x) { return Math.max(m, Number(x.destaque) || 0); }, 0) + 1;
+}
+
+function editarFoto(req, ctx) {
+  const x = acharPor('Portfolio', 'id', String(req.id || ''));
+  if (!x) falha('Foto não encontrada.');
+  const mud = {};
+  if (req.categoria !== undefined) mud.categoria = CATEGORIAS[req.categoria] ? req.categoria : falha('Categoria inválida.');
+  if (req.titulo !== undefined) mud.titulo = limpo(req.titulo, 80) || falha('Título vazio.');
+  if (req.tipo !== undefined) mud.tipo = limpo(req.tipo, 80);
+  if (req.ativo !== undefined) mud.ativo = req.ativo ? '1' : '0';
+  if (req.destaque !== undefined) mud.destaque = req.destaque ? String(proximoDestaque()) : '0';
+  if (req.mover === 'cima' || req.mover === 'baixo') {
+    const lista = linhas('Portfolio').sort(porOrdem), i = lista.findIndex(function (y) { return y.id === x.id; });
+    const j = req.mover === 'cima' ? i - 1 : i + 1;
+    if (j >= 0 && j < lista.length) { atualizar('Portfolio', lista[j]._linha, { ordem: x.ordem }); mud.ordem = lista[j].ordem; }
+  }
+  atualizar('Portfolio', x._linha, mud);
+  limparCachePortfolio();
+  registrar(quem(ctx), 'editou foto', x.titulo + ' ' + JSON.stringify(mud));
+  return { ok: true };
+}
+
+function adicionarVideo(req, ctx) {
+  const titulo = limpo(req.titulo, 80) || falha('Dê um título ao vídeo.');
+  let origem, ref, poster = '';
+  const url = String(req.url || '').trim();
+  if (url) {
+    let m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/);
+    if (m) { origem = 'youtube'; ref = m[1]; poster = 'https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg'; }
+    else if ((m = url.match(/^https:\/\/(www\.)?instagram\.com\/(reel|p|tv)\/[\w-]+/))) { origem = 'instagram'; ref = m[0] + '/'; }
+    else if ((m = url.match(/drive\.google\.com\/file\/d\/([\w-]+)/))) { origem = 'drive'; ref = m[1]; }
+    else falha('Cole um link do YouTube, do Instagram ou do Google Drive.');
+  } else {
+    const arq = req.arquivo || {};
+    if (!/^video\/(mp4|quicktime|webm)$/.test(arq.tipo || '')) falha('Envie um vídeo MP4 ou MOV, ou cole um link.');
+    const f = arquivoPublico(arq.base64, arq.tipo, 'video-' + Utilities.getUuid().slice(0, 6) + (arq.tipo === 'video/mp4' ? '.mp4' : '.mov'), 25);
+    origem = 'drive'; ref = f.getId();
+    if (req.capa && req.capa.base64) poster = 'https://drive.google.com/thumbnail?id=' + arquivoPublico(req.capa.base64, 'image/jpeg', 'capa-' + f.getId() + '.jpg', 3).getId() + '&sz=w900';
+  }
+  const id = 'V' + Utilities.getUuid().slice(0, 8).toUpperCase();
+  inserir('Videos', { id: id, origem: origem, ref: ref, poster: poster, titulo: titulo, descricao: limpo(req.descricao, 120), vertical: req.vertical ? '1' : '0',
+    ordem: linhas('Videos').length * 10 + 10, ativo: '1', criado: new Date().toISOString(), por: quem(ctx) });
+  limparCachePortfolio();
+  registrar(quem(ctx), 'adicionou vídeo', titulo + ' · ' + origem);
+  return { ok: true, id: id };
+}
+
+function editarVideo(req, ctx) {
+  const v = acharPor('Videos', 'id', String(req.id || ''));
+  if (!v) falha('Vídeo não encontrado.');
+  const mud = {};
+  if (req.titulo !== undefined) mud.titulo = limpo(req.titulo, 80) || falha('Título vazio.');
+  if (req.descricao !== undefined) mud.descricao = limpo(req.descricao, 120);
+  if (req.ativo !== undefined) mud.ativo = req.ativo ? '1' : '0';
+  if (req.mover === 'cima' || req.mover === 'baixo') {
+    const lista = linhas('Videos').sort(porOrdem), i = lista.findIndex(function (y) { return y.id === v.id; });
+    const j = req.mover === 'cima' ? i - 1 : i + 1;
+    if (j >= 0 && j < lista.length) { atualizar('Videos', lista[j]._linha, { ordem: v.ordem }); mud.ordem = lista[j].ordem; }
+  }
+  atualizar('Videos', v._linha, mud);
+  limparCachePortfolio();
+  registrar(quem(ctx), 'editou vídeo', v.titulo + ' ' + JSON.stringify(mud));
+  return { ok: true };
 }
