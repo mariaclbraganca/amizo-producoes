@@ -64,6 +64,21 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
 .pixbox{display:grid;gap:6px;padding:12px;border-radius:12px;border:1px dashed rgba(212,175,100,.45)}
 .pixbox code{font:500 .9rem var(--mono);word-break:break-all;color:var(--ouro2)}
 .item.novo{outline:2px solid var(--ouro)}
+.entrega{grid-column:1/-1;margin-top:10px;padding:14px;border-radius:12px;background:rgba(0,0,0,.25);display:grid;gap:10px}
+.entrega .nomes{display:flex;flex-wrap:wrap;gap:6px}
+.entrega .nomes span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:#1C1814;font-size:.8rem}
+.entrega .nomes button{color:#E8B4BC}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px}
+.mgrid button{position:relative;border-radius:10px;overflow:hidden;background:#1C1814;aspect-ratio:3/4}
+.mgrid img{width:100%;height:100%;object-fit:cover}
+.ens-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.vw{position:fixed;inset:0;z-index:150;background:rgba(5,4,3,.96);display:flex;flex-direction:column}
+.vw[hidden]{display:none!important}
+.vwtop{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:10px}
+.vwst{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:0;padding:0 8px 16px}
+.vwst img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.vwnav{min-width:44px;min-height:44px;border-radius:50%;border:1px solid rgba(242,236,225,.2);color:#F2ECE1;font-size:1.2rem}
+@media (max-width:640px){.vwnav{display:none}}
 .avisoapp{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-color:rgba(212,175,100,.45)}
 .avisoapp.ok{border-color:rgba(123,197,154,.45)}
 .pfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
@@ -193,6 +208,10 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
 
   <!-- VISÃO DA CLIENTE: a rota inteira do site -->
   <div id="vCliente" hidden>
+    <section class="card" id="fotosBox" hidden>
+      <span class="mono gold">// minhas fotos</span>
+      <div id="minhas"></div>
+    </section>
     <section class="card" id="meusBox" hidden>
       <span class="mono gold">// meus ensaios</span>
       <div class="lista" id="meus"></div>
@@ -294,7 +313,22 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
     </section>
 
     <section id="tEns" class="tab" hidden>
-      <section class="card"><span class="mono gold">// ensaios fechados pelo site</span><div class="lista" id="ensLista"></div></section>
+      <details class="card" id="novoEns">
+        <summary class="mono gold" style="cursor:pointer">+ Novo ensaio (cliente que não veio pelo site)</summary>
+        <p class="muted" style="font-size:.88rem;margin:10px 0 14px">Para entregar as fotos pelo app. A cliente precisa estar cadastrada em <b>Pessoas</b> (ela recebe o convite por e-mail).</p>
+        <div class="grid2">
+          <div class="field"><label for="neCli">Cliente</label><select class="in" id="neCli"></select></div>
+          <div class="field"><label for="neTipo">Tipo de ensaio</label><select class="in" id="neTipo"><option value="retrato">Retrato com atitude</option><option value="posicionamento">Posicionamento profissional</option><option value="moda">Moda &amp; looks</option><option value="evento">Eventos</option><option value="boudoir">Boudoir</option><option value="cena">Espetáculos &amp; arte</option><option value="marcas">Marcas &amp; gastronomia</option></select></div>
+          <div class="field"><label for="neData">Data do ensaio</label><input class="in" id="neData" type="date"></div>
+          <div class="field"><label for="neRec">Pix de</label><select class="in" id="neRec"><option value="">Automático (alterna)</option><option value="alanna">Alanna</option><option value="alan">Alan</option></select></div>
+          <div class="field"><label for="neTot">Valor total (R$)</label><input class="in" id="neTot" inputmode="decimal" placeholder="0 se não for cobrar"></div>
+          <div class="field"><label for="nePago">Já pago (R$)</label><input class="in" id="nePago" inputmode="decimal" placeholder="0"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="neFin" checked><span><b>Lançar no financeiro</b><small>Pago entra como ganho; o que falta entra na projeção.</small></span></label>
+        <button class="btn btn-gold" id="bNe" style="margin-top:12px">Criar ensaio</button>
+        <p class="msg" id="mNe" role="status"></p>
+      </details>
+      <section class="card"><span class="mono gold">// ensaios</span><div class="lista" id="ensLista"></div></section>
     </section>
 
     <section id="tPrecos" class="tab" hidden>
@@ -411,7 +445,7 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
           <li><b>Reservas e agenda</b><span>datas, horários e contratos</span><i class="pill">em breve</i></li>
           <li><b>Briefings</b><span>perguntas de cada tipo de ensaio e as respostas</span><i class="pill">em breve</i></li>
           <li><b>Portfólio e vídeos</b><span>pôr, tirar, ordenar e escolher a abertura</span><i class="pill ok">pronto</i></li>
-          <li><b>Entrega das fotos no portal</b><span>fotos de cada cliente, liberadas após o pagamento</span><i class="pill">em breve</i></li>
+          <li><b>Entrega das fotos</b><span>pasta privada por cliente, liberada após o pagamento</span><i class="pill ok">pronto</i></li>
           <li><b>Avisos no celular</b><span>notificação no app, além do e-mail</span><i class="pill">em breve</i></li>
         </ul>
       </section>
@@ -427,6 +461,10 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
   <div style="display:flex;gap:10px"><button class="btn btn-gold" id="bTroca">Trocar</button><button class="btn btn-ghost" id="bTrocaX">Cancelar</button></div>
   <p class="msg" id="mTrocaMsg" role="status"></p>
 </div></div>
+<div class="vw" id="vw" role="dialog" aria-modal="true" aria-label="Foto" hidden>
+  <div class="vwtop"><span class="mono" id="vwN"></span><span style="display:flex;gap:8px"><button class="btn btn-gold" id="vwBaixar">Baixar</button><button class="btn btn-ghost" id="vwX">Fechar</button></span></div>
+  <div class="vwst"><button class="vwnav" id="vwP" aria-label="Anterior">←</button><img id="vwImg" alt=""><button class="vwnav" id="vwNx" aria-label="Próxima">→</button></div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script src="js/config.js"></script>
@@ -592,9 +630,10 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
         localStorage.removeItem("amz_pendente");
         toast("Reservando o seu ensaio…");
         const r = await api("criarEnsaio", JSON.parse(pend));
-        if (r.ok){ toast("Ensaio reservado! Agora é só pagar o sinal no Pix."); return carregarMeus(r.ensaio.id); }
+        if (r.ok){ toast("Ensaio reservado! Agora é só pagar o sinal no Pix."); carregarFotos(); return carregarMeus(r.ensaio.id); }
         toast(r.erro || "Não consegui reservar. Monte o orçamento de novo.");
       }
+      carregarFotos();
       return carregarMeus(new URLSearchParams(location.search).get("ensaio"));
     }
     $("#tabPessoas").hidden = p.papel !== "admin";
@@ -676,11 +715,70 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
   $("#bMei").onclick = e => enviar(e.target, async () => { const r = await api("salvarMei", { teto: $("#mTeto").value, pct: $("#mPct").value }); toast(r.ok ? "Teto salvo." : r.erro); carregarFin(); });
 
   async function carregarEns(){
-    const r = await api("ensaios"); if (!r.ok) return;
+    const [r, ps] = await Promise.all([api("ensaios"), api("pessoas")]);
+    if (ps.ok) $("#neCli").innerHTML = '<option value="">Escolha…</option>' + ps.pessoas.filter(p => p.papel === "cliente" && p.situacao === "ativa").map(p => `<option value="${esc(p.id)}">${esc(p.nome)} · ${esc(p.email)}</option>`).join("");
+    if (!r.ok) return;
     const SIT = { "aguardando sinal": "wait", reservado: "ok", quitado: "ok" };
-    $("#ensLista").innerHTML = r.ensaios.length ? r.ensaios.map(x => `<div class="item"><div><b>${esc(x.cliente)}</b> · ${esc(x.tipo)}<br><small>${x.data ? x.data.split("-").reverse().join("/") + " " + esc(x.hora) : "data a combinar"} · Pix de ${NOME[x.recebedor]}</small></div>
-      <div class="v">${brl(x.total)}<br><span class="pill ${SIT[x.situacao] || ""}">${esc(x.situacao)}</span></div></div>`).join("") : '<p class="muted">Nenhum ensaio fechado pelo site ainda.</p>';
+    $("#ensLista").innerHTML = r.ensaios.length ? r.ensaios.map(x => `<div class="item" data-ens="${esc(x.id)}"><div><b>${esc(x.cliente)}</b> · ${esc(x.tipo)}${x.origem === "manual" ? ' <span class="pill">fora do site</span>' : ""}<br><small>${x.data ? x.data.split("-").reverse().join("/") + " " + esc(x.hora || "") : "data a combinar"} · Pix de ${NOME[x.recebedor] || "-"}</small></div>
+      <div class="v">${brl(x.total)}<br><span class="pill ${SIT[x.situacao] || ""}">${esc(x.situacao)}</span></div>
+      <div class="acts"><button class="btn btn-ghost" data-entrega="${esc(x.id)}">📷 Fotos (${x.fotos})${x.fotos ? (x.liberado ? " · liberadas" : " · bloqueadas") : ""}</button></div></div>`).join("") : '<p class="muted">Nenhum ensaio ainda.</p>';
   }
+  $("#bNe").onclick = e => enviar(e.target, async () => {
+    const r = await api("criarEnsaioManual", { cliente_id: $("#neCli").value, tipo: $("#neTipo").value, data: $("#neData").value, recebedor: $("#neRec").value,
+      total: $("#neTot").value || "0", pago: $("#nePago").value || "0", lancarFinanceiro: $("#neFin").checked });
+    if (!r.ok) return msg("mNe", r.erro);
+    msg("mNe", "Ensaio criado. Agora envie as fotos nele.", true); $("#novoEns").open = false; await carregarEns();
+    const b = document.querySelector(`[data-entrega="${r.id}"]`); b && b.click();
+  });
+  // entrega: as fotos vão como estão (em alta) + uma prévia pequena com marca, para antes do pagamento
+  async function previa(bmp){
+    const k = Math.min(1, 900 / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const g = c.getContext("2d"); g.drawImage(bmp, 0, 0, c.width, c.height);
+    g.save(); g.translate(c.width / 2, c.height / 2); g.rotate(-Math.PI / 6); g.textAlign = "center";
+    g.font = `700 ${Math.round(c.width / 11)}px Arial`; g.fillStyle = "rgba(255,255,255,.28)"; g.fillText("AMIZO · PRÉVIA", 0, 0); g.restore();
+    return blob64(await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.8)));
+  }
+  const blob64 = b => new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1]); fr.onerror = no; fr.readAsDataURL(b); });
+  async function jpegAlta(f, bmp){
+    if (f.type === "image/jpeg" && f.size <= 18 * 1024 * 1024) return blob64(f); // original, sem perder qualidade
+    const k = Math.min(1, 6000 / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    return blob64(await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.93)));
+  }
+  async function abrirEntrega(item, id){
+    item.querySelector(".entrega")?.remove();
+    const box = document.createElement("div"); box.className = "entrega"; item.appendChild(box);
+    const r = await api("entregaGestao", { ensaio_id: id }); if (!r.ok) return box.textContent = r.erro;
+    box.innerHTML = `<label class="btn btn-gold" style="cursor:pointer;justify-self:start">⇪ Enviar fotos<input type="file" accept="image/*" multiple hidden data-up="${esc(id)}"></label>
+      <p class="muted" style="font-size:.82rem;margin:0">Vão em alta, numa pasta privada do Drive só desta cliente. Antes do pagamento, ela vê só a prévia com marca.</p>
+      <div class="nomes">${r.fotos.map(f => `<span>${esc(f.nome)} <button data-rm="${esc(f.id)}" aria-label="Tirar ${esc(f.nome)}">✕</button></span>`).join("") || '<span class="muted">Nenhuma foto ainda.</span>'}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${r.fotos.length ? (r.liberado
+        ? `<button class="btn btn-ghost" data-lib="${esc(id)}">✉ Avisar a cliente</button><button class="btn btn-ghost" data-bloq="${esc(id)}">Bloquear</button><span class="pill ok">liberadas</span>`
+        : `<button class="btn btn-gold" data-lib="${esc(id)}">Liberar agora e avisar</button><span class="pill wait">só prévia até pagar</span>`) : ""}</div><p class="msg" data-m></p>`;
+  }
+  $("#ensLista").addEventListener("click", async e => {
+    const b = e.target.closest("[data-entrega],[data-rm],[data-lib],[data-bloq]"); if (!b) return;
+    const item = b.closest(".item"), id = item.dataset.ens;
+    if (b.dataset.entrega) return abrirEntrega(item, id);
+    if (b.dataset.rm){ if (!confirm("Tirar esta foto da entrega?")) return; await api("removerEntrega", { id: b.dataset.rm }); return abrirEntrega(item, id); }
+    if (b.dataset.lib){ const r = await api("liberarEntrega", { ensaio_id: id }); toast(r.ok ? (r.avisada ? "Cliente avisada de novo." : "Fotos liberadas. A cliente foi avisada.") : r.erro); return abrirEntrega(item, id); }
+    if (b.dataset.bloq){ await api("liberarEntrega", { ensaio_id: id, bloquear: true }); toast("Fotos bloqueadas."); return abrirEntrega(item, id); }
+  });
+  $("#ensLista").addEventListener("change", async e => {
+    const i = e.target.closest("input[data-up]"); if (!i || !i.files.length) return;
+    const item = i.closest(".item"), id = i.dataset.up, fs = [...i.files], m = item.querySelector("[data-m]");
+    let ok = 0;
+    for (const [n, f] of fs.entries()){
+      m.textContent = `Enviando ${n + 1} de ${fs.length}… não feche o app.`; m.className = "msg ok";
+      try {
+        const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
+        const r = await api("adicionarEntrega", { ensaio_id: id, nome: f.name, w: bmp.width, h: bmp.height, full: { base64: await jpegAlta(f, bmp) }, thumb: { base64: await previa(bmp) } });
+        if (r.ok) ok++; else toast(f.name + ": " + r.erro);
+      } catch (err) { toast("Não consegui enviar " + f.name); }
+    }
+    toast(`${ok} de ${fs.length} foto(s) enviada(s).`); abrirEntrega(item, id); carregarEns();
+  });
 
   async function carregarPrecos(){
     const r = await api("precos"); if (!r.ok) return;
@@ -694,6 +792,53 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
   });
 
   /* cliente: ensaios, Pix da conta certa e envio do comprovante */
+  /* ---------- cliente: minhas fotos ---------- */
+  const cacheFoto = {};
+  async function fotoURL(id, tamanho){
+    const k = id + tamanho; if (cacheFoto[k]) return cacheFoto[k];
+    const r = await api("arquivoFoto", { id, tamanho }); if (!r.ok) throw new Error(r.erro);
+    const bin = atob(r.base64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return cacheFoto[k] = URL.createObjectURL(new Blob([u8], { type: r.tipo }));
+  }
+  let galeria = [], gi = 0, gLib = false;
+  async function carregarFotos(){
+    const r = await api("minhasFotos"); if (!r.ok) return;
+    $("#fotosBox").hidden = !r.ensaios.length;
+    $("#minhas").innerHTML = r.ensaios.map(e => `<div class="ens-h"><div><b>${esc(e.tipo)}</b>${e.data ? " · " + e.data.split("-").reverse().join("/") : ""} · ${e.fotos.length} fotos</div>
+      ${e.liberado ? `<button class="btn btn-gold" data-todas="${esc(e.id)}">⤓ Baixar todas</button>` : `<span class="pill wait">prévia · liberadas após o pagamento${e.falta ? " (faltam " + brl(e.falta) + ")" : ""}</span>`}</div>
+      <div class="mgrid" data-e="${esc(e.id)}">${e.fotos.map((f, i) => `<button data-f="${esc(f.id)}" data-i="${i}" aria-label="Abrir foto ${i + 1}"><img alt=""></button>`).join("")}</div>`).join("");
+    window._ensFotos = r.ensaios;
+    // prévias carregam aos poucos (4 de cada vez)
+    const fila = [...document.querySelectorAll("#minhas [data-f]")];
+    const trabalhar = async () => { while (fila.length){ const b = fila.shift(); try { b.querySelector("img").src = await fotoURL(b.dataset.f, "thumb"); } catch (err) {} } };
+    [1,2,3,4].forEach(trabalhar);
+  }
+  async function verFoto(i){
+    gi = (i + galeria.length) % galeria.length; const f = galeria[gi];
+    $("#vwN").textContent = `${gi + 1} / ${galeria.length}`; $("#vwBaixar").hidden = !gLib;
+    $("#vwImg").src = await fotoURL(f.id, "thumb");
+    if (gLib) { try { $("#vwImg").src = await fotoURL(f.id, "full"); } catch (err) {} }
+  }
+  $("#minhas").addEventListener("click", async e => {
+    const t = e.target.closest("[data-todas]");
+    if (t){
+      const en = window._ensFotos.find(x => x.id === t.dataset.todas);
+      for (const [n, f] of en.fotos.entries()){ toast(`Baixando ${n + 1} de ${en.fotos.length}…`); baixar(await fotoURL(f.id, "full"), f.nome); await new Promise(ok => setTimeout(ok, 600)); }
+      return toast("Pronto! As fotos estão na pasta de downloads.");
+    }
+    const b = e.target.closest("[data-f]"); if (!b) return;
+    const en = window._ensFotos.find(x => x.id === b.closest(".mgrid").dataset.e);
+    galeria = en.fotos; gLib = en.liberado; $("#vw").hidden = false; verFoto(+b.dataset.i);
+  });
+  function baixar(url, nome){ const a = document.createElement("a"); a.href = url; a.download = nome || "foto-amizo.jpg"; document.body.appendChild(a); a.click(); a.remove(); }
+  $("#vwX").onclick = () => $("#vw").hidden = true;
+  $("#vwP").onclick = () => verFoto(gi - 1); $("#vwNx").onclick = () => verFoto(gi + 1);
+  $("#vwBaixar").onclick = async () => baixar(await fotoURL(galeria[gi].id, "full"), galeria[gi].nome);
+  let vwx = null;
+  $("#vw").addEventListener("pointerdown", e => vwx = e.clientX);
+  $("#vw").addEventListener("pointerup", e => { if (vwx !== null && Math.abs(e.clientX - vwx) > 60) verFoto(gi + (e.clientX < vwx ? 1 : -1)); vwx = null; });
+  document.addEventListener("keydown", e => { if ($("#vw").hidden) return; if (e.key === "Escape") $("#vw").hidden = true; if (e.key === "ArrowRight") verFoto(gi + 1); if (e.key === "ArrowLeft") verFoto(gi - 1); });
+
   async function carregarMeus(destaque){
     const r = await api("meusEnsaios"); if (!r.ok) return;
     $("#meusBox").hidden = !r.ensaios.length;

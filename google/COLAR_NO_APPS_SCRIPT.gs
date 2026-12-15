@@ -29,7 +29,7 @@
  */
 
 // Versão da estrutura da planilha. Ao mudar abas/colunas, aumente: o servidor completa a planilha sozinho (sem apagar nada).
-const ESQUEMA = '6';
+const ESQUEMA = '7';
 
 const CFG = {
   PASTA: 'Amizo Produções — Sistema',
@@ -60,7 +60,9 @@ const ABAS = {
   sys_avisos:  ['id', 'para', 'tipo', 'titulo', 'texto', 'criado', 'lido', 'ref'],
   Precos:      ['chave', 'valor', 'rotulo'],
   Ensaios:     ['id', 'cliente_id', 'cliente', 'email', 'tipo', 'entrega', 'horas', 'data', 'hora', 'cep', 'endereco', 'km',
-                'valor_sessao', 'combustivel', 'extras', 'desconto', 'total', 'pago', 'recebedor', 'situacao', 'criado', 'parceiros'],
+                'valor_sessao', 'combustivel', 'extras', 'desconto', 'total', 'pago', 'recebedor', 'situacao', 'criado', 'parceiros',
+                'origem', 'liberado', 'pasta_id'],
+  Entregas:    ['id', 'ensaio_id', 'cliente_id', 'nome', 'full_id', 'thumb_id', 'w', 'h', 'ordem', 'ativo', 'criado', 'por'],
   Parceiros:   ['id', 'empresa', 'tipo', 'site', 'responsavel', 'whatsapp', 'instagram', 'cupom', 'desconto_pct', 'oferta',
                 'logo', 'ativo', 'anuncio_home', 'criado', 'atualizado'],
 };
@@ -207,6 +209,13 @@ const ACOES = {
   anularLancamento: ['admin', anularLancamento],
   salvarMei:       ['admin', salvarMei],
   ensaios:         ['equipe', listarEnsaios],
+  criarEnsaioManual: ['equipe', criarEnsaioManual],
+  adicionarEntrega: ['equipe', adicionarEntrega],
+  removerEntrega:  ['equipe', removerEntrega],
+  liberarEntrega:  ['equipe', liberarEntrega],
+  entregaGestao:   ['equipe', entregaGestao],
+  minhasFotos:     ['pin', minhasFotos],
+  arquivoFoto:     ['pin', arquivoFoto],
   parceiros:       ['publico', parceirosPublicos],
   parceirosGestao: ['equipe', parceirosGestao],
   salvarParceiro:  ['admin', salvarParceiro],
@@ -908,6 +917,7 @@ function decidirComprovante(req, ctx) {
       const pago = r2(Number(e.pago) + Number(l.valor));
       const sit = pago >= Number(e.total) - 0.01 ? 'quitado' : (l.parcela === 'sinal' ? 'reservado' : e.situacao);
       atualizar('Ensaios', e._linha, { pago: pago, situacao: sit });
+      if (sit === 'quitado' && e.liberado !== '1' && linhas('Entregas').some(function (x) { return x.ensaio_id === e.id && x.ativo === '1'; })) liberar(e, quem(ctx));
       MailApp.sendEmail({ to: e.email, subject: 'Pagamento confirmado · Amizo Produções', name: 'Amizo Produções',
         htmlBody: '<p>Olá, ' + escapar(e.cliente.split(' ')[0]) + '!</p><p>Confirmamos o seu Pix de <b>R$ ' + Number(l.valor).toFixed(2) + '</b> (' + l.parcela + ').' +
           (sit === 'reservado' ? ' Sua data está reservada.' : '') + (sit === 'quitado' ? ' Tudo pago: suas fotos serão liberadas no portal.' : '') + '</p>' +
@@ -928,8 +938,10 @@ function decidirComprovante(req, ctx) {
 }
 
 function listarEnsaios() {
+  const ent = linhas('Entregas').filter(function (x) { return x.ativo === '1'; });
   return { ok: true, ensaios: linhas('Ensaios').reverse().map(function (e) {
-    return { id: e.id, cliente: e.cliente, tipo: TIPOS[e.tipo], data: e.data, hora: e.hora, total: Number(e.total), pago: Number(e.pago), recebedor: e.recebedor, situacao: e.situacao };
+    return { id: e.id, cliente: e.cliente, tipo: TIPOS[e.tipo] || e.tipo, data: e.data, hora: e.hora, total: Number(e.total), pago: Number(e.pago), recebedor: e.recebedor, situacao: e.situacao,
+      origem: e.origem || 'site', liberado: e.liberado === '1', fotos: ent.filter(function (x) { return x.ensaio_id === e.id; }).length };
   }) };
 }
 
@@ -1328,4 +1340,121 @@ function avisoCliente(pessoaId, titulo, texto) {
 function testarAvisos() {
   enviarPush(function (i, p) { return p && p.papel !== 'cliente'; }, 'Avisos da Amizo funcionando ✓', 'Este é um aviso de teste do painel.', 'entrar.html');
   return 'Aviso de teste enviado para os aparelhos da equipe que ativaram os avisos.';
+}
+
+/* =========================== ENTREGA DAS FOTOS (portal da cliente) =========================== */
+// Fotos ficam numa pasta PRIVADA do Drive por ensaio (Clientes/<cliente> · <ensaio>). Nada é público:
+// a cliente vê pelo app, logada, e o servidor confere se a foto é dela antes de mandar.
+
+function criarEnsaioManual(req, ctx) {
+  const cli = acharPor('Pessoas', 'id', String(req.cliente_id || ''));
+  if (!cli || cli.papel !== 'cliente') falha('Escolha a cliente (cadastre em Pessoas antes).');
+  const tipo = TIPOS[req.tipo] ? req.tipo : falha('Escolha o tipo de ensaio.');
+  const total = r2(Number(String(req.total || '0').replace(',', '.')) || 0), pago = r2(Number(String(req.pago || '0').replace(',', '.')) || 0);
+  if (total < 0 || pago < 0 || pago > total + 0.01) falha('Confira o valor total e o valor pago.');
+  const conta = ['alanna', 'alan'].indexOf(req.recebedor) >= 0 ? req.recebedor : proximoRecebedor(true);
+  const id = 'E' + Utilities.getUuid().slice(0, 6).toUpperCase();
+  const quitado = total === 0 || pago >= total - 0.01;
+  inserir('Ensaios', { id: id, cliente_id: cli.id, cliente: cli.nome, email: cli.email, tipo: tipo, entrega: 'foto', horas: '', data: limpo(req.data, 10), hora: '',
+    cep: '', endereco: '', km: 0, valor_sessao: total, combustivel: 0, extras: 0, desconto: 0, total: total, pago: pago, recebedor: conta,
+    situacao: quitado ? 'quitado' : (pago > 0 ? 'reservado' : 'aguardando sinal'), criado: new Date().toISOString(), parceiros: '',
+    origem: 'manual', liberado: '0', pasta_id: '' });
+  const lanc = function (valor, sit, parc) {
+    if (valor > 0) inserir('Lançamentos', { id: 'L' + Utilities.getUuid().slice(0, 8).toUpperCase(), data: sit === 'confirmado' ? (limpo(req.data, 10) || hoje()) : '',
+      tipo: 'ganho', situacao: sit, categoria: 'Ensaio', descricao: TIPOS[tipo] + ' · ' + parc + ' (fora do site)', valor: valor, conta: conta, ensaio_id: id,
+      cliente: cli.nome, parcela: parc, comprovante: '', registrado_por: quem(ctx), criado: new Date().toISOString() });
+  };
+  if (req.lancarFinanceiro !== false) { lanc(pago, 'confirmado', pago >= total - 0.01 ? 'total' : 'sinal'); lanc(r2(total - pago), 'previsto', 'restante'); }
+  if (pago > 0 && req.lancarFinanceiro !== false) checarMei(conta);
+  registrar(quem(ctx), 'criou ensaio manual', id + ' · ' + cli.nome);
+  return { ok: true, id: id };
+}
+
+function pastaDoEnsaio(e) {
+  if (e.pasta_id) { try { return DriveApp.getFolderById(e.pasta_id); } catch (x) {} }
+  const p = subpasta('Clientes').createFolder(e.cliente + ' · ' + (TIPOS[e.tipo] || e.tipo) + ' · ' + e.id);
+  atualizar('Ensaios', e._linha, { pasta_id: p.getId() });
+  return p;
+}
+
+function adicionarEntrega(req, ctx) {
+  const e = acharPor('Ensaios', 'id', String(req.ensaio_id || ''));
+  if (!e) falha('Ensaio não encontrado.');
+  const w = Math.round(Number(req.w)), h = Math.round(Number(req.h));
+  if (!(w > 0 && h > 0)) falha('Foto inválida.');
+  const pasta = pastaDoEnsaio(e), nome = limpo(req.nome, 80) || ('foto-' + Date.now() + '.jpg');
+  const guardar = function (b64, mime, n, mb) {
+    const bytes = Utilities.base64Decode(String(b64 || ''));
+    if (!bytes.length || bytes.length > mb * 1024 * 1024) falha('Cada foto precisa ter até ' + mb + ' MB.');
+    return pasta.createFile(Utilities.newBlob(bytes, mime, n)); // privada: sem compartilhamento
+  };
+  const full = guardar((req.full || {}).base64, 'image/jpeg', nome, 20);
+  const thumb = guardar((req.thumb || {}).base64, 'image/jpeg', 'previa-' + nome, 2);
+  inserir('Entregas', { id: 'G' + Utilities.getUuid().slice(0, 8).toUpperCase(), ensaio_id: e.id, cliente_id: e.cliente_id, nome: nome, full_id: full.getId(),
+    thumb_id: thumb.getId(), w: w, h: h, ordem: linhas('Entregas').length + 1, ativo: '1', criado: new Date().toISOString(), por: quem(ctx) });
+  // ensaio já pago (ou sem cobrança): libera sozinho
+  const atual = acharPor('Ensaios', 'id', e.id);
+  if (atual.liberado !== '1' && Number(atual.pago) >= Number(atual.total) - 0.01) liberar(atual, quem(ctx), true);
+  return { ok: true };
+}
+
+function removerEntrega(req, ctx) {
+  const x = acharPor('Entregas', 'id', String(req.id || ''));
+  if (!x) falha('Foto não encontrada.');
+  atualizar('Entregas', x._linha, { ativo: '0' });
+  registrar(quem(ctx), 'tirou foto da entrega', x.nome);
+  return { ok: true };
+}
+
+function liberar(e, autor, silencioso) {
+  atualizar('Ensaios', e._linha, { liberado: '1' });
+  registrar(autor, 'liberou fotos', e.id + ' · ' + e.cliente);
+  if (silencioso) return; // avisa uma vez só, quando a equipe toca em "Avisar a cliente" ou o pagamento quita
+  avisarFotosProntas(e);
+}
+
+function avisarFotosProntas(e) {
+  MailApp.sendEmail({ to: e.email, subject: 'Suas fotos chegaram · Amizo Produções', name: 'Amizo Produções',
+    htmlBody: '<div style="font-family:Arial,sans-serif;font-size:16px;color:#1A1714"><p>Olá, ' + escapar(e.cliente.split(' ')[0]) + '!</p>' +
+      '<p>As fotos do seu ensaio estão prontas. Entre no app com o seu e-mail para ver e baixar em alta.</p>' +
+      '<p><a href="' + ajuste('site_url') + 'entrar.html">Ver minhas fotos</a></p></div>' });
+  avisoCliente(e.cliente_id, 'Suas fotos chegaram ✨', 'As fotos do seu ensaio estão prontas para baixar.');
+}
+
+function liberarEntrega(req, ctx) {
+  const e = acharPor('Ensaios', 'id', String(req.ensaio_id || ''));
+  if (!e) falha('Ensaio não encontrado.');
+  if (req.bloquear) { atualizar('Ensaios', e._linha, { liberado: '0' }); registrar(quem(ctx), 'bloqueou fotos', e.id); return { ok: true }; }
+  if (!linhas('Entregas').some(function (x) { return x.ensaio_id === e.id && x.ativo === '1'; })) falha('Envie as fotos antes de liberar.');
+  if (e.liberado === '1') { avisarFotosProntas(e); return { ok: true, avisada: true }; }
+  liberar(e, quem(ctx));
+  return { ok: true };
+}
+
+function entregaGestao(req) {
+  const e = acharPor('Ensaios', 'id', String(req.ensaio_id || ''));
+  if (!e) falha('Ensaio não encontrado.');
+  return { ok: true, liberado: e.liberado === '1', fotos: linhas('Entregas').filter(function (x) { return x.ensaio_id === e.id && x.ativo === '1'; })
+    .map(function (x) { return { id: x.id, nome: x.nome, w: Number(x.w), h: Number(x.h) }; }) };
+}
+
+function minhasFotos(req, ctx) {
+  const ent = linhas('Entregas').filter(function (x) { return x.ativo === '1'; });
+  return { ok: true, ensaios: linhas('Ensaios').filter(function (e) { return e.cliente_id === ctx.pessoa.id; }).reverse().map(function (e) {
+    const f = ent.filter(function (x) { return x.ensaio_id === e.id; });
+    return { id: e.id, tipo: TIPOS[e.tipo] || e.tipo, data: e.data, liberado: e.liberado === '1', falta: r2(Math.max(0, Number(e.total) - Number(e.pago))),
+      fotos: f.map(function (x) { return { id: x.id, nome: x.nome, w: Number(x.w), h: Number(x.h) }; }) };
+  }).filter(function (e) { return e.fotos.length; }) };
+}
+
+function arquivoFoto(req, ctx) {
+  const x = acharPor('Entregas', 'id', String(req.id || ''));
+  if (!x || x.ativo !== '1') falha('Foto não encontrada.');
+  const equipe = ctx.pessoa.papel !== 'cliente';
+  if (!equipe && x.cliente_id !== ctx.pessoa.id) falha('Foto não encontrada.');
+  const e = acharPor('Ensaios', 'id', x.ensaio_id);
+  const grande = req.tamanho === 'full';
+  if (grande && !equipe && (!e || e.liberado !== '1')) falha('As fotos em alta são liberadas depois do pagamento.');
+  const blob = DriveApp.getFileById(grande ? x.full_id : x.thumb_id).getBlob();
+  return { ok: true, nome: x.nome, tipo: 'image/jpeg', base64: Utilities.base64Encode(blob.getBytes()) };
 }

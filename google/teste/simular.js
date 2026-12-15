@@ -40,12 +40,12 @@ function Spreadsheet(name) {
 }
 function Folder(name) {
   const kids = [];
-  const f = { name, kids, arquivos: [], getId: () => "f-" + name, createFolder: (n) => { const k = Folder(n); kids.push(k); return k; },
-    createFile: (blob) => { f.arquivos.push(blob); return { getUrl: () => "https://drive.google.com/file/d/" + blob.nome, getId: () => blob.nome, setSharing: (a, p) => { blob.compartilhado = a + ":" + p; } }; },
+  const f = { name, kids, arquivos: [], getId: () => "f-" + name, createFolder: (n) => { const k = Folder(n); kids.push(k); folders[k.getId()] = k; return k; },
+    createFile: (blob) => { f.arquivos.push(blob); arquivosDrive[blob.nome] = blob; return { getUrl: () => "https://drive.google.com/file/d/" + blob.nome, getId: () => blob.nome, setSharing: (a, p) => { blob.compartilhado = a + ":" + p; } }; },
     getFoldersByName: (n) => { const a = kids.filter((k) => k.name === n); return { hasNext: () => a.length > 0, next: () => a.shift() }; } };
   return f;
 }
-const root = Folder("Meu Drive"); const folders = {};
+const folders = {}; const arquivosDrive = {}; const root = Folder("Meu Drive");
 const mails = []; const props = {}; const cacheMem = {}; const pushes = []; let clock = Date.parse("2026-12-15T12:00:00Z");
 const DONO = "dona@amizo.test";
 
@@ -55,7 +55,7 @@ const G = {
   DriveApp: {
     createFolder: (n) => { const f = root.createFolder(n); folders[f.getId()] = f; return f; },
     getFolderById: (id) => folders[id], getFoldersByName: (n) => root.getFoldersByName(n),
-    getFileById: (id) => ({ moveTo: () => {} }),
+    getFileById: (id) => ({ moveTo: () => {}, getBlob: () => ({ getBytes: () => arquivosDrive[id] ? arquivosDrive[id].bytes : [] }) }),
     Access: { ANYONE_WITH_LINK: "ANYONE_WITH_LINK" }, Permission: { VIEW: "VIEW" },
   },
   SpreadsheetApp: { create: (n) => Spreadsheet(n), openById: (id) => files[id] },
@@ -72,6 +72,7 @@ const G = {
     getUuid: () => crypto.randomUUID(),
     formatDate: (d) => new Date(d.getTime() - 3 * 3600e3).toISOString().slice(0, 10),
     base64Decode: (b) => [...Buffer.from(b, "base64")],
+    base64Encode: (bytes) => Buffer.from(bytes).toString("base64"),
     newBlob: (bytes, tipo, nome) => ({ bytes, tipo, nome }),
   },
   Date: class extends Date { constructor(...a) { super(...(a.length ? a : [clock])); } static now() { return clock; } },
@@ -116,7 +117,7 @@ console.log("Planilha antiga se completa sozinha");
   call("precos", {});
   check("aba Perfis recriada", !!ssx.getSheetByName("Perfis"));
   check("linha perfis_equipe recriada", ssx.getSheetByName("Ajustes").d.some((l) => String(l[0]).replace(/^'/, "") === "perfis_equipe"));
-  check("estrutura marcada como atual", props.ESQUEMA === "6"); }
+  check("estrutura marcada como atual", props.ESQUEMA === "7"); }
 
 console.log("Primeiro acesso (cliente)");
 const cli = "Cliente@Exemplo.com ";
@@ -477,6 +478,47 @@ call("decidirComprovante", { token: tokAdm, id: call("comprovantes", { token: to
 const pc = pushes.find((p) => p.b.titulo === "Pagamento confirmado");
 check("Pix aprovado avisa a cliente no celular", pc && pc.b.subs.length === 1 && /cliente/.test(pc.b.subs[0].endpoint), pushes.map((p) => p.b.titulo));
 check("desativar avisos", call("removerInscricao", { token: tokCli2, sub: sub("cliente") }).ok && db("sys_inscricoes").find((l) => /cliente/.test(l[0]))[6] === "0");
+
+console.log("Ensaio fora do site e entrega das fotos");
+const cliX = call("pessoas", { token: tokAdm }).pessoas.find((p) => p.email === "convite@exemplo.com");
+check("cliente não cria ensaio manual", !call("criarEnsaioManual", { token: tokCli2, cliente_id: cliX.id, tipo: "retrato" }).ok);
+check("valor pago maior que o total é recusado", !call("criarEnsaioManual", { token: tokAdm, cliente_id: cliX.id, tipo: "retrato", total: "300", pago: "400" }).ok);
+r = call("criarEnsaioManual", { token: tokAlan, cliente_id: cliX.id, tipo: "retrato", data: "2026-12-10", total: "420", pago: "210", recebedor: "alanna" });
+check("equipe cria ensaio de cliente que não veio pelo site", r.ok, r);
+const eM = r.id;
+check("financeiro: sinal confirmado e restante previsto", (() => { const l = call("financeiro", { token: tokAdm }).lancamentos.filter((x) => /fora do site/.test(x.descricao)); return l.some((x) => x.situacao === "confirmado" && x.valor === 210) && l.some((x) => x.situacao === "previsto" && x.valor === 210); })());
+const jpg2 = Buffer.from("foto-em-alta").toString("base64"), prev = Buffer.from("previa").toString("base64");
+r = call("adicionarEntrega", { token: tokAlan, ensaio_id: eM, nome: "IMG_001.jpg", w: 4000, h: 6000, full: { base64: jpg2 }, thumb: { base64: prev } });
+check("envia foto da entrega", r.ok, r);
+call("adicionarEntrega", { token: tokAlan, ensaio_id: eM, nome: "IMG_002.jpg", w: 6000, h: 4000, full: { base64: jpg2 }, thumb: { base64: prev } });
+const pastaCli = root.kids[0].kids.find((k) => k.name === "Clientes").kids[0];
+check("pasta própria do ensaio no Drive", pastaCli && /Cliente Convidada/.test(pastaCli.name) && pastaCli.arquivos.length === 4);
+check("arquivos da entrega são privados", pastaCli.arquivos.every((a) => !a.compartilhado));
+check("não libera sozinho com saldo devendo", call("ensaios", { token: tokAdm }).ensaios.find((x) => x.id === eM).liberado === false);
+const tokX = call("entrarComPin", { email: "convite@exemplo.com", pin: "6152" }).token;
+r = call("minhasFotos", { token: tokX });
+check("cliente vê o ensaio com 2 fotos", r.ok && r.ensaios.length === 1 && r.ensaios[0].fotos.length === 2 && r.ensaios[0].liberado === false && r.ensaios[0].falta === 210, r);
+const fid = r.ensaios[0].fotos[0].id;
+r = call("arquivoFoto", { token: tokX, id: fid });
+check("cliente vê a prévia", r.ok && Buffer.from(r.base64, "base64").toString() === "previa");
+check("alta resolução bloqueada antes do pagamento", !call("arquivoFoto", { token: tokX, id: fid, tamanho: "full" }).ok);
+check("outra cliente não vê a foto", !call("arquivoFoto", { token: tokCli2, id: fid }).ok);
+check("outra cliente não vê o ensaio", !call("minhasFotos", { token: tokCli2 }).ensaios.some((e) => e.id === eM));
+mails.length = 0; pushes.length = 0;
+check("liberar agora", call("liberarEntrega", { token: tokAdm, ensaio_id: eM }).ok);
+check("cliente avisada por e-mail", mails.some((m) => m.to === "convite@exemplo.com" && /fotos chegaram/.test(m.subject)));
+r = call("arquivoFoto", { token: tokX, id: fid, tamanho: "full" });
+check("depois de liberar baixa em alta", r.ok && Buffer.from(r.base64, "base64").toString() === "foto-em-alta");
+check("bloquear de novo", call("liberarEntrega", { token: tokAdm, ensaio_id: eM, bloquear: true }).ok && !call("arquivoFoto", { token: tokX, id: fid, tamanho: "full" }).ok);
+// quitar pelo Pix libera sozinho
+call("enviarComprovante", { token: tokX, ensaio_id: eM, parcela: "restante", arquivo: { tipo: "image/jpeg", base64: img } });
+mails.length = 0;
+call("decidirComprovante", { token: tokAdm, id: call("comprovantes", { token: tokAdm }).comprovantes.find((c) => c.ensaio_id === eM).id, aprovar: true });
+check("pagou tudo: fotos liberadas e cliente avisada", call("minhasFotos", { token: tokX }).ensaios[0].liberado === true && mails.some((m) => /fotos chegaram/.test(m.subject)));
+r = call("criarEnsaioManual", { token: tokAdm, cliente_id: cliX.id, tipo: "evento", total: "0", pago: "0", lancarFinanceiro: false });
+call("adicionarEntrega", { token: tokAdm, ensaio_id: r.id, nome: "evento.jpg", w: 10, h: 10, full: { base64: jpg2 }, thumb: { base64: prev } });
+check("ensaio sem cobrança: entrega já liberada", call("minhasFotos", { token: tokX }).ensaios.find((e) => e.id === r.id).liberado === true);
+check("tirar foto da entrega", call("removerEntrega", { token: tokAdm, id: fid }).ok && call("minhasFotos", { token: tokX }).ensaios.find((e) => e.id === eM).fotos.length === 1);
 
 console.log("Parceiros");
 check("lista pública vazia", call("parceiros", {}).parceiros.length === 0);

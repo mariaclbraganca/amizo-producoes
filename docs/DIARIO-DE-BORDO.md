@@ -87,6 +87,13 @@ Custo mensal de tudo isso: **zero**. Domínio próprio (.com.br) é opcional, ce
   - vídeos por arquivo (até 25 MB) ou por link do YouTube, do Instagram ou do Drive.
 - **Portfólio completo do 2026**: **122 fotos**. Ficaram de fora as 4 das aias com bandeira de partido e as 2 fotos da Alanna, que são do "Quem dirige". O total no site é de 129 fotos, contando as 6 de gastronomia e a das aias que já estava no site.
 - **Dia dos Direitos Humanos** (homenagens, promovido pelo vereador Fabrício Rosa): era "Sementes de Proteção Popular", ganhou o título certo e entrou na abertura.
+- **Avisos no celular** nos dois painéis: botão **"Ativar avisos neste aparelho"**. O Google decide quem avisar e o carteiro no Cloudflare (`app/functions/api/push.js`) entrega. Foi testado com um celular simulado e no ar.
+- **Ensaio de cliente que não veio pelo site** (painel › Ensaios › "Novo ensaio"), com o valor e o quanto já foi pago, lançados no financeiro.
+- **Entrega das fotos**:
+  - fotos em alta numa **pasta privada** do Drive por ensaio;
+  - antes do pagamento, a cliente vê só a prévia com marca;
+  - **pagou tudo, libera sozinho** e avisa a cliente por e-mail e no celular; também há o botão "Liberar agora";
+  - a cliente vê e baixa em "Minhas fotos".
 
 ---
 
@@ -121,7 +128,7 @@ Celular / navegador          Cloudflare Pages (ACCA)            Google (conta of
 Pastas do projeto:
 - `app/`: o site e o app publicados.
 - `google/COLAR_NO_APPS_SCRIPT.gs`: o servidor inteiro.
-- `google/teste/simular.js`: simula o Google e roda **202 checagens**.
+- `google/teste/simular.js`: simula o Google e roda **233 checagens**.
 - `google/segredos/`: as chaves Pix, que só vão para o Google e **nunca** para o GitHub.
 - `ferramentas/publicar.py`: publica o site.
 - `ferramentas/atualizar_servidor.sh`: roda os testes e atualiza o servidor, sem mudar o endereço.
@@ -135,6 +142,7 @@ Pastas do projeto:
 |---|---|
 | Mudar preços, combustível ou cupons | Painel › **Preços** › Salvar. O site muda na hora. |
 | Pôr ou tirar fotos e vídeos | Painel › **Portfólio**. ★ coloca a foto na abertura; ↑ ↓ mudam a ordem; Ocultar tira do site sem apagar. |
+| Entregar fotos de uma cliente | Pessoas › cadastrar a cliente → Ensaios › Novo ensaio (se não veio pelo site) → 📷 Fotos › Enviar fotos → Liberar. |
 | Cadastrar um parceiro | Painel › **Parceiros**. Aparece no site na hora. "Tirar do site" desliga sem apagar. |
 | Aprovar um Pix | Painel › **Pix** › Ver comprovante › conferir no banco › **Aprovar** ou **Recusar** (com o motivo). |
 | Lançar ganho, investimento ou despesa | Painel › **Financeiro** › Novo lançamento. Um lançamento errado é **anulado**, nunca apagado. |
@@ -143,7 +151,7 @@ Pastas do projeto:
 | Entrar | E-mail › PIN (na conta oficial: escolher quem é › PIN). Só o primeiro acesso pede o código no e-mail. |
 | Esqueci o PIN | Tela de entrar › "Esqueci o PIN" › código no e-mail › PIN novo. A equipe recebe um aviso. |
 | Publicar uma mudança no site | (técnico) `python ferramentas/publicar.py` |
-| Atualizar o servidor | (técnico) `sh ferramentas/atualizar_servidor.sh "descrição"`. Só publica se as 202 checagens passarem. |
+| Atualizar o servidor | (técnico) `sh ferramentas/atualizar_servidor.sh "descrição"`. Só publica se as 233 checagens passarem. |
 | Mudar a estrutura da planilha | (técnico) aumentar `ESQUEMA` no servidor: a planilha se completa sozinha, sem apagar nada. |
 
 ---
@@ -176,8 +184,7 @@ Pastas do projeto:
 ## 8. Pendências
 
 2. **Briefings personalizáveis** por tipo de ensaio.
-3. **Avisos no celular** (notificação do app), além do e-mail.
-4. **Portal da cliente com as fotos de verdade**: entrega, liberação após o pagamento e compra de extras.
+4. **Compra de fotos extras** pelo portal.
 5. **Contrato gerado automaticamente** com as escolhas do orçamento. A Alanna ainda precisa revisar o modelo.
 6. **Cupom de 5% por marcação no Instagram**: automático para perfis públicos, com envio de print para os privados.
 7. Trocar a **foto do Alan** por uma em alta resolução.
