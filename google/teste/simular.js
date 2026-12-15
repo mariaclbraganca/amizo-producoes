@@ -105,6 +105,15 @@ check("abas sys escondidas", ss.getSheetByName("sys_sessoes").isHidden() && !ss.
 check("aba padrão removida", !ss.getSheetByName("Página1"));
 check("ajustes não duplicam", db("Ajustes").filter((l) => l[0] === "admins").length === 1);
 
+console.log("Planilha antiga se completa sozinha");
+{ const ssx = files[props.PLANILHA_ID]; ssx.deleteSheet(ssx.getSheetByName("Perfis"));
+  const aj0 = ssx.getSheetByName("Ajustes").d; aj0.splice(aj0.findIndex((l) => String(l[0]).replace(/^'/, "") === "perfis_equipe"), 1);
+  props.ESQUEMA = "2";
+  call("precos", {});
+  check("aba Perfis recriada", !!ssx.getSheetByName("Perfis"));
+  check("linha perfis_equipe recriada", ssx.getSheetByName("Ajustes").d.some((l) => String(l[0]).replace(/^'/, "") === "perfis_equipe"));
+  check("estrutura marcada como atual", props.ESQUEMA === ctx.ESQUEMA || props.ESQUEMA === "4"); }
+
 console.log("Primeiro acesso (cliente)");
 const cli = "Cliente@Exemplo.com ";
 let r = call("pedirCodigo", { email: cli });
@@ -236,7 +245,7 @@ check("histórico registra", db("Historico").length > 5);
 db("Ajustes")[linhaAj][1] = "alan@amizo.test, eq2@amizo.test";
 const rEq2 = entrarNova("eq2@amizo.test", "Equipe Dois", "62999992222", "4719"), tokEq2 = rEq2.token;
 check("lista com vírgula e espaço vira equipe", rEq2.pessoa.papel === "equipe", rEq2);
-const tokCli2 = entrarNova("cli2@exemplo.com", "Cliente Dois", "62999993333", "5291").token;
+let tokCli2 = entrarNova("cli2@exemplo.com", "Cliente Dois", "62999993333", "5291").token;
 check("sair encerra", call("sair", { token: tokEq }).ok && call("eu", { token: tokEq }).sair === true);
 
 console.log("Cadastro como equipe (aguarda liberação)");
@@ -387,6 +396,27 @@ check("histórico: Alan aprovou Pix", db("Historico").some((l) => l[1] === "Alan
 db("Ajustes").find((l) => l[0] === "perfis_equipe")[1] = "Alanna, Aruã";
 check("perfil tirado da lista perde a sessão", call("eu", { token: tokAlan }).sair === true);
 db("Ajustes").find((l) => l[0] === "perfis_equipe")[1] = "Alanna, Alan, Aruã";
+
+console.log("Entrar de novo só com o PIN");
+check("e-mail novo: primeiro acesso por código", call("comoEntrar", { email: "nunca@exemplo.com" }).modo === "codigo");
+check("cliente com PIN: entra com PIN", call("comoEntrar", { email: "cli2@exemplo.com" }).modo === "pin");
+r = call("comoEntrar", { email: DONO });
+check("conta oficial: pergunta quem é", r.modo === "equipe" && r.perfis.length === 3, r);
+r = call("entrarComPin", { email: "cli2@exemplo.com", pin: "5291" });
+check("cliente entra só com o PIN", r.ok && r.token && r.pessoa.papel === "cliente", r);
+check("PIN errado da cliente", /Restam 4/.test(call("entrarComPin", { email: "cli2@exemplo.com", pin: "1111" }).erro || ""));
+r = call("entrarComPin", { email: DONO, perfil: "Alanna", pin: "3141" });
+check("Alanna entra só com o PIN", r.ok && r.pessoa.nome === "Alanna", r);
+check("PIN da Alanna não abre o Alan", !call("entrarComPin", { email: DONO, perfil: "Alan", pin: "3141" }).ok);
+check("e-mail sem conta pede código", call("entrarComPin", { email: "nunca@exemplo.com", pin: "1234" }).primeiroAcesso === true);
+for (let i = 0; i < 4; i++) call("entrarComPin", { email: "cli2@exemplo.com", pin: "1111" });
+r = call("entrarComPin", { email: "cli2@exemplo.com", pin: "5291" });
+check("5 erros: só entra pelo código, mesmo com o PIN certo", !r.ok && r.porCodigo === true, r);
+call("pedirCodigo", { email: "cli2@exemplo.com" });
+r = call("verificarCodigo", { email: "cli2@exemplo.com", codigo: ultimoCodigo("cli2@exemplo.com") });
+check("pelo código entra e desbloqueia", r.ok && r.token);
+check("depois volta a entrar com PIN", call("entrarComPin", { email: "cli2@exemplo.com", pin: "5291" }).ok);
+tokCli2 = call("entrarComPin", { email: "cli2@exemplo.com", pin: "5291" }).token;
 
 console.log("Parceiros");
 check("lista pública vazia", call("parceiros", {}).parceiros.length === 0);

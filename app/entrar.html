@@ -78,14 +78,14 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
 
 <div class="wrapE" id="login">
   <span class="mono">// área da cliente e da equipe</span>
-  <h1>Entrar <em>sem senha, com um código no e-mail.</em></h1>
+  <h1>Entrar <em>com o seu e-mail e o seu PIN.</em></h1>
 
   <section class="step on" id="sEmail">
     <div class="card">
       <div class="note" id="notaReserva" hidden style="margin-bottom:16px">Falta pouco para reservar! Entre com o seu <b>e-mail</b>: é por ele que você vai acompanhar o ensaio, pagar o sinal e receber as fotos. Seu orçamento ficou guardado.</div>
       <div class="field"><label for="email">Seu e-mail</label><input class="in" id="email" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com"></div>
-      <button class="btn btn-gold full" id="bEmail">Receber código</button>
-      <div class="links"><span class="muted">Primeira vez? É por aqui mesmo.</span><button id="bEsqueci">Esqueci o PIN</button></div>
+      <button class="btn btn-gold full" id="bEmail">Continuar</button>
+      <div class="links"><span class="muted">Primeiro acesso? Mandamos um código.</span><button id="bEsqueci">Esqueci o PIN</button></div>
       <p class="msg" id="mEmail" role="status"></p>
     </div>
   </section>
@@ -97,6 +97,17 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
       <button class="btn btn-gold full" id="bCodigo">Confirmar</button>
       <div class="links"><button data-voltar>Trocar e-mail</button><button id="bReenviar">Reenviar código</button></div>
       <p class="msg" id="mCodigo" role="status"></p>
+    </div>
+  </section>
+
+  <section class="step" id="sPinC">
+    <div class="card">
+      <p>Olá! Digite o seu <b>PIN</b> para entrar.</p>
+      <p class="muted" style="font-size:.85rem" id="pinCEmail"></p>
+      <div class="field" style="margin-top:14px"><label for="pinC">PIN</label><input class="in big-in" id="pinC" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
+      <button class="btn btn-gold full" id="bPinC">Entrar</button>
+      <div class="links"><button data-voltar>Trocar e-mail</button><button id="bPinCEsq">Esqueci o PIN</button></div>
+      <p class="msg" id="mPinC" role="status"></p>
     </div>
   </section>
 
@@ -132,6 +143,7 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
         <div class="field" id="pinP2B" hidden><label for="pinP2">Repita o PIN</label><input class="in big-in" id="pinP2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
         <button class="btn btn-gold full" id="bPerfil">Entrar</button>
       </div>
+      <div class="links"><button data-voltar>Trocar e-mail</button><button id="bPerfEsq">Esqueci o PIN</button></div>
       <p class="msg" id="mPerfil" role="status"></p>
     </div>
   </section>
@@ -389,17 +401,36 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
     if (!r.ok) return msg("mEmail", r.erro);
     $("#emailTxt").textContent = email; $("#codigo").value = ""; msg("mCodigo", ""); passo("sCodigo");
   }
-  $("#bEmail").onclick = e => enviar(e.target, () => pedir("entrar"));
+  // Primeiro acesso = código no e-mail. Depois: só o PIN (e, na conta da equipe, quem é).
+  let modoPerfil = "ticket";
+  $("#bEmail").onclick = e => enviar(e.target, async () => {
+    email = $("#email").value.trim();
+    const r = await api("comoEntrar", { email });
+    if (!r.ok) return msg("mEmail", r.erro);
+    if (r.modo === "codigo") return pedir("entrar");
+    if (r.modo === "pin"){ $("#pinCEmail").textContent = email; $("#pinC").value = ""; msg("mPinC", ""); return passo("sPinC"); }
+    modoPerfil = "pin"; mostrarPerfis({ perfis: r.perfis });
+  });
+  $("#pinC").addEventListener("keydown", e => e.key === "Enter" && $("#bPinC").click());
+  $("#bPinC").onclick = e => enviar(e.target, async () => {
+    const r = await api("entrarComPin", { email, pin: $("#pinC").value });
+    if (r.ok){ localStorage.setItem(K, r.token); return abrirArea(r.pessoa); }
+    if (r.primeiroAcesso || r.porCodigo){ toast(r.erro); return pedir("entrar"); }
+    msg("mPinC", r.erro);
+  });
+  $("#bPinCEsq").onclick = e => enviar(e.target, () => pedir("esqueci"));
+  $("#bPerfEsq").onclick = e => enviar(e.target, () => pedir("esqueci"));
   $("#bEsqueci").onclick = e => { if (!$("#email").value.trim()) { msg("mEmail", "Digite o seu e-mail e toque em Esqueci o PIN."); return $("#email").focus(); } enviar($("#bEmail"), () => pedir("esqueci")); };
   $("#email").addEventListener("keydown", e => e.key === "Enter" && $("#bEmail").click());
   $("#bReenviar").onclick = e => enviar(e.target, async () => { const r = await api("pedirCodigo", { email, motivo }); msg("mCodigo", r.ok ? "Código novo enviado." : r.erro, r.ok); });
-  document.querySelectorAll("[data-voltar]").forEach(b => b.onclick = () => passo("sEmail"));
+  document.addEventListener("click", e => { if (e.target.closest("[data-voltar]")) passo("sEmail"); });
 
   let tipo = "cliente";
   $("#tipo").addEventListener("click", e => { const b = e.target.closest(".opt"); if (!b) return; tipo = b.dataset.v; [...$("#tipo").children].forEach(x => x.setAttribute("aria-pressed", x === b)); });
   let perfilSel = "", perfisLista = [], redefinir = false;
   function mostrarPerfis(r){
-    ticket = r.ticket; perfisLista = r.perfis; redefinir = !!r.redefinir; perfilSel = "";
+    if (r.ticket){ ticket = r.ticket; modoPerfil = "ticket"; }
+    perfisLista = r.perfis; redefinir = !!r.redefinir; perfilSel = "";
     $("#perfis").innerHTML = r.perfis.map(p => `<button class="opt" data-n="${esc(p.nome)}" aria-pressed="false"><b>${esc(p.nome)}</b><small>${redefinir ? "criar PIN novo" : p.temPin ? "entrar com o PIN" : "primeiro acesso: criar PIN"}</small></button>`).join("");
     $("#perfilPin").hidden = true; msg("mPerfil", ""); passo("sPerfil");
   }
@@ -407,13 +438,20 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
     const b = e.target.closest(".opt"); if (!b) return;
     perfilSel = b.dataset.n; [...$("#perfis").children].forEach(x => x.setAttribute("aria-pressed", x === b));
     const novo = redefinir || !perfisLista.find(p => p.nome === perfilSel).temPin;
+    if (novo && modoPerfil === "pin"){ // primeiro acesso deste perfil: confirma pelo código no e-mail
+      toast("Primeiro acesso de " + perfilSel + ": enviamos um código para o e-mail.");
+      return enviar($("#bPerfil"), () => pedir("entrar"));
+    }
     $("#perfilMsg").innerHTML = novo ? `<b>${esc(perfilSel)}</b>, crie o seu PIN individual (4 a 6 números). Só você vai usar.` : `Olá, <b>${esc(perfilSel)}</b>. Digite o seu PIN.`;
     $("#pinP1L").textContent = novo ? "Crie o seu PIN" : "Seu PIN"; $("#pinP2B").hidden = !novo;
     $("#pinP1").value = ""; $("#pinP2").value = ""; $("#perfilPin").hidden = false; $("#pinP1").focus();
   });
   $("#bPerfil").onclick = e => enviar(e.target, async () => {
     if (!$("#pinP2B").hidden && $("#pinP1").value !== $("#pinP2").value) return msg("mPerfil", "Os dois PINs não são iguais.");
-    const r = await api("entrarPerfil", { ticket, perfil: perfilSel, pin: $("#pinP1").value });
+    const r = modoPerfil === "pin"
+      ? await api("entrarComPin", { email, perfil: perfilSel, pin: $("#pinP1").value })
+      : await api("entrarPerfil", { ticket, perfil: perfilSel, pin: $("#pinP1").value });
+    if (r.primeiroAcesso || r.porCodigo){ toast(r.erro); return pedir("entrar"); }
     if (r.sair){ toast(r.erro); return passo("sEmail"); }
     if (!r.ok) return msg("mPerfil", r.erro);
     localStorage.setItem(K, r.token); toast("Bem-vinda, " + r.pessoa.nome + "!"); abrirArea(r.pessoa);

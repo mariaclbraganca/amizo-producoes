@@ -76,6 +76,11 @@ Custo mensal de tudo isso: **zero**. Domínio próprio (.com.br) é opcional, ce
   - títulos e espaços ajustados.
 - **Proposta para a Aliar Estúdios**: apresentação em 12 slides e PDF de 6 páginas, com a identidade da Amizo e QR code do site.
 - **15/12, fim do dia**: a Alanna entrou no painel pela conta oficial, perfil **Alanna**. **Sistema funcionando.**
+- **Entrar só com o PIN**:
+  - o **código por e-mail** é só no **primeiro acesso**;
+  - depois, basta o e-mail e o PIN;
+  - na conta oficial, o app pergunta **"Quem é você?"** e cada pessoa digita o próprio PIN;
+  - 5 PINs errados bloqueiam a entrada por PIN, e a pessoa volta a entrar pelo código no e-mail.
 
 ---
 
@@ -110,7 +115,7 @@ Celular / navegador          Cloudflare Pages (ACCA)            Google (conta of
 Pastas do projeto:
 - `app/`: o site e o app publicados.
 - `google/COLAR_NO_APPS_SCRIPT.gs`: o servidor inteiro.
-- `google/teste/simular.js`: simula o Google e roda **169 checagens**.
+- `google/teste/simular.js`: simula o Google e roda **180 checagens**.
 - `google/segredos/`: as chaves Pix, que só vão para o Google e **nunca** para o GitHub.
 - `ferramentas/publicar.py`: publica o site.
 - `ferramentas/atualizar_servidor.sh`: roda os testes e atualiza o servidor, sem mudar o endereço.
@@ -128,9 +133,10 @@ Pastas do projeto:
 | Lançar ganho, investimento ou despesa | Painel › **Financeiro** › Novo lançamento. Um lançamento errado é **anulado**, nunca apagado. |
 | Mudar o teto do MEI | Painel › Financeiro › "Mudar o teto do MEI". |
 | Entrar alguém novo na equipe | Planilha › aba **Ajustes** › linha `perfis_equipe`: acrescente o nome. A pessoa cria o PIN no primeiro acesso. Para tirar alguém, apague o nome e o acesso acaba na hora. |
+| Entrar | E-mail › PIN (na conta oficial: escolher quem é › PIN). Só o primeiro acesso pede o código no e-mail. |
 | Esqueci o PIN | Tela de entrar › "Esqueci o PIN" › código no e-mail › PIN novo. A equipe recebe um aviso. |
 | Publicar uma mudança no site | (técnico) `python ferramentas/publicar.py` |
-| Atualizar o servidor | (técnico) `sh ferramentas/atualizar_servidor.sh "descrição"`. Só publica se as 169 checagens passarem. |
+| Atualizar o servidor | (técnico) `sh ferramentas/atualizar_servidor.sh "descrição"`. Só publica se as 180 checagens passarem. |
 | Mudar a estrutura da planilha | (técnico) aumentar `ESQUEMA` no servidor: a planilha se completa sozinha, sem apagar nada. |
 
 ---

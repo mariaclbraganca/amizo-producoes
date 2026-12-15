@@ -28,6 +28,9 @@
  *     registrado no nome do perfil: quem aprovou Pix, quem lançou despesa etc.
  */
 
+// Versão da estrutura da planilha. Ao mudar abas/colunas, aumente: o servidor completa a planilha sozinho (sem apagar nada).
+const ESQUEMA = '4';
+
 const CFG = {
   PASTA: 'Amizo Produções — Sistema',
   PLANILHA: 'Amizo — Banco de dados',
@@ -162,7 +165,8 @@ function instalar() {
   const pad2 = fin.getSheetByName('Página1') || fin.getSheetByName('Sheet1');
   if (pad2 && fin.getSheets().length > 1) fin.deleteSheet(pad2);
 
-  registrar('instalação', 'instalar', 'pasta e planilha prontas');
+  props.setProperty('ESQUEMA', ESQUEMA);
+  registrar('instalação', 'instalar', 'estrutura ' + ESQUEMA);
   return 'Pronto: pasta "' + CFG.PASTA + '", planilha "' + CFG.PLANILHA + '" e planilha "' + CFG.FINANCEIRO + '" criadas no seu Drive.';
 }
 
@@ -178,6 +182,8 @@ const ACOES = {
   desbloquear:     ['sessao', desbloquear],
   sair:            ['sessao', sair],
   entrarPerfil:    ['publico', entrarPerfil],
+  comoEntrar:      ['publico', comoEntrar],
+  entrarComPin:    ['publico', entrarComPin],
   trocarPerfil:    ['sessao', trocarPerfil],
   pessoas:         ['admin', listarPessoas],
   alterarPessoa:   ['admin', alterarPessoa],
@@ -202,6 +208,12 @@ const ACOES = {
   salvarParceiro:  ['admin', salvarParceiro],
 };
 
+function atualizarEstrutura() {
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('PLANILHA_ID') || props.getProperty('ESQUEMA') === ESQUEMA) return;
+  instalar(); // cria abas e colunas novas e linhas de Ajustes que faltam; não apaga nada
+}
+
 function doGet() {
   // Primeira visita da dona ao link /exec: instala sozinho (cria a pasta e as planilhas no Drive)
   if (!PropertiesService.getScriptProperties().getProperty('FINANCEIRO_ID')) {
@@ -211,13 +223,15 @@ function doGet() {
       if (!PropertiesService.getScriptProperties().getProperty('FINANCEIRO_ID')) return json({ ok: true, instalado: instalar() });
     } finally { lock.releaseLock(); }
   }
-  return json({ ok: true, servico: 'Amizo Produções', versao: 1 });
+  atualizarEstrutura();
+  return json({ ok: true, servico: 'Amizo Produções', versao: 1, estrutura: PropertiesService.getScriptProperties().getProperty('ESQUEMA') });
 }
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(20000);
+    atualizarEstrutura();
     const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const def = ACOES[req.acao];
     if (!def) return json({ ok: false, erro: 'Ação desconhecida.' });
@@ -447,6 +461,47 @@ function trocarPerfil(req, ctx) {
   atualizar('sys_sessoes', ctx.sessao._linha, { perfil_id: pf.id, pin_ok_ate: String(agora() + CFG.PIN_HORAS * 3600e3) });
   registrar(pf.nome, 'trocou de perfil', 'antes: ' + ctx.perfil.nome);
   return { ok: true, pessoa: publica(ctx.pessoa, pf) };
+}
+
+/* ---------- entrar de novo só com o PIN (o código no e-mail é só no primeiro acesso) ---------- */
+
+function comoEntrar(req) {
+  const email = emailValido(req.email);
+  const p = acharPor('Pessoas', 'email', email);
+  if (p && p.situacao === 'bloqueada') falha('Esta conta está bloqueada. Fale com a Amizo.');
+  const equipe = p ? p.papel !== 'cliente' : papelDe(email) !== 'cliente';
+  if (equipe && p && p.situacao === 'ativa')
+    return { ok: true, modo: 'equipe', perfis: garantirPerfis().map(function (x) { return { nome: x.nome, temPin: !!x.pin_hash }; }) };
+  if (!equipe && p && p.pin_hash && p.situacao === 'ativa') return { ok: true, modo: 'pin' };
+  return { ok: true, modo: 'codigo' }; // primeiro acesso: código no e-mail
+}
+
+function entrarComPin(req) {
+  const email = emailValido(req.email), pin = String(req.pin || '');
+  const p = acharPor('Pessoas', 'email', email);
+  if (!p || p.situacao !== 'ativa') return { ok: false, erro: 'Primeiro acesso: vamos mandar um código para o seu e-mail.', primeiroAcesso: true };
+  const bloqueado = 'PIN errado ' + CFG.PIN_ERROS + ' vezes. Por segurança, entre pelo código no e-mail.';
+  if (p.papel !== 'cliente') {
+    const pf = acharPerfil(req.perfil);
+    if (!pf.pin_hash) return { ok: false, erro: 'Primeiro acesso de ' + pf.nome + ': vamos mandar um código para o e-mail.', primeiroAcesso: true };
+    if (Number(pf.pin_erros || 0) >= CFG.PIN_ERROS) return { ok: false, erro: bloqueado, porCodigo: true };
+    const ok = conferirPinPerfil(pf, pin);
+    if (ok !== true) {
+      registrar(pf.nome, 'PIN errado', email);
+      return ok >= CFG.PIN_ERROS ? { ok: false, erro: bloqueado, porCodigo: true } : { ok: false, erro: 'PIN errado. Restam ' + (CFG.PIN_ERROS - ok) + ' tentativas.' };
+    }
+    registrar(pf.nome, 'entrou com PIN', email);
+    return Object.assign({ ok: true, etapa: 'pronto' }, abrirSessao(p, acharPerfil(pf.nome)));
+  }
+  if (!p.pin_hash) return { ok: false, erro: 'Primeiro acesso: vamos mandar um código para o seu e-mail.', primeiroAcesso: true };
+  if (Number(p.pin_erros || 0) >= CFG.PIN_ERROS) return { ok: false, erro: bloqueado, porCodigo: true };
+  if (hashPin(pin, p.pin_sal) !== p.pin_hash) {
+    const erros = Number(p.pin_erros || 0) + 1;
+    atualizar('Pessoas', p._linha, { pin_erros: String(erros) });
+    return erros >= CFG.PIN_ERROS ? { ok: false, erro: bloqueado, porCodigo: true } : { ok: false, erro: 'PIN errado. Restam ' + (CFG.PIN_ERROS - erros) + ' tentativas.' };
+  }
+  registrar(email, 'entrou com PIN', '');
+  return Object.assign({ ok: true, etapa: 'pronto' }, abrirSessao(p)); // abrirSessao zera os erros
 }
 
 function quem(ctx) { return ctx.perfil ? ctx.perfil.nome : ctx.pessoa.email; }
