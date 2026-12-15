@@ -82,6 +82,7 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
 
   <section class="step on" id="sEmail">
     <div class="card">
+      <div class="note" id="notaReserva" hidden style="margin-bottom:16px">Falta pouco para reservar! Entre com o seu <b>e-mail</b>: é por ele que você vai acompanhar o ensaio, pagar o sinal e receber as fotos. Seu orçamento ficou guardado.</div>
       <div class="field"><label for="email">Seu e-mail</label><input class="in" id="email" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com"></div>
       <button class="btn btn-gold full" id="bEmail">Receber código</button>
       <div class="links"><span class="muted">Primeira vez? É por aqui mesmo.</span><button id="bEsqueci">Esqueci o PIN</button></div>
@@ -487,7 +488,17 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
     $("#vCliente").hidden = !cli; $("#vEquipe").hidden = cli;
     const voltar = localStorage.getItem("amz_voltar");
     if (voltar){ localStorage.removeItem("amz_voltar"); location.href = voltar; return; }
-    if (cli) return carregarMeus(new URLSearchParams(location.search).get("ensaio"));
+    if (cli){
+      const pend = localStorage.getItem("amz_pendente");
+      if (pend){
+        localStorage.removeItem("amz_pendente");
+        toast("Reservando o seu ensaio…");
+        const r = await api("criarEnsaio", JSON.parse(pend));
+        if (r.ok){ toast("Ensaio reservado! Agora é só pagar o sinal no Pix."); return carregarMeus(r.ensaio.id); }
+        toast(r.erro || "Não consegui reservar. Monte o orçamento de novo.");
+      }
+      return carregarMeus(new URLSearchParams(location.search).get("ensaio"));
+    }
     $("#tabPessoas").hidden = p.papel !== "admin";
     document.querySelectorAll(".adm").forEach(el => el.hidden = p.papel !== "admin");
     carregarPix();
@@ -672,6 +683,7 @@ details.adm summary{cursor:pointer;color:var(--ouro2);font-size:.88rem}
   });
 
   /* início */
+  if (new URLSearchParams(location.search).get("reservar") && localStorage.getItem("amz_pendente")) $("#notaReserva").hidden = false;
   if (!API) return passo("sOff");
   if (localStorage.getItem(K)){
     api("eu").then(r => { if (!r.ok) return sairLocal(); r.precisaPin ? (pessoa = r.pessoa, travar(r.pessoa)) : abrirArea(r.pessoa); }).catch(() => toast("Sem conexão."));

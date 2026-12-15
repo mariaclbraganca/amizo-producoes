@@ -1,7 +1,7 @@
 /* Service worker da Amizo: deixa o app instalável e abre mesmo com internet fraca.
    Páginas: rede primeiro (sempre a versão nova), cópia guardada se cair a conexão.
    Fotos: guardadas depois da primeira visita. Vídeos não são guardados (pesados). */
-const V = "amizo-v8";
+const V = "amizo-v9";
 const SHELL = ["./", "index.html", "orcamento.html", "reserva.html", "ensaio.html", "portal.html", "entrar.html", "js/config.js", "telas.css", "manifest.webmanifest", "img/icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
